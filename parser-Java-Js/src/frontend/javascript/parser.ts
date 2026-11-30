@@ -254,6 +254,9 @@ const visitor = (opts: any) => ({
     },
     ArrowFunctionExpression(node: AST.ArrowFunctionExpression): ParseResult<UAST.FunctionDefinition> {
         const res = _visitFunctionLike(node, opts);
+        // 标记为箭头函数: 按语义在定义处词法捕获外层 this,与 function 关键字(执行期绑定调用者)不同;
+        // 下游 analyzer 据此在创建 fclos 时固化 thisFClos, 防止 arrow 闭包经回调派发后 this 退化为全局
+        res._meta.isArrow = true;
         if (node.async) {
             res._meta.async = true;
         }
@@ -653,10 +656,18 @@ const visitor = (opts: any) => ({
     TSTypeAliasDeclaration(node: AST.TSTypeAliasDeclaration): ParseResult<UAST.Noop> {
         return UAST.noop();
     },
-    TSImportEqualsDeclaration(node: AST.TSImportEqualsDeclaration): ParseResult<UAST.VariableDeclaration> {
-        const importExpression = UAST.importExpression(visit(node.moduleReference, opts) as UAST.Literal);
-        const id = visit(node.id, opts) as UAST.Identifier;
-        return UAST.variableDeclaration(id, importExpression, false, UAST.dynamicType());
+    // TSImportEqualsDeclaration 有两种形式:
+    //   import x = require("y")        moduleReference 为 TSExternalModuleReference, 运行时导入, from 为 Literal
+    //   import x = Y.Z / import x = Y   moduleReference 为 TSQualifiedName / Identifier, 命名空间别名, 无运行时 source
+    // importExpression 的 from 字段 spec 要求 Literal, 命名空间别名形式无法填入 Literal,
+    // 故仅 require 形式走 importExpression(Literal); 命名空间别名形式与 TSTypeAliasDeclaration 一致降级为 noop
+    TSImportEqualsDeclaration(node: AST.TSImportEqualsDeclaration): ParseResult<UAST.Node> {
+        if (AST.isTSExternalModuleReference(node.moduleReference)) {
+            const importExpression = UAST.importExpression(visit(node.moduleReference, opts) as UAST.Literal);
+            const id = visit(node.id, opts) as UAST.Identifier;
+            return UAST.variableDeclaration(id, importExpression, false, UAST.dynamicType());
+        }
+        return UAST.noop();
     },
     TSExternalModuleReference(node: AST.TSExternalModuleReference): ParseResult<UAST.Literal> {
         return visit(node.expression, opts) as UAST.Literal;
