@@ -626,6 +626,9 @@ const visitor = (opts: any) => ({
     TSAsExpression(node: AST.TSAsExpression): ParseResult<UAST.Expression> {
         return visit(node.expression, opts) as Expression;
     },
+    TSSatisfiesExpression(node: AST.TSSatisfiesExpression): ParseResult<UAST.Expression> {
+        return visit(node.expression, opts) as Expression;
+    },
 
     TSNonNullExpression(node: AST.TSNonNullExpression): ParseResult<UAST.Expression> {
         return visit(node.expression, opts) as Expression;
