@@ -59,6 +59,15 @@ function visitList(nodes: SyntaxNode[], opts: Record<string, any>): Array<any> {
         .filter((node) => node !== null && node !== undefined);
 }
 
+// Tree-sitter 将注释也列为具名子节点，但它们不占用 PHP 参数或数组元素的位置。
+function nonCommentChildren(node: SyntaxNode): SyntaxNode[] {
+    return node.namedChildren.filter((child) => child.type !== 'comment');
+}
+
+function visitArguments(node: SyntaxNode | null | undefined, opts: Record<string, any>): UAST.Expression[] {
+    return node ? visitList(nonCommentChildren(node), opts) : [];
+}
+
 function flattenInstructions(nodes: Array<any>): Array<any> {
     const instructions: Array<any> = [];
     for (const node of nodes) {
@@ -171,7 +180,7 @@ function createFunctionLike(node: SyntaxNode, opts: Record<string, any>): any {
     const id = nameNode ? visit(nameNode, opts) as UAST.Identifier : null;
     const paramsNode = node.childForFieldName('parameters');
     const parameters = paramsNode
-        ? paramsNode.namedChildren.map((p) => createParameter(p, opts))
+        ? nonCommentChildren(paramsNode).map((p) => createParameter(p, opts))
         : [];
     const bodyNode = node.childForFieldName('body');
     const body = bodyNode
@@ -349,7 +358,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
         case 'by_ref': {
             // &$var -> 引用传递，直接访问内部变量
-            const inner = node.namedChildren[0];
+            const inner = nonCommentChildren(node)[0];
             if (inner) {
                 const result = visit(inner, opts);
                 if (UAST.isNode(result)) {
@@ -457,18 +466,9 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             return appendNodeMeta(UAST.literal(null, 'null'), node, sourcefile);
 
         case 'argument': {
-            // argument 节点包装了一个表达式 child
-            // 命名参数：argument 有 name field（如 cmd: $val）
+            // 同一节点的 JS 包装对象可能不同，按 id 排除命名参数的名称。
             const argNameNode = node.childForFieldName('name');
-            let child: SyntaxNode | undefined;
-            if (argNameNode) {
-                // 命名参数：name field 是第一个 namedChild，值表达式是后续的 namedChild
-                // 注意：childForFieldName 和 namedChildren 返回的不是同一 JS 对象，
-                // 不能用 === 比较，改用 id 判等或取索引 >= 1 的 namedChild
-                child = node.namedChildren.find((c) => c.id !== argNameNode.id);
-            } else {
-                child = node.namedChildren[0];
-            }
+            const child = node.namedChildren.find((item) => item.type !== 'comment' && item.id !== argNameNode?.id);
             const result = child ? visit(child, opts) : appendNodeMeta(UAST.noop(), node, sourcefile);
             if (argNameNode && result && UAST.isNode(result)) {
                 result._meta.argumentName = argNameNode.text;
@@ -478,13 +478,13 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
         case 'variadic_unpacking': {
             // ...$args → SpreadElement
-            const inner = node.namedChildren[0];
+            const inner = nonCommentChildren(node)[0];
             const expr = inner ? visit(inner, opts) as UAST.Expression : UAST.noop() as any;
             return appendNodeMeta(UAST.spreadElement(expr), node, sourcefile);
         }
 
         case 'parenthesized_expression': {
-            const child = node.namedChildren[0];
+            const child = nonCommentChildren(node)[0];
             return child ? visit(child, opts) : appendNodeMeta(UAST.noop(), node, sourcefile);
         }
 
@@ -571,7 +571,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'function_call_expression': {
             const callee = visit(node.childForFieldName('function'), opts) as UAST.Expression;
             const argsNode = node.childForFieldName('arguments');
-            const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+            const args = visitArguments(argsNode, opts);
             const call = UAST.callExpression(callee, args);
             // 从参数的 _meta.argumentName 收集命名参数名称
             const names: (string | null)[] = args.map((a: any) => a?._meta?.argumentName || null);
@@ -587,7 +587,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const memberCallee = UAST.memberAccess(object, name, false);
             appendNodeMeta(memberCallee, node, sourcefile);
             const argsNode = node.childForFieldName('arguments');
-            const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+            const args = visitArguments(argsNode, opts);
             const call = UAST.callExpression(memberCallee, args);
             const names: (string | null)[] = args.map((a: any) => a?._meta?.argumentName || null);
             if (names.some((n: string | null) => n !== null)) {
@@ -604,7 +604,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             memberCallee._meta.nullsafe = true;
             appendNodeMeta(memberCallee, node, sourcefile);
             const argsNode = node.childForFieldName('arguments');
-            const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+            const args = visitArguments(argsNode, opts);
             const call = UAST.callExpression(memberCallee, args);
             const names: (string | null)[] = args.map((a: any) => a?._meta?.argumentName || null);
             if (names.some((n: string | null) => n !== null)) {
@@ -620,7 +620,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             memberCallee._meta.isStatic = true;
             appendNodeMeta(memberCallee, node, sourcefile);
             const argsNode = node.childForFieldName('arguments');
-            const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+            const args = visitArguments(argsNode, opts);
             const call = UAST.callExpression(memberCallee, args);
             const names: (string | null)[] = args.map((a: any) => a?._meta?.argumentName || null);
             if (names.some((n: string | null) => n !== null)) {
@@ -632,7 +632,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         // ─── new / cast ───
 
         case 'object_creation_expression': {
-            const firstChild = node.namedChildren[0];
+            const firstChild = nonCommentChildren(node)[0];
 
             // 匿名类：new class { ... }
             if (firstChild && firstChild.type === 'anonymous_class') {
@@ -686,7 +686,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
                 // 构造函数参数（anonymous_class 节点上的 arguments）
                 const argsNode = anonNode.namedChildren.find((c: any) => c.type === 'arguments');
-                const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+                const args = visitArguments(argsNode, opts);
                 const expr = UAST.newExpression(UAST.identifier(anonName), args);
                 return appendNodeMeta(expr, node, sourcefile);
             }
@@ -694,7 +694,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const className = visit(firstChild, opts) as UAST.Expression;
             // tree-sitter PHP 的 arguments 不是 field，而是类型为 'arguments' 的 namedChild
             const argsNode = node.namedChildren.find((c) => c.type === 'arguments');
-            const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
+            const args = visitArguments(argsNode, opts);
             const expr = UAST.newExpression(className, args);
             return appendNodeMeta(expr, node, sourcefile);
         }
@@ -757,8 +757,8 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
         case 'array_creation_expression': {
             let autoIndex = 0;
-            const properties = node.namedChildren.map((element) => {
-                const elementChildren = element.namedChildren;
+            const properties = nonCommentChildren(node).map((element) => {
+                const elementChildren = nonCommentChildren(element);
                 if (elementChildren.length >= 2) {
                     // key => value
                     const key = visit(elementChildren[0], opts) as UAST.Expression;
@@ -1202,7 +1202,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'arrow_function': {
             const paramsNode = node.childForFieldName('parameters');
             const parameters = paramsNode
-                ? paramsNode.namedChildren.map((p) => createParameter(p, opts))
+                ? nonCommentChildren(paramsNode).map((p) => createParameter(p, opts))
                 : [];
             const bodyNode = node.childForFieldName('body');
             let body: UAST.Instruction;
