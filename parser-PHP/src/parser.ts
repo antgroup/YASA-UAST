@@ -374,10 +374,14 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             return appendNodeMeta(UAST.identifier(node.text), node, sourcefile);
 
         case 'integer':
-            return appendNodeMeta(UAST.literal(Number(node.text), 'number'), node, sourcefile);
-
-        case 'float':
-            return appendNodeMeta(UAST.literal(Number(node.text), 'number'), node, sourcefile);
+        case 'float': {
+            const text = node.text.replace(/_/g, '');
+            // PHP 的前导零整数使用八进制，带小数点或指数的数字仍按十进制解析。
+            const value = node.type === 'integer' && /^0[0-7]+$/.test(text)
+                ? Number.parseInt(text, 8)
+                : Number(text);
+            return appendNodeMeta(UAST.literal(value, 'number'), node, sourcefile);
+        }
 
         case 'string':
             return appendNodeMeta(UAST.literal(stripQuotes(node.text), 'string'), node, sourcefile);
@@ -747,8 +751,20 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'subscript_expression': {
             const named = node.namedChildren;
             const object = visit(named[0], opts) as UAST.Expression;
-            // $arr[] 数组追加时 index 为空，用 noop 占位
-            const index = named.length > 1 ? visit(named[1], opts) as UAST.Expression : UAST.noop() as any;
+            // "$a[012]" 使用原文键，只有 "{$a[012]}" 中的下标才是八进制表达式。
+            const parent = node.parent?.type;
+            const simple = (parent === 'encapsed_string' || parent === 'heredoc_body') &&
+                node.previousSibling?.type !== '{';
+            const key = simple ? node.text.match(/\[(-?\d\w*)\]$/)?.[1] : undefined;
+            let index;
+            if (key && named[1] && !/^(?:0|-?[1-9]\d*)$/.test(key)) {
+                index = appendNodeMeta(UAST.literal(key, 'string'), named[1], sourcefile);
+                // tree-sitter 可能将 09 等键拆成多个节点。
+                index.loc.end.column = index.loc.start.column + key.length;
+            } else {
+                // $arr[] 数组追加时 index 为空，用 noop 占位
+                index = named.length > 1 ? visit(named[1], opts) : UAST.noop();
+            }
             const member = UAST.memberAccess(object, index, true);
             return appendNodeMeta(member, node, sourcefile);
         }
