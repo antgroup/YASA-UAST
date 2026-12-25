@@ -74,6 +74,51 @@ function shouldRefresh(): boolean {
   return process.argv.includes('--refresh') || process.argv.includes('-r');
 }
 
+describe('TypeScript enum numbering', () => {
+  function values(source: string) {
+    const ast = parse(`enum E { ${source} }`, { sourcefile: 'enum.ts', language: 'javascript' });
+    assert.ok(ast.type === 'CompileUnit');
+    const declaration = ast.body[0];
+    assert.ok(declaration.type === 'ObjectExpression');
+    return declaration.properties.map(prop => {
+      assert.ok(prop.type === 'ObjectProperty' && prop.value);
+      return prop.value;
+    });
+  }
+
+  function literal(value: ReturnType<typeof values>[number]) {
+    assert.ok(value.type === 'Literal', `Expected a literal, got ${value.type}`);
+    return value.value;
+  }
+
+  it('starts at zero and resumes after explicit numbers', () => {
+    assert.deepStrictEqual(values('A, B, C = 7, D, E = 0, F').map(literal), [0, 1, 7, 8, 0, 1]);
+  });
+
+  it('increments negative initializers across zero', () => {
+    assert.deepStrictEqual(values('A = -2, B, C, D').slice(1).map(literal), [-1, 0, 1]);
+  });
+
+  it('keeps strings and restarts at a later number', () => {
+    assert.deepStrictEqual(values('A = "text", B = 7, C').map(literal), ['text', 7, 8]);
+  });
+
+  it('keeps a computed initializer when numbering resumes', () => {
+    const [call, start, next] = values('A = make(), B = 7, C');
+    assert.strictEqual(call.type, 'CallExpression');
+    assert.deepStrictEqual([start, next].map(literal), [7, 8]);
+  });
+
+  it('refers to the preceding member after a constant expression', () => {
+    const [, sum] = values('A = 1 << 3, B');
+    assert.ok(sum.type === 'BinaryExpression' && sum.operator === '+');
+    assert.ok(sum.left.type === 'MemberAccess', 'Expected a reference to the preceding enum member');
+    assert.ok(sum.left.object.type === 'Identifier' && sum.left.object.name === 'E');
+    assert.ok(sum.left.property.type === 'Identifier' && sum.left.property.name === 'A');
+    assert.ok(sum.right.type === 'Literal' && sum.right.value === 1);
+  });
+});
+
 // 主测试逻辑
 describe('benchmark for javascript', () => {
   const BASE_DIR = path.join(__dirname, 'benchmark', 'base');

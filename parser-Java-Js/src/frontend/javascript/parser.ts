@@ -635,12 +635,24 @@ const visitor = (opts: any) => ({
     },
     TSEnumDeclaration(node: AST.TSEnumDeclaration): ParseResult<UAST.Instruction> {
         const objectProperties: UAST.ObjectProperty[] = [];
-        let lastValue: Expression = UAST.literal(0, 'number');
+        let nextValue: number | undefined = 0;
         for (const prop of node.members) {
             const op = visit(prop, opts) as UAST.ObjectProperty;
-            if (!op.value) {
-                op.value = UAST.binaryExpression('+', lastValue, UAST.literal(1, 'number'));
-                lastValue = op.value;
+            const init = prop.initializer;
+            if (AST.isNumericLiteral(init)) {
+                nextValue = init.value + 1;
+            } else if (AST.isUnaryExpression(init) && AST.isNumericLiteral(init.argument)
+                && (init.operator === '-' || init.operator === '+')) {
+                nextValue = (init.operator === '-' ? -init.argument.value : init.argument.value) + 1;
+            } else if (init) {
+                nextValue = undefined;
+            } else if (nextValue !== undefined) {
+                op.value = UAST.literal(nextValue++, 'number');
+            } else {
+                // Refer to the previous member without evaluating its initializer again.
+                const key = objectProperties[objectProperties.length - 1].key;
+                const previous = UAST.memberAccess(UAST.identifier(node.id.name), key, key.type === 'Literal');
+                op.value = UAST.binaryExpression('+', previous, UAST.literal(1, 'number'));
             }
             objectProperties.push(op);
         }
