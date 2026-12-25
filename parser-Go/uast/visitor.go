@@ -260,9 +260,16 @@ func (u *Builder) VisitIndexListExpr(node *ast.IndexListExpr) UNode {
 
 // VisitDeferStmt defer callexpr -> defer (()->{callexpr})()
 func (u *Builder) VisitDeferStmt(node *ast.DeferStmt) UNode {
-	ret := u.visit(node.Call).(*CallExpression)
-	ret.Meta.Defer = true //给外层call expr标注defer, 这样分析器可以在分析的时候做defer特殊处理
-	return ret
+	switch ret := u.visit(node.Call).(type) {
+	case *CallExpression:
+		ret.Meta.Defer = true //给外层call expr标注defer, 这样分析器可以在分析的时候做defer特殊处理
+		return ret
+	case *NewExpression:
+		ret.Meta.Defer = true
+		return ret
+	default:
+		return ret
+	}
 }
 
 func (u *Builder) VisitSelectorExpr(node *ast.SelectorExpr) UNode {
@@ -654,26 +661,35 @@ func (u *Builder) VisitAssignStmt(node *ast.AssignStmt) UNode {
 						if compositeLit, isComLit := assignment.Rhs[0].(*ast.CompositeLit); isComLit {
 							varType = u.visit(compositeLit.Type)
 							if arrayType, isArrTy := varType.(*ArrayType); isArrTy {
-								var highVal, lowVal int
+								var highVal, lowVal int64
+								ok := true
 								if high, isBasicLit := sliceExpr.High.(*ast.BasicLit); isBasicLit {
-									var err error
-									highVal, err = strconv.Atoi(high.Value)
-									if err != nil {
-										panic(err)
+									if high.Kind != token.INT {
+										ok = false
+									} else if v, err := strconv.ParseInt(high.Value, 0, 64); err == nil {
+										highVal = v
+									} else {
+										ok = false
 									}
 								}
-								if low, isBasicLit := sliceExpr.Low.(*ast.BasicLit); isBasicLit {
-									var err error
-									lowVal, err = strconv.Atoi(low.Value)
-									if err != nil {
-										panic(err)
+								if ok {
+									if low, isBasicLit := sliceExpr.Low.(*ast.BasicLit); isBasicLit {
+										if low.Kind != token.INT {
+											ok = false
+										} else if v, err := strconv.ParseInt(low.Value, 0, 64); err == nil {
+											lowVal = v
+										} else {
+											ok = false
+										}
 									}
 								}
-								size := highVal - lowVal
-								arrayType.Size = &Literal{
-									Type:        "Literal",
-									LiteralType: "INT",
-									Value:       strconv.Itoa(size),
+								if ok {
+									size := highVal - lowVal
+									arrayType.Size = &Literal{
+										Type:        "Literal",
+										LiteralType: "INT",
+										Value:       strconv.FormatInt(size, 10),
+									}
 								}
 							}
 						}
@@ -833,9 +849,16 @@ func (u *Builder) VisitSliceExpr(node *ast.SliceExpr) UNode {
 }
 
 func (u *Builder) VisitGoStmt(node *ast.GoStmt) UNode {
-	ret := u.visit(node.Call).(*CallExpression)
-	ret.Meta.Async = true
-	return ret
+	switch ret := u.visit(node.Call).(type) {
+	case *CallExpression:
+		ret.Meta.Async = true
+		return ret
+	case *NewExpression:
+		ret.Meta.Async = true
+		return ret
+	default:
+		return ret
+	}
 }
 
 func (u *Builder) VisitReturnStmt(node *ast.ReturnStmt) UNode {
