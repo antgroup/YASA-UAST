@@ -272,6 +272,10 @@ function createClassLike(node: SyntaxNode, opts: Record<string, any>, kind?: str
     return appendNodeMeta(cdef, node, sourcefile);
 }
 
+function isNotComment(child: SyntaxNode): boolean {
+    return child.type !== 'comment';
+}
+
 function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): any {
     if (!node) {
         return null;
@@ -533,7 +537,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'conditional_expression': {
-            const named = node.namedChildren;
+            const named = node.namedChildren.filter(isNotComment);
             if (named.length >= 3) {
                 // 完整三元：condition ? consequent : alternative
                 const cond = visit(named[0], opts) as UAST.Expression;
@@ -541,7 +545,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
                 const alternative = visit(named[2], opts) as UAST.Expression;
                 return appendNodeMeta(UAST.conditionalExpression(cond, consequent, alternative), node, sourcefile);
             }
-            // PHP Elvis ?:（省略 consequent），只有 2 个 namedChildren
+            // PHP Elvis ?:（省略 consequent），只有两个表达式
             const cond = visit(named[0], opts) as UAST.Expression;
             const alternative = visit(named[1], opts) as UAST.Expression;
             // 复用 condition 作为 consequent
@@ -977,7 +981,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'return_statement': {
-            const child = node.namedChildren[0] || null;
+            const child = node.namedChildren.find(isNotComment);
             const ret = UAST.returnStatement(child ? visit(child, opts) as UAST.Expression : null);
             return appendNodeMeta(ret, node, sourcefile);
         }
@@ -1001,9 +1005,16 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'throw_expression': {
-            const expr = visit(node.namedChildren[0], opts) as UAST.Expression;
-            const stmt = UAST.throwStatement(expr);
-            return appendNodeMeta(stmt, node, sourcefile);
+            const expr = visit(node.namedChildren.find(isNotComment), opts) as UAST.Expression;
+            const stmt = appendNodeMeta(UAST.throwStatement(expr), node, sourcefile);
+            // PHP 允许在表达式中 throw，UAST 的 ThrowStatement 只能通过 Sequence 放入表达式槽位。
+            let parent = node.parent;
+            while (parent?.type === 'parenthesized_expression') {
+                parent = parent.parent;
+            }
+            return parent?.type === 'expression_statement' || parent?.type === 'arrow_function'
+                ? stmt
+                : appendNodeMeta(UAST.sequence([stmt]), node, sourcefile);
         }
 
         case 'try_statement': {
@@ -1051,7 +1062,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'switch_statement': {
             const condNode = node.childForFieldName('condition');
             const discriminant = condNode && condNode.type === 'parenthesized_expression'
-                ? visit(condNode.namedChildren[0], opts) as UAST.Expression
+                ? visit(condNode.namedChildren.find(isNotComment), opts) as UAST.Expression
                 : visit(condNode, opts) as UAST.Expression;
             const bodyNode = node.childForFieldName('body');
             // 只取 case_statement / default_statement，过滤 comment 等
@@ -1140,7 +1151,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'while_statement': {
             const condNode = node.childForFieldName('condition');
             const test = condNode && condNode.type === 'parenthesized_expression'
-                ? visit(condNode.namedChildren[0], opts) as UAST.Expression
+                ? visit(condNode.namedChildren.find(isNotComment), opts) as UAST.Expression
                 : visit(condNode, opts) as UAST.Expression;
             const bodyNode = node.childForFieldName('body');
             const whileBody = bodyNode ? visit(bodyNode, opts) as UAST.Instruction : UAST.scopedStatement([]);
@@ -1153,7 +1164,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const doBody = bodyNode ? visit(bodyNode, opts) as UAST.Instruction : UAST.scopedStatement([]);
             const condNode = node.childForFieldName('condition');
             const test = condNode && condNode.type === 'parenthesized_expression'
-                ? visit(condNode.namedChildren[0], opts) as UAST.Expression
+                ? visit(condNode.namedChildren.find(isNotComment), opts) as UAST.Expression
                 : visit(condNode, opts) as UAST.Expression;
             const stmt = UAST.whileStatement(test, doBody, true);
             return appendNodeMeta(stmt, node, sourcefile);
@@ -1192,7 +1203,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const fdef = createFunctionLike(node, opts);
             for (const child of node.namedChildren) {
                 if (child.type === 'anonymous_function_use_clause') {
-                    fdef._meta.uses = visitList(child.namedChildren, opts);
+                    fdef._meta.uses = visitList(child.namedChildren.filter(isNotComment), opts);
                     break;
                 }
             }
