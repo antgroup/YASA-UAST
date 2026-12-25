@@ -82,6 +82,54 @@ describe('benchmark for php', () => {
             assert.strictEqual(actualStr, expectedStr, `UAST mismatch in ${phpFile}`);
         });
     }
+
+    function unit(source: string): any {
+        return parse('<?php ' + source, { sourcefile: 'example.php' });
+    }
+
+    describe('if alternatives', () => {
+        for (const [style, source] of [
+            ['braced', 'if ($a) { one(); } elseif ($b) { two(); } elseif ($c) { three(); } else { four(); }'],
+            ['single statements', 'if ($a) one(); elseif ($b) two(); elseif ($c) three(); else four();'],
+            ['colon blocks', 'if ($a): one(); elseif ($b): two(); elseif ($c): three(); else: four(); endif;'],
+            ['nested else if', 'if ($a) one(); else if ($b) two(); elseif ($c) three(); else /* note */ four();'],
+        ]) {
+            it('keeps conditions and bodies in order for ' + style, () => {
+                const callName = (body: any) => (body.body?.[0] ?? body).expression.callee.name;
+                let branch = unit(source).body[0];
+                for (const [condition, target] of [['a', 'one'], ['b', 'two'], ['c', 'three']]) {
+                    assert.strictEqual(branch?.type, 'IfStatement');
+                    assert.strictEqual(branch.test.name, condition);
+                    assert.strictEqual(callName(branch.consequent), target);
+                    branch = branch.alternative;
+                }
+                assert.strictEqual(callName(branch), 'four');
+            });
+        }
+
+        it('keeps individual source ranges and does not fabricate a final else', () => {
+            const first = unit('if ($a) a();\nelseif ($b) b();\nelseif ($c) c();').body[0];
+            const second = first.alternative;
+            const third = second.alternative;
+            assert.deepStrictEqual([second.loc.start.line, third?.loc.start.line], [2, 3]);
+            assert.strictEqual(third.loc.sourcefile, 'example.php');
+            assert.ok(third.alternative == null);
+        });
+
+        it('binds a nested else to the nearest if', () => {
+            const outer = unit('if ($a) a(); elseif ($b) if ($c) c(); else d(); else e();').body[0];
+            const middle = outer.alternative;
+            assert.strictEqual(middle.consequent.alternative.expression.callee.name, 'd');
+            assert.strictEqual(middle.alternative.expression.callee.name, 'e');
+        });
+
+        it('keeps an empty elseif body distinct from a missing branch', () => {
+            const first = unit('if ($a) a(); elseif (/*note*/ $b); else c();').body[0];
+            assert.strictEqual(first.alternative.test.name, 'b');
+            assert.strictEqual(first.alternative.consequent.type, 'Noop');
+            assert.strictEqual(first.alternative.alternative.expression.callee.name, 'c');
+        });
+    });
 });
 
 } // end else (not refresh)

@@ -917,63 +917,31 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             return appendNodeMeta(scoped, node, sourcefile);
         }
 
-        case 'if_statement': {
-            const condNode = node.childForFieldName('condition');
-            // parenthesized_expression → 取内层
-            const test = condNode && condNode.type === 'parenthesized_expression'
-                ? visit(condNode.namedChildren[0], opts) as UAST.Expression
-                : visit(condNode, opts) as UAST.Expression;
-            const bodyNode = node.childForFieldName('body');
-            const consequent = bodyNode
-                ? visit(bodyNode, opts) as UAST.Instruction
-                : UAST.scopedStatement([]);
-            // alternative: else_clause 或 else_if_clause
-            const altNode = node.childForFieldName('alternative');
-            let alternate: UAST.Instruction | null = null;
-            if (altNode) {
-                if (altNode.type === 'else_if_clause') {
-                    // 递归构建嵌套 if
-                    const elseIfCond = altNode.childForFieldName('condition');
-                    const elseIfTest = elseIfCond && elseIfCond.type === 'parenthesized_expression'
-                        ? visit(elseIfCond.namedChildren[0], opts) as UAST.Expression
-                        : visit(elseIfCond, opts) as UAST.Expression;
-                    const elseIfBody = altNode.childForFieldName('body');
-                    const elseIfConsequent = elseIfBody
-                        ? visit(elseIfBody, opts) as UAST.Instruction
-                        : UAST.scopedStatement([]);
-                    const elseIfAlt = altNode.childForFieldName('alternative');
-                    const nestedAlt = elseIfAlt ? visit(elseIfAlt, opts) as UAST.Instruction : null;
-                    alternate = UAST.ifStatement(elseIfTest, elseIfConsequent, nestedAlt);
-                    appendNodeMeta(alternate, altNode, sourcefile);
-                } else if (altNode.type === 'else_clause') {
-                    const elseBody = altNode.namedChildren[0];
-                    alternate = elseBody ? visit(elseBody, opts) as UAST.Instruction : UAST.scopedStatement([]);
-                } else {
-                    alternate = visit(altNode, opts) as UAST.Instruction;
+        case 'if_statement':
+        case 'else_if_clause': {
+            const condition = node.childForFieldName('condition');
+            const test = condition?.type === 'parenthesized_expression'
+                ? visit(condition.namedChildren.find((child) => child.type !== 'comment'), opts)
+                : visit(condition, opts);
+            const body = node.childForFieldName('body');
+            const consequent = body ? visit(body, opts) : UAST.scopedStatement([]);
+            const first = UAST.ifStatement(test, consequent, null);
+
+            // Tree-sitter stores every elseif and the final else as sibling alternatives.
+            let tail = first;
+            for (const clause of node.childrenForFieldName('alternative')) {
+                const branch = visit(clause, opts) as UAST.Instruction;
+                tail.alternative = branch;
+                if (branch.type === 'IfStatement') {
+                    tail = branch;
                 }
             }
-            const ifStmt = UAST.ifStatement(test, consequent, alternate);
-            return appendNodeMeta(ifStmt, node, sourcefile);
-        }
-
-        case 'else_if_clause': {
-            const condNode = node.childForFieldName('condition');
-            const test = condNode && condNode.type === 'parenthesized_expression'
-                ? visit(condNode.namedChildren[0], opts) as UAST.Expression
-                : visit(condNode, opts) as UAST.Expression;
-            const bodyNode = node.childForFieldName('body');
-            const consequent = bodyNode
-                ? visit(bodyNode, opts) as UAST.Instruction
-                : UAST.scopedStatement([]);
-            const altNode = node.childForFieldName('alternative');
-            const alternate = altNode ? visit(altNode, opts) as UAST.Instruction : null;
-            const ifStmt = UAST.ifStatement(test, consequent, alternate);
-            return appendNodeMeta(ifStmt, node, sourcefile);
+            return appendNodeMeta(first, node, sourcefile);
         }
 
         case 'else_clause': {
-            const child = node.namedChildren[0];
-            return child ? visit(child, opts) : appendNodeMeta(UAST.scopedStatement([]), node, sourcefile);
+            const body = node.childForFieldName('body');
+            return body ? visit(body, opts) : appendNodeMeta(UAST.scopedStatement([]), node, sourcefile);
         }
 
         case 'return_statement': {
