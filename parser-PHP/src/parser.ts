@@ -779,7 +779,20 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'list_literal': {
-            const elements = node.namedChildren.map((child) => visit(child, opts) as UAST.Expression);
+            const elements: UAST.Expression[] = [];
+            let hasTarget = false;
+            // 逗号结束当前槽位。只在逗号处补空位，避免尾逗号额外占位。
+            for (const child of node.children) {
+                if (child.type === ',') {
+                    if (!hasTarget) {
+                        elements.push(appendNodeMeta(UAST.noop(), child, sourcefile));
+                    }
+                    hasTarget = false;
+                } else if (child.isNamed && child.type !== 'comment') {
+                    elements.push(visit(child, opts) as UAST.Expression);
+                    hasTarget = true;
+                }
+            }
             const tuple = UAST.tupleExpression(elements);
             return appendNodeMeta(tuple, node, sourcefile);
         }
