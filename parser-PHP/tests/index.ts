@@ -68,6 +68,66 @@ describe('benchmark for php', () => {
     before(async () => {
         await init();
     });
+    describe('comments before expressions', () => {
+        const cases = [
+            'return /*note*/ 42;',
+            'return /*note*/ getValue();',
+            'return // note\n getValue();',
+            'return /*a*/ /*b*/ getValue();',
+            'return /*empty*/;',
+            'return /*note*/ throw getError();',
+            'throw /*note*/ $e ?? throw new Exception();',
+            'while (/*test*/ $x ?? throw new Exception()) {}',
+            '$x = $ok ? yes() : /*else*/ throw new Exception();',
+            'throw /*note*/ new Exception();',
+            'throw // note\n getError();',
+            'throw /*a*/ /*b*/ new Exception();',
+            'while (/*test*/ ready()) {}',
+            'do {} while (/*test*/ ready());',
+            'switch (/*key*/ getKey()) { case 1: break; }',
+            '$x = $ok ? /*then*/ yes() : no();',
+            '$x = $ok ? yes() : /*else*/ no();',
+            '$x = value() ?: /*else*/ fallback();',
+            '$x = value() ? /*empty*/ : fallback();',
+            '$f = function () use (/*first*/ $a, /*ref*/ &$b, $c) {};',
+        ];
+
+        for (const source of cases) {
+            it(source.replace('\n', '\\n'), () => {
+                // Keep offsets identical so the comparison also checks source locations.
+                const plain = source.replace(/\/\*.*?\*\/|\/\/[^\n]*/g, text => ' '.repeat(text.length));
+                const opts = { sourcefile: 'example.php' };
+                assert.deepStrictEqual(parse('<?php ' + source, opts), parse('<?php ' + plain, opts));
+            });
+        }
+
+        it('keeps a nested throw and the following statement', () => {
+            const tree = parse('<?php return /*note*/ $x ?? throw getError(); after();', { sourcefile: 'example.php' });
+            assert.ok(tree.type === 'CompileUnit');
+            const [ret, next] = tree.body;
+            assert.ok(ret.type === 'ReturnStatement' && ret.argument?.type === 'BinaryExpression', 'missing coalesce');
+            const right = ret.argument.right;
+            assert.ok(right.type === 'Sequence' && right.expressions.length === 1);
+            const stmt = right.expressions[0];
+            assert.ok(stmt.type === 'ThrowStatement' && stmt.argument?.type === 'CallExpression');
+            assert.ok(next.type === 'ExpressionStatement' && next.expression.type === 'CallExpression');
+        });
+
+        it('keeps a parenthesized throw as a standalone statement', () => {
+            const tree = parse('<?php (throw getError());', { sourcefile: 'example.php' });
+            assert.ok(tree.type === 'CompileUnit');
+            assert.strictEqual(tree.body[0].type, 'ThrowStatement');
+        });
+
+        it('keeps a throw used as the entire arrow function body', () => {
+            const tree = parse('<?php $f = fn() => (throw getError());', { sourcefile: 'example.php' });
+            assert.ok(tree.type === 'CompileUnit');
+            const stmt = tree.body[0];
+            assert.ok(stmt.type === 'ExpressionStatement' && stmt.expression.type === 'AssignmentExpression');
+            const fn = stmt.expression.right;
+            assert.ok(fn.type === 'FunctionDefinition' && fn.body?.type === 'ThrowStatement');
+        });
+    });
 
     for (const phpFile of phpFiles) {
         it(phpFile, () => {
