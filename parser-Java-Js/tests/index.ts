@@ -128,3 +128,26 @@ describe('benchmark for javascript', () => {
     });
   }
 });
+
+describe('TypeScript satisfies', () => {
+  function initializer(expression: string) {
+    const sourcefile = 'config.ts';
+    const ast = parse(`const cfg = ${expression}`, { sourcefile, language: 'javascript' });
+    return normalizeAst(ast, sourcefile, getCurrentVersion()).body[0].init;
+  }
+
+  for (const expression of ['{ x: 1 }', '[1, 2]', '42', 'true', 'make(1, "two")']) {
+    it(`preserves ${expression}`, () => {
+      const plain = initializer(expression);
+      assert.notStrictEqual(plain.type, 'Noop');
+      assert.deepStrictEqual(initializer(`${expression} as unknown`), plain);
+      assert.deepStrictEqual(initializer(`${expression} satisfies unknown`), plain);
+    });
+  }
+
+  it('preserves a call inside nested type wrappers', () => {
+    const plain = initializer('(make())! as unknown');
+    assert.strictEqual(plain.type, 'CallExpression');
+    assert.deepStrictEqual(initializer('(make() satisfies unknown)! as unknown'), plain);
+  });
+});
