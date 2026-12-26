@@ -545,6 +545,22 @@ const visitor = (opts: any) => ({
 
         // export ... from 'xx'
         if (node.source) {
+            const namespace = node.specifiers.find(s => AST.isExportNamespaceSpecifier(s));
+            if (namespace) {
+                // Keep later temporary names stable without declaring a local for the namespace.
+                getUid();
+                if (node.exportKind === 'type') {
+                    return UAST.sequence([]);
+                }
+
+                const { exported } = namespace;
+                const alias = AST.isStringLiteral(exported)
+                    ? { ...exported, type: 'Identifier' as const, name: exported.value }
+                    : exported;
+                const module = UAST.importExpression(visit(node.source, opts) as UAST.Literal);
+                return UAST.exportStatement(module, visit(alias, opts) as Identifier);
+            }
+
             const importVal = createTmpVariableDeclaration(UAST.importExpression(visit(node.source, opts) as UAST.Literal));
 
             const sequence = UAST.sequence([]);

@@ -80,6 +80,54 @@ describe('benchmark for javascript', () => {
   const jsFiles = globby.sync('*.js', { cwd: BASE_DIR });
   const currentVersion = getCurrentVersion();
 
+  describe('namespace re-exports', () => {
+    if (shouldRefresh()) return;
+
+    function statements(source: string, sourcefile = 'entry.ts') {
+      const ast = parse(source, { sourcefile });
+      assert.ok(ast.type === 'CompileUnit');
+      return ast.body;
+    }
+
+    for (const file of ['entry.js', 'entry.ts']) {
+      it(`exports the module itself in ${file}`, () => {
+        const body = statements('export * as ns from "./m.js";', file);
+        assert.strictEqual(body.length, 1);
+        const stmt = body[0];
+        if (stmt.type !== 'ExportStatement') assert.fail('missing namespace export');
+        assert.strictEqual(stmt.alias.name, 'ns');
+        assert.ok(stmt.argument.type === 'ImportExpression');
+        assert.strictEqual(stmt.argument.from.value, './m.js');
+      });
+    }
+
+    it('keeps a local with the same name and a separate named re-export', () => {
+      const body = statements('const ns = 7; export * as ns from "./m.js"; export { x as y } from "./m.js";');
+      assert.deepStrictEqual(body.map(s => s.type), ['VariableDeclaration', 'ExportStatement', 'Sequence']);
+      const [local, ns, named] = body;
+      assert.ok(local.type === 'VariableDeclaration' && local.id.name === 'ns');
+      assert.ok(ns.type === 'ExportStatement' && ns.alias.name === 'ns' && ns.argument.type === 'ImportExpression');
+      assert.ok(named.type === 'Sequence');
+      const last = named.expressions[named.expressions.length - 1];
+      assert.ok(last.type === 'ExportStatement' && last.alias.name === 'y');
+    });
+
+    it('preserves a quoted alias and its source location', () => {
+      const source = 'export * as "api-v2" from "./m.js";';
+      const [stmt] = statements(source);
+      if (stmt.type !== 'ExportStatement') assert.fail('missing namespace export');
+      assert.strictEqual(stmt.alias.type, 'Identifier');
+      assert.strictEqual(stmt.alias.name, 'api-v2');
+      assert.strictEqual(stmt.alias.loc.start.column, source.indexOf('"api-v2"') + 1);
+    });
+
+    it('skips a type-only namespace without loading the module', () => {
+      const [stmt] = statements('export type * as ns from "./m.js";');
+      assert.ok(stmt.type === 'Sequence');
+      assert.strictEqual(stmt.expressions.length, 0);
+    });
+  });
+
   // 如果是刷新模式，只更新 baseline
   if (shouldRefresh()) {
     before(() => {
