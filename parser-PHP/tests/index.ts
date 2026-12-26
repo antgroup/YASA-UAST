@@ -34,9 +34,19 @@ function normalizeAst(ast: any, currentSourceFile: string, currentVersion: strin
     return cloned;
 }
 
-function refreshUastJson() {
-    const baseDir = path.join(__dirname, 'benchmark', 'base');
+function getRefreshFiles(baseDir: string): string[] {
     const phpFiles = fastGlob.sync('*.php', { cwd: baseDir });
+    const samples = process.argv.slice(2).flatMap((arg, index, args) => {
+        if (arg === '--sample') return [args[index + 1] ?? ''];
+        return arg.startsWith('--sample=') ? [arg.slice('--sample='.length)] : [];
+    });
+    if (samples.length > 1 || (samples.length === 1 && !phpFiles.includes(samples[0]))) {
+        throw new Error('--sample requires one exact PHP filename from tests/benchmark/base');
+    }
+    return samples.length ? samples : phpFiles;
+}
+
+function refreshUastJson(baseDir: string, phpFiles: string[]) {
     const currentVersion = getCurrentVersion();
 
     for (const file of phpFiles) {
@@ -54,9 +64,15 @@ function shouldRefresh(): boolean {
 }
 
 if (shouldRefresh()) {
+    const baseDir = path.join(__dirname, 'benchmark', 'base');
+    // Validate synchronously before Mocha can finish an empty test run.
+    const files = getRefreshFiles(baseDir);
     init().then(() => {
-        refreshUastJson();
+        refreshUastJson(baseDir, files);
         process.exit(0);
+    }).catch(error => {
+        console.error(error.message);
+        process.exit(1);
     });
 } else {
 
