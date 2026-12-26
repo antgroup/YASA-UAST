@@ -64,6 +64,57 @@ describe('benchmark for php', () => {
     const baseDir = path.join(__dirname, 'benchmark', 'base');
     const phpFiles = fastGlob.sync('*.php', { cwd: baseDir });
     const currentVersion = getCurrentVersion();
+    describe('double-quoted strings', () => {
+        function parseString(source: string) {
+            const tree = parse('<?php return ' + source + ';', { sourcefile: 'example.php' });
+            assert.ok(tree.type === 'CompileUnit');
+            const stmt = tree.body[0];
+            assert.ok(stmt.type === 'ReturnStatement' && stmt.argument);
+            return stmt.argument;
+        }
+
+        for (const [source, value] of [
+            ['"\\n"', '\n'],
+            ['"\\t"', '\t'],
+            ['"\\r"', '\r'],
+            ['"\\v"', '\v'],
+            ['"\\e"', '\x1b'],
+            ['"\\f"', '\f'],
+            ['"\\\\"', '\\'],
+            ['"\\""', '"'],
+            ['"\\$"', '$'],
+            ['"\\q"', '\\q'],
+            ['"plain"', 'plain'],
+            ['""', ''],
+            ["'\\n'", '\\n'],
+        ]) {
+            it(source, () => {
+                const expr = parseString(source);
+                assert.ok(expr.type === 'Literal', 'Expected a Literal, got ' + expr.type);
+                assert.strictEqual(expr.value, value);
+            });
+        }
+
+        for (const [source, expected] of [['"\\$name"', '$name'], ['"\\\\n"', '\\n']]) {
+            it(source, () => {
+                const expr = parseString(source);
+                assert.ok(expr.type === 'BinaryExpression' && expr.operator === '+');
+                assert.ok(expr.left.type === 'Literal' && expr.right.type === 'Literal', 'Expected two literals');
+                assert.strictEqual(String(expr.left.value) + expr.right.value, expected);
+            });
+        }
+
+        it('preserves interpolation order and source ranges', () => {
+            const expr = parseString('"\\n$name\\t"');
+            assert.ok(expr.type === 'BinaryExpression' && expr.left.type === 'BinaryExpression');
+            const { left, right: variable } = expr.left;
+            assert.ok(left.type === 'Literal' && expr.right.type === 'Literal', 'Expected escaped literals');
+            assert.ok(variable.type === 'Identifier');
+            assert.deepStrictEqual([left.value, variable.name, expr.right.value], ['\n', 'name', '\t']);
+            const ranges = [left, variable, expr.right].map(n => [n.loc.start.column, n.loc.end.column]);
+            assert.deepStrictEqual(ranges, [[15, 17], [17, 22], [22, 24]]);
+        });
+    });
 
     before(async () => {
         await init();
