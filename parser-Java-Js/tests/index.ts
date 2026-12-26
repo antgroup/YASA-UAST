@@ -10,6 +10,61 @@ function getCurrentVersion(): string {
   return process.env.UAST_VERSION || require('../package.json').version;
 }
 
+describe('TypeScript imports', () => {
+  function imports(source: string) {
+    const ast = parse(source, { sourcefile: 'imports.ts' });
+    assert.ok(ast.type === 'CompileUnit');
+    const loads: string[] = [];
+    const bindings: string[] = [];
+    for (const statement of ast.body) {
+      assert.ok(statement.type === 'Sequence');
+      for (const decl of statement.expressions) {
+        assert.ok(decl.type === 'VariableDeclaration' && decl.id.type === 'Identifier');
+        if (decl.init?.type === 'ImportExpression') {
+          assert.ok(typeof decl.init.from.value === 'string');
+          loads.push(decl.init.from.value);
+        } else {
+          bindings.push(decl.id.name);
+        }
+      }
+    }
+    return { loads, bindings };
+  }
+
+  for (const clause of ['{ T as U }', 'T', '* as T']) {
+    it(`erases import type ${clause}`, () => {
+      assert.deepStrictEqual(imports(`import type ${clause} from 'm';`), { loads: [], bindings: [] });
+    });
+  }
+
+  it('keeps the module load for inline type specifiers', () => {
+    assert.deepStrictEqual(imports("import { type T } from 'm';"), { loads: ['m'], bindings: [] });
+  });
+
+  it('keeps only value bindings in a mixed import', () => {
+    const source = "import main, { type T as U, v as value } from 'm';";
+    assert.deepStrictEqual(imports(source), { loads: ['m'], bindings: ['main', 'value'] });
+  });
+
+  it('preserves side effects, empty imports and a value named type', () => {
+    const source = "import 'a'; import {} from 'b'; import { type as t } from 'c';";
+    assert.deepStrictEqual(imports(source), { loads: ['a', 'b', 'c'], bindings: ['t'] });
+  });
+
+  it('keeps later module temporaries distinct from user aliases', () => {
+    const source = "import type { A } from 'a'; import { x as __tmp0__, y } from 'b';";
+    const ast = parse(source, { sourcefile: 'imports.ts' });
+    assert.ok(ast.type === 'CompileUnit');
+    const last = ast.body[ast.body.length - 1];
+    assert.ok(last.type === 'Sequence');
+    const [moduleVar, alias, y] = last.expressions;
+    assert.ok(moduleVar.type === 'VariableDeclaration' && alias.type === 'VariableDeclaration');
+    assert.notStrictEqual(moduleVar.id.name, alias.id.name);
+    assert.ok(y.type === 'VariableDeclaration' && y.init.type === 'MemberAccess');
+    assert.deepStrictEqual(y.init.object, moduleVar.id);
+  });
+});
+
 // 动态替换 AST 中的 sourcefile 和 version 字段，避免 baseline 混入机器绝对路径。
 function normalizeAst(ast: any, stableSourceFile: string, currentVersion: string): any {
   if (!ast || typeof ast !== 'object') return ast;
