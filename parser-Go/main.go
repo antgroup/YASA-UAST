@@ -118,11 +118,8 @@ func parseGoModule(rootDir string, output string) {
 	buildAndPrint(moduleName, packages, fset, output, firstGoModPath, len(goModPaths))
 }
 
-// findGoMod searches for a go.mod file starting from dir and recursing into subdirectories if not found
+// findAllGoMod collects go.mod files under dir, skipping vendor subdirectories.
 func findAllGoMod(dir string) ([]string, error) {
-	if strings.Contains(dir, "/vendor") {
-		return nil, fmt.Errorf("find vendor")
-	}
 	const goModFileName = "go.mod"
 
 	var paths []string
@@ -133,14 +130,13 @@ func findAllGoMod(dir string) ([]string, error) {
 		paths = append(paths, goModPath)
 	}
 
-	// If not found, recurse into subdirectories
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 
 	for _, entry := range entries {
-		if entry.IsDir() {
+		if entry.IsDir() && entry.Name() != "vendor" {
 			subDir := filepath.Join(dir, entry.Name())
 			subPaths, err := findAllGoMod(subDir)
 			if err == nil && len(subPaths) > 0 {
@@ -201,7 +197,13 @@ func preparePackage(moduleName string, rootDir string, fset *token.FileSet) (map
 		}
 
 		// We're only interested in directories
-		if !info.IsDir() || !ContainsGoFiles(path) || strings.Contains(path, "/vendor") {
+		if !info.IsDir() {
+			return nil
+		}
+		if path != rootDir && info.Name() == "vendor" {
+			return filepath.SkipDir
+		}
+		if !ContainsGoFiles(path) {
 			return nil
 		}
 
@@ -220,12 +222,9 @@ func preparePackage(moduleName string, rootDir string, fset *token.FileSet) (map
 		relativePath, _ := filepath.Rel(rootDir, path)
 		packagePath := filepath.Join("/", relativePath)
 
-		if !strings.HasPrefix(packagePath, "/vendor") {
-			// Store the package in the map
-			packages[packagePath] = &ast.Package{
-				Name:  packageName,
-				Files: files,
-			}
+		packages[packagePath] = &ast.Package{
+			Name:  packageName,
+			Files: files,
 		}
 
 		return nil
