@@ -699,18 +699,37 @@ function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression,
     const sequence = UAST.sequence([]);
     const exprList = sequence.expressions;
 
-    const consumedKey: UAST.Identifier[] = [];
+    const hasRest = node.properties.some(prop => AST.isRestElement(prop));
+    const consumed: UAST.MemberAccess[] = [];
+
+    function save(expr: UAST.Expression, key: AST.Node): UAST.Expression {
+        const temp = createTmpVariableDeclaration(expr);
+        temp.id.loc = key.loc;
+        exprList.push(temp);
+        return temp.id;
+    }
+
     node.properties.forEach((objProperty) => {
         //processObjectProperty
         if (!AST.isRestElement(objProperty)) {
-            const { key, value } = objProperty;
-            const memberAccess = UAST.memberAccess(initExpr, visit(key, opts) as UAST.Identifier);
-            consumedKey.push(visit(key, opts) as UAST.Identifier);
+            const { key, value, computed } = objProperty;
+            let property = visit(key, opts) as UAST.Expression;
+            // Evaluate the key before a member assignment target, and reuse it for rest.
+            const memberTarget = AST.isMemberExpression(value) ||
+                (AST.isAssignmentPattern(value) && AST.isMemberExpression(value.left));
+            if (computed && (hasRest || memberTarget)) {
+                property = save(property, key);
+            }
+            const memberAccess = UAST.memberAccess(initExpr, property, computed);
+            consumed.push(memberAccess);
             if (AST.isIdentifier(value)) {
                 const varDecl = UAST.variableDeclaration(visit(value, opts) as UAST.Identifier, memberAccess, false, UAST.dynamicType());
                 exprList.push(varDecl);
             } else if (AST.isPatternLike(value)) { // process pattern like
-                exprList.push(..._visitPatternLike(value, memberAccess, opts).expressions)
+                // Read the parent once, before evaluating any nested computed keys.
+                const computedChild = AST.isObjectPattern(value) && value.properties.some(p => AST.isObjectProperty(p) && p.computed);
+                const init = (computed && !memberTarget) || computedChild ? save(memberAccess, key) : memberAccess;
+                exprList.push(..._visitPatternLike(value, init, opts).expressions);
             } else {
                 throw new Error(`unexpected type ${value.type}`);
             }
@@ -718,8 +737,8 @@ function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression,
             const varDecl = UAST.variableDeclaration(visit(objProperty.argument, opts) as UAST.Identifier, initExpr, true, UAST.dynamicType());
             const varId = varDecl.id;
             exprList.push(varDecl);
-            consumedKey.forEach((k) => {
-                const ma = UAST.memberAccess(varId, k);
+            consumed.forEach(({ property, computed }) => {
+                const ma = UAST.memberAccess(varId, property, computed);
                 const deleteExpression: UAST.UnaryExpression = UAST.unaryExpression('delete', ma, true);
                 exprList.push(deleteExpression);
             })
@@ -1096,17 +1115,24 @@ function sanitize(node: any) {
 let getUid: () => number;
 
 export function parse(content: string, opts?: Record<string, any>): ParseResult<UAST.Node> {
-    //init engine state
-    getUid = (() => {
-        let id = 0;
-        return () => id++;
-    })();
     let ast: AST.File;
     try {
         ast = tryBabelCore(content, opts);
     } catch (e) {
         ast = tryBabelParse(content, opts);
     }
+    // Visiting a computed key once can change later temporary numbers.
+    const reserved = new Set<string>();
+    if (content.includes('__tmp') || content.includes('\\u')) {
+        AST.traverseFast(ast, node => {
+            if (AST.isIdentifier(node) && /^__tmp\d+__$/.test(node.name)) reserved.add(node.name);
+        });
+    }
+    let id = 0;
+    getUid = () => {
+        while (reserved.size && reserved.has(`__tmp${id}__`)) id++;
+        return id++;
+    };
     const node = visit(ast, opts);
     fix_column(node);
     sanitize(node);
