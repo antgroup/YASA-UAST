@@ -60,6 +60,40 @@ if (shouldRefresh()) {
     });
 } else {
 
+describe('PHP jump levels', () => {
+    before(init);
+
+    const cases: [string, number | undefined][] = [
+        ['', undefined],
+        [' /* omitted */', undefined],
+        [' 1', 1],
+        [' 2', 2],
+        [' (2)', 2],
+        [' /* level */ 2', 2],
+        [' ((/* level */ 2))', 2],
+        [' 0_2', 2],
+        [' 0x2', 2],
+        [' 010', 8],
+    ];
+
+    for (const keyword of ['break', 'continue']) {
+        for (const [operand, expected] of cases) {
+            const source = keyword + operand + ';';
+            it(source, () => {
+                const code = '<?php ' + 'while (false) '.repeat(expected ?? 1) + source;
+                const tree = parse(code, { sourcefile: 'example.php' });
+                assert.ok(tree.type === 'CompileUnit');
+                let stmt = tree.body[0];
+                while (stmt.type === 'WhileStatement') {
+                    stmt = stmt.body;
+                }
+                assert.strictEqual(stmt.type, keyword === 'break' ? 'BreakStatement' : 'ContinueStatement');
+                assert.strictEqual(stmt._meta.level, expected, 'Unexpected level for ' + source);
+            });
+        }
+    }
+});
+
 describe('benchmark for php', () => {
     const baseDir = path.join(__dirname, 'benchmark', 'base');
     const phpFiles = fastGlob.sync('*.php', { cwd: baseDir });
