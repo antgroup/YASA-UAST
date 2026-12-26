@@ -84,4 +84,46 @@ describe('benchmark for php', () => {
     }
 });
 
+describe('PHP object member names', () => {
+    before(init);
+
+    const cases: [string, string, boolean][] = [
+        ['$o->k', 'k', false],
+        ['$o?->k', 'k', false],
+        ['$o->/* key */ k', 'k', false],
+        ['$o->$k', '$k', true],
+        ['$o->{$k}', '$k', true],
+        ['$o?->$k', '$k', true],
+        ['$o->{($k)}', '$k', true],
+        ['$o?->{"x"}', '"x"', false],
+        ['$o->{k}', 'k', false],
+        ['$o->{(k)}', 'k', false],
+        ['$o->$$k', '$k', false],
+        ['$o?->{k}', 'k', false],
+        ['$o?->{(k)}', 'k', false],
+        ['$o->k()', 'k', false],
+        ['$o?->k()', 'k', false],
+        ['$o->$k()', '$k', true],
+        ['$o?->{$k}()', '$k', true],
+        ['$o->{k}()', 'k', false],
+        ['$o?->$$k()', '$k', false],
+        ['C::$k', '$k', false],
+    ];
+
+    for (const [source, token, computed] of cases) {
+        it(source, () => {
+            const code = '<?php return ' + source + ';';
+            const expr = (parse(code, { sourcefile: 'test.php' }) as any).body[0].argument;
+            const member = source.endsWith('()') ? expr.callee : expr;
+            assert.strictEqual(member.type, 'MemberAccess');
+            assert.strictEqual(member.computed, computed, 'Unexpected computed flag for ' + source);
+            assert.strictEqual(!!member._meta.nullsafe, source.includes('?->'));
+            const key = member.property;
+            assert.strictEqual(key.type, token === '"x"' ? 'Literal' : 'Identifier');
+            assert.strictEqual(key.name ?? key.value, token === '"x"' ? 'x' : 'k');
+            assert.strictEqual(code.slice(key.loc.start.column - 1, key.loc.end.column - 1), token);
+        });
+    }
+});
+
 } // end else (not refresh)

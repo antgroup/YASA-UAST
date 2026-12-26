@@ -221,6 +221,18 @@ function createFunctionLike(node: SyntaxNode, opts: Record<string, any>): any {
     return appendNodeMeta(fdef, node, sourcefile);
 }
 
+function createObjectMember(node: SyntaxNode, opts: Record<string, any>) {
+    const object = visit(node.childForFieldName('object'), opts) as UAST.Expression;
+    const nameNode = node.childForFieldName('name');
+    const name = visit(nameNode, opts) as UAST.Expression;
+    // $obj->k 和 $obj->$k 都生成 Identifier，只有变量名需要查找变量值。
+    let key = nameNode;
+    while (key?.type === 'parenthesized_expression') {
+        key = key.namedChildren[0];
+    }
+    return UAST.memberAccess(object, name, key?.type === 'variable_name');
+}
+
 /** 构建类/接口/trait 定义 */
 function createClassLike(node: SyntaxNode, opts: Record<string, any>, kind?: string): any {
     const sourcefile = opts?.sourcefile as string | undefined;
@@ -582,9 +594,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'member_call_expression': {
-            const object = visit(node.childForFieldName('object'), opts) as UAST.Expression;
-            const name = visit(node.childForFieldName('name'), opts) as UAST.Expression;
-            const memberCallee = UAST.memberAccess(object, name, false);
+            const memberCallee = createObjectMember(node, opts);
             appendNodeMeta(memberCallee, node, sourcefile);
             const argsNode = node.childForFieldName('arguments');
             const args = argsNode ? visitList(argsNode.namedChildren, opts) as Array<UAST.Expression> : [];
@@ -598,9 +608,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
         case 'nullsafe_member_call_expression': {
             // $obj?->method() — 静态分析中等价于 $obj->method()，避免 ConditionalExpression 导致 UnionValue 阻断链式调用
-            const object = visit(node.childForFieldName('object'), opts) as UAST.Expression;
-            const name = visit(node.childForFieldName('name'), opts) as UAST.Expression;
-            const memberCallee = UAST.memberAccess(object, name, false);
+            const memberCallee = createObjectMember(node, opts);
             memberCallee._meta.nullsafe = true;
             appendNodeMeta(memberCallee, node, sourcefile);
             const argsNode = node.childForFieldName('arguments');
@@ -711,17 +719,13 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         // ─── 成员访问 ───
 
         case 'member_access_expression': {
-            const object = visit(node.childForFieldName('object'), opts) as UAST.Expression;
-            const name = visit(node.childForFieldName('name'), opts) as UAST.Expression;
-            const member = UAST.memberAccess(object, name, false);
+            const member = createObjectMember(node, opts);
             return appendNodeMeta(member, node, sourcefile);
         }
 
         case 'nullsafe_member_access_expression': {
             // $obj?->prop — 静态分析中等价于 $obj->prop
-            const object = visit(node.childForFieldName('object'), opts) as UAST.Expression;
-            const name = visit(node.childForFieldName('name'), opts) as UAST.Expression;
-            const access = UAST.memberAccess(object, name, false);
+            const access = createObjectMember(node, opts);
             appendNodeMeta(access, node, sourcefile);
             access._meta.nullsafe = true;
             return access;
