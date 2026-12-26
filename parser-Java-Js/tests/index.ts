@@ -5,6 +5,106 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as globby from 'fast-glob';
 
+describe('object destructuring', () => {
+  function declarations(source: string) {
+    const ast = parse(source, { sourcefile: 'pattern.ts' });
+    assert.ok(ast.type === 'CompileUnit');
+    const statement = ast.body[0];
+    assert.ok(statement.type === 'Sequence');
+    return statement.expressions;
+  }
+
+  for (const [key, type] of [['key', 'Identifier'], ["'x'", 'Literal'], ["key + 'y'", 'BinaryExpression']]) {
+    it(`preserves the computed key [${key}]`, () => {
+      const source = `const {[${key}]: out, key: plain} = obj;`;
+      const [object, out, plain] = declarations(source);
+      assert.ok(object.type === 'VariableDeclaration' && object.init.type === 'Identifier');
+      assert.strictEqual(object.init.name, 'obj');
+      assert.ok(out.type === 'VariableDeclaration' && out.init.type === 'MemberAccess');
+      const access = out.init;
+      assert.strictEqual(access.computed, true, 'Expected a computed property read');
+      assert.deepStrictEqual(access.object, object.id);
+      assert.strictEqual(access.property.type, type);
+      assert.strictEqual(source.slice(access.property.loc.start.column - 1, access.property.loc.end.column - 1), key);
+      assert.strictEqual(out.id.name, 'out');
+      assert.strictEqual(out.id.loc.start.column, source.indexOf('out') + 1);
+      assert.ok(plain.type === 'VariableDeclaration' && plain.init.type === 'MemberAccess');
+      assert.strictEqual(plain.init.computed, false);
+      assert.ok(plain.init.property.type === 'Identifier' && plain.init.property.name === 'key');
+    });
+  }
+
+  it('reuses the computed key when excluding it from rest', () => {
+    const [object, key, out, rest, remove] = declarations('const {[pick()]: __tmp1__, ...rest} = obj;');
+    assert.ok(key.type === 'VariableDeclaration' && key.init.type === 'CallExpression', 'Expected a single saved key');
+    assert.ok(key.init.callee.type === 'Identifier' && key.init.callee.name === 'pick');
+    assert.ok(object.type === 'VariableDeclaration' && out.type === 'VariableDeclaration');
+    assert.strictEqual(out.id.name, '__tmp1__');
+    assert.notStrictEqual(key.id.name, out.id.name);
+    assert.ok(out.init.type === 'MemberAccess' && out.init.computed);
+    assert.deepStrictEqual(out.init.object, object.id);
+    assert.deepStrictEqual(out.init.property, key.id);
+    assert.ok(rest.type === 'VariableDeclaration' && rest.cloned);
+    assert.ok(remove.type === 'UnaryExpression' && remove.operator === 'delete');
+    assert.ok(remove.argument.type === 'MemberAccess' && remove.argument.computed);
+    assert.deepStrictEqual(remove.argument.object, rest.id);
+    assert.deepStrictEqual(remove.argument.property, key.id);
+  });
+
+  it('reads the parent before evaluating a nested rest key', () => {
+    const [, parent, key, out, rest] = declarations('const {box: {[pick()]: out, ...rest}} = obj;');
+    assert.ok(parent.type === 'VariableDeclaration' && parent.init.type === 'MemberAccess');
+    assert.ok(parent.init.property.type === 'Identifier' && parent.init.property.name === 'box', 'Expected the parent read first');
+    assert.ok(key.type === 'VariableDeclaration' && key.init.type === 'CallExpression');
+    assert.ok(out.type === 'VariableDeclaration' && out.init.type === 'MemberAccess');
+    assert.deepStrictEqual(out.init.object, parent.id);
+    assert.ok(rest.type === 'VariableDeclaration');
+    assert.deepStrictEqual(rest.init, parent.id);
+  });
+
+  it('reads a computed property once for nested bindings', () => {
+    const [, value, a, b] = declarations('const {[pick()]: {a, b}} = obj;');
+    assert.ok(value.type === 'VariableDeclaration' && value.init.type === 'MemberAccess');
+    assert.strictEqual(value.init.property.type, 'CallExpression', 'Expected a single nested property read');
+    assert.strictEqual(value.init.computed, true);
+    for (const binding of [a, b]) {
+      assert.ok(binding.type === 'VariableDeclaration' && binding.init.type === 'MemberAccess');
+      assert.deepStrictEqual(binding.init.object, value.id);
+      assert.strictEqual(binding.init.computed, false);
+      assert.ok(binding.init.property.type === 'Identifier' && binding.init.property.name === binding.id.name);
+    }
+  });
+
+  for (const fallback of ['', ' = 3']) {
+    it(`evaluates the key before assigning to target().value${fallback}`, () => {
+      const ast = parse(`({[pick()]: target().value${fallback}} = obj);`, { sourcefile: 'assignment.js' });
+      assert.ok(ast.type === 'CompileUnit');
+      const stmt = ast.body[0];
+      assert.ok(stmt.type === 'ExpressionStatement' && stmt.expression.type === 'Sequence');
+      const [, key, assign] = stmt.expression.expressions;
+      assert.ok(key.type === 'VariableDeclaration' && key.init.type === 'CallExpression', 'Expected the key before the assignment target');
+      assert.ok(assign.type === 'AssignmentExpression' && assign.left.type === 'MemberAccess');
+      assert.strictEqual(assign.left.object.type, 'CallExpression');
+      const read = assign.right.type === 'ConditionalExpression' ? assign.right.test : assign.right;
+      assert.ok(read.type === 'MemberAccess' && read.computed);
+      assert.deepStrictEqual(read.property, key.id);
+    });
+  }
+
+  it('keeps later temporaries distinct from user bindings', () => {
+    const ast = parse('const {[(({k}) => k)(obj)]: x} = obj; const {a: __tmp2__, b} = q;', { sourcefile: 'names.js' });
+    assert.ok(ast.type === 'CompileUnit');
+    const stmt = ast.body[1];
+    assert.ok(stmt.type === 'Sequence');
+    const [object, alias, b] = stmt.expressions;
+    assert.ok(object.type === 'VariableDeclaration' && alias.type === 'VariableDeclaration');
+    assert.strictEqual(alias.id.name, '__tmp2__');
+    assert.notStrictEqual(object.id.name, alias.id.name, 'Temporary shadows the alias');
+    assert.ok(b.type === 'VariableDeclaration' && b.init.type === 'MemberAccess');
+    assert.deepStrictEqual(b.init.object, object.id);
+  });
+});
+
 // 获取当前版本：优先使用环境变量，否则 fallback 到 package.json
 function getCurrentVersion(): string {
   return process.env.UAST_VERSION || require('../package.json').version;
