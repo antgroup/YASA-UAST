@@ -309,9 +309,10 @@ func TestRegenerateGolden(t *testing.T) {
 	}
 }
 
-// 真正校验uast正确性的单测
+// TestBuildOutput 按 examples 下的相对路径校验 UAST。选跑单个文件：
+//
+//	go test -v -run '^TestBuildOutput$/^test$/^IndexListExpr\.go$'
 func TestBuildOutput(t *testing.T) {
-	assert := assert.New(t)
 	dir := filepath.Join(testdataDir(t), "examples")
 
 	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
@@ -323,19 +324,26 @@ func TestBuildOutput(t *testing.T) {
 			return nil
 		}
 
-		result := buidUAST(path)
-		jsonFilePath := path + ".json"
-		expectedContent, err := readFileContent(jsonFilePath)
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
-			assert.Failf("Failed to read JSON file", "Could not read file %s: %v", jsonFilePath, err)
-			return nil
+			return err
 		}
+		t.Run(filepath.ToSlash(rel), func(t *testing.T) {
+			assert := assert.New(t)
+			result := buidUAST(path)
+			jsonFilePath := path + ".json"
+			expectedContent, err := readFileContent(jsonFilePath)
+			if err != nil {
+				assert.Failf("Failed to read JSON file", "Could not read file %s: %v", jsonFilePath, err)
+				return
+			}
 
-		normExpected, err := normalizeJSONForGoldenCompare(expectedContent)
-		assert.NoError(err, "normalize expected for %s", path)
-		normResult, err := normalizeJSONForGoldenCompare(result)
-		assert.NoError(err, "normalize result for %s", path)
-		assert.True(reflect.DeepEqual(normExpected, normResult), "Output mismatch for file %s", path)
+			normExpected, err := normalizeJSONForGoldenCompare(expectedContent)
+			assert.NoError(err, "normalize expected for %s", path)
+			normResult, err := normalizeJSONForGoldenCompare(result)
+			assert.NoError(err, "normalize result for %s", path)
+			assert.True(reflect.DeepEqual(normExpected, normResult), "Output mismatch for file %s", path)
+		})
 		return nil
 	})
 
