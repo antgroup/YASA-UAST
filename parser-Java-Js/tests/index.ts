@@ -69,6 +69,52 @@ function refreshUastJson() {
   console.log('✅ All baselines updated.');
 }
 
+describe('template literals', () => {
+  function initializer(source: string) {
+    const ast = parse('const value = ' + source, { sourcefile: 'template.ts' });
+    assert.ok(ast.type === 'CompileUnit');
+    const declaration = ast.body[0];
+    assert.ok(declaration.type === 'VariableDeclaration' && declaration.init);
+    return declaration.init;
+  }
+
+  it('decodes escapes without substitutions', () => {
+    const value = initializer('`a\\n\\x41\\u4e2d`');
+    assert.ok(value.type === 'Literal');
+    assert.strictEqual(value.value, 'a\nA中', 'Expected decoded template text');
+  });
+
+  it('decodes escaped delimiters and backslashes once', () => {
+    const value = initializer('`\\`\\${x}\\\\n`');
+    assert.ok(value.type === 'Literal');
+    assert.strictEqual(value.value, '`${x}\\n', 'Expected literal delimiters and a backslash');
+  });
+
+  it('preserves an empty cooked string after line continuation', () => {
+    const value = initializer('`\\\n`');
+    assert.ok(value.type === 'Literal');
+    assert.strictEqual(value.value, '', 'Expected an empty string');
+  });
+
+  it('decodes the head, middle and tail around calls in order', () => {
+    let node = initializer('`a\\t${first()}\\x41${second()}\\n`');
+    const parts = [];
+    while (node.type === 'BinaryExpression' && node.operator === '+') {
+      const part = node.left;
+      if (part.type === 'Literal') {
+        parts.push(part.value);
+      } else {
+        assert.ok(part.type === 'CallExpression' && part.callee.type === 'Identifier');
+        parts.push(part.callee.name);
+      }
+      node = node.right;
+    }
+    assert.ok(node.type === 'Literal');
+    parts.push(node.value);
+    assert.deepStrictEqual(parts, ['a\t', 'first', 'A', 'second', '\n'], 'Expected decoded text around both calls');
+  });
+});
+
 // 检查是否是刷新模式
 function shouldRefresh(): boolean {
   return process.argv.includes('--refresh') || process.argv.includes('-r');
