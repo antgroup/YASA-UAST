@@ -75,6 +75,35 @@ function shouldRefresh(): boolean {
 }
 
 // 主测试逻辑
+describe('benchmark for typescript', () => {
+  const dir = path.join(__dirname, 'benchmark', 'typescript');
+  const version = getCurrentVersion();
+  // Mocha uses -r for --require, so only the explicit flag may write snapshots.
+  const refresh = process.argv.includes('--refresh');
+
+  for (const file of globby.sync('*.ts', { cwd: dir })) {
+    it(file, () => {
+      const input = path.join(dir, file);
+      const content = fs.readFileSync(input, 'utf8').replace(/\r\n/g, '\n');
+      const ast = parse(content, { sourcefile: file, language: 'typescript' });
+      const actual = JSON.stringify(normalizeAst(ast, file, version), null, 2);
+      const baseline = `${input}.json`;
+
+      if (refresh) {
+        fs.writeFileSync(baseline, actual + '\n', 'utf8');
+        return;
+      }
+
+      const expected = JSON.parse(fs.readFileSync(baseline, 'utf8'));
+      assert.strictEqual(
+        actual,
+        JSON.stringify(normalizeAst(expected, file, version), null, 2),
+        `UAST mismatch in ${file}`
+      );
+    });
+  }
+});
+
 describe('benchmark for javascript', () => {
   const BASE_DIR = path.join(__dirname, 'benchmark', 'base');
   const jsFiles = globby.sync('*.js', { cwd: BASE_DIR });
