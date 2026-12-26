@@ -89,6 +89,61 @@ describe('benchmark for javascript', () => {
     return;
   }
 
+  describe('TypeScript this parameters', () => {
+    function firstStatement(source: string) {
+      const ast = parse(source, { sourcefile: 'params.ts' });
+      assert.ok(ast.type === 'CompileUnit');
+      return ast.body[0];
+    }
+
+    it('keeps the first runtime parameter in its original location', () => {
+      const source = 'function f(this: Date, x: number, y?: number) { return x; }';
+      const fn = firstStatement(source);
+      assert.ok(fn.type === 'FunctionDefinition');
+      assert.deepStrictEqual(fn.parameters.map(p => p.id.name), ['x', 'y']);
+      assert.strictEqual(fn.parameters[0].loc.start.column, source.indexOf('x: number') + 1);
+    });
+
+    it('keeps this in the body of a function with no runtime parameters', () => {
+      const fn = firstStatement('function f(this: Date) { return this; }');
+      assert.ok(fn.type === 'FunctionDefinition' && fn.body.type === 'ScopedStatement');
+      assert.strictEqual(fn.parameters.length, 0);
+      const body = fn.body.body[0];
+      assert.ok(body.type === 'ScopedStatement');
+      const ret = body.body[0];
+      assert.ok(ret.type === 'ReturnStatement' && ret.argument.type === 'ThisExpression');
+    });
+
+    it('omits the receiver from function expressions', () => {
+      const decl = firstStatement('const f = function (this: void, value: number) { return value; };');
+      assert.ok(decl.type === 'VariableDeclaration' && decl.init.type === 'FunctionDefinition');
+      assert.deepStrictEqual(decl.init.parameters.map(p => p.id.name), ['value']);
+    });
+
+    it('keeps a method parameter named thisArg', () => {
+      const cls = firstStatement('class C { m(this: C, thisArg: C) { return thisArg; } }');
+      assert.ok(cls.type === 'ClassDefinition');
+      const method = cls.body[0];
+      assert.ok(method.type === 'FunctionDefinition');
+      assert.deepStrictEqual(method.parameters.map(p => p.id.name), ['thisArg']);
+    });
+
+    it('preserves destructured, default and rest parameter bindings', () => {
+      const fn = firstStatement('function f(this: Date, {x}: {x: number}, y = 1, ...rest: number[]) {}');
+      assert.ok(fn.type === 'FunctionDefinition' && fn.body.type === 'ScopedStatement');
+      assert.strictEqual(fn.parameters.length, 3);
+      const [obj, fallback, rest] = fn.parameters;
+      const [read, init, assign] = fn.body.body;
+      assert.ok(read.type === 'VariableDeclaration' && read.init.type === 'MemberAccess');
+      assert.deepStrictEqual(read.init.object, obj.id);
+      assert.ok(init.type === 'VariableDeclaration' && init.init.type === 'ConditionalExpression');
+      assert.deepStrictEqual(init.init.test, fallback.id);
+      assert.strictEqual(rest._meta.isRestElement, true);
+      assert.ok(assign.type === 'AssignmentExpression');
+      assert.deepStrictEqual(assign.right, rest.id);
+    });
+  });
+
   // 正常测试流程
   for (const jsFile of jsFiles) {
     it(jsFile, () => {

@@ -800,7 +800,9 @@ function _visitFunctionLike(node: AST.Function, opts): ParseResult<UAST.Function
     let body = AST.isExpression(node.body) ? UAST.scopedStatement([UAST.returnStatement(visit(node.body, opts) as Expression)]) :
         visit(node.body, opts) as UAST.ScopedStatement;
 
-    const params = node.params.map((param) => {
+    // TypeScript's leading this parameter is erased at runtime.
+    const runtimeParams = AST.isIdentifier(node.params[0], { name: 'this' }) ? node.params.slice(1) : node.params;
+    const params = runtimeParams.map((param) => {
         if (AST.isTSParameterProperty(param)) {
             param = param.parameter;
         }
