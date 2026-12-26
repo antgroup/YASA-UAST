@@ -103,6 +103,18 @@ function mapAssignOperator(operator: string): string {
     return mapping[operator] || '=';
 }
 
+const doubleQuotedEscapes: Record<string, string> = {
+    '\\n': '\n',
+    '\\r': '\r',
+    '\\t': '\t',
+    '\\v': '\v',
+    '\\e': '\x1b',
+    '\\f': '\f',
+    '\\\\': '\\',
+    '\\"': '"',
+    '\\$': '$',
+};
+
 /** 去除字符串两端的引号 */
 function stripQuotes(text: string): string {
     if (text.length >= 2) {
@@ -387,6 +399,12 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const parts = node.namedChildren.map((child) => {
                 if (child.type === 'string_content') {
                     return appendNodeMeta(UAST.literal(child.text, 'string'), child, sourcefile);
+                }
+                if (child.type === 'escape_sequence') {
+                    const value = doubleQuotedEscapes[child.text];
+                    if (value !== undefined) {
+                        return appendNodeMeta(UAST.literal(value, 'string'), child, sourcefile);
+                    }
                 }
                 return visit(child, opts);
             });
