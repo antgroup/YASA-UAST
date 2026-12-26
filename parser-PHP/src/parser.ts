@@ -982,20 +982,21 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             return appendNodeMeta(ret, node, sourcefile);
         }
 
-        case 'break_statement': {
-            const stmt = UAST.breakStatement();
-            const levelNode = node.namedChildren[0];
-            if (levelNode && levelNode.type === 'integer') {
-                stmt._meta.level = Number(levelNode.text);
-            }
-            return appendNodeMeta(stmt, node, sourcefile);
-        }
-
+        case 'break_statement':
         case 'continue_statement': {
-            const stmt = UAST.continueStatement();
-            const levelNode = node.namedChildren[0];
-            if (levelNode && levelNode.type === 'integer') {
-                stmt._meta.level = Number(levelNode.text);
+            const stmt = node.type === 'break_statement' ? UAST.breakStatement() : UAST.continueStatement();
+            let levelNode: SyntaxNode | undefined = node;
+            do {
+                levelNode = levelNode.namedChildren.find(child => child.type !== 'comment');
+            } while (levelNode?.type === 'parenthesized_expression');
+
+            if (levelNode?.type === 'integer') {
+                // PHP 允许数字分隔符，前导零表示八进制。
+                const text = levelNode.text.replace(/_/g, '').replace(/^0([0-7]+)$/, '0o$1');
+                const level = Number(text);
+                if (Number.isSafeInteger(level)) {
+                    stmt._meta.level = level;
+                }
             }
             return appendNodeMeta(stmt, node, sourcefile);
         }
