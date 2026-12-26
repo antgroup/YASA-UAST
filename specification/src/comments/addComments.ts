@@ -19,7 +19,8 @@ export default function addComments<T extends t.Node>(
       node[key].push(...comments);
     }
   } else {
-    node[key] = comments;
+    // Later additions can push into this array, so keep the caller's input separate.
+    node[key] = comments.slice();
   }
 
   return node;
