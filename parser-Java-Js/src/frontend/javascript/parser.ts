@@ -534,11 +534,20 @@ const visitor = (opts: any) => ({
                 if (UAST.isNoop(declNode)) {
                     return UAST.noop();
                 }
-                const idNode = visit(node.declaration.declarations[0].id, opts) as Identifier;
-                if (UAST.isNoop(idNode)) {
-                    return UAST.noop();
+                const { declarations, declare } = node.declaration;
+                // Keep the existing handling of explicit declare statements and destructuring.
+                const bindings = !declare && declarations.every(d => AST.isIdentifier(d.id))
+                    ? declarations
+                    : declarations.slice(0, 1);
+                const exported: UAST.ExportStatement[] = [];
+                for (const { id } of bindings) {
+                    const idNode = visit(id, opts) as Identifier;
+                    if (UAST.isNoop(idNode)) {
+                        return UAST.noop();
+                    }
+                    exported.push(UAST.exportStatement(idNode, idNode));
                 }
-                return UAST.sequence([declNode, UAST.exportStatement(idNode as Expression, idNode)]);
+                return UAST.sequence([declNode, ...exported]);
             }
             throw new Error('ExportNamedDeclaration: declaration should have id or declarations');
         }

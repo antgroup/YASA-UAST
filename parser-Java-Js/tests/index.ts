@@ -46,6 +46,29 @@ function normalizeAst(ast: any, stableSourceFile: string, currentVersion: string
   return cloned;
 }
 
+describe('named variable exports', () => {
+  for (const kind of ['const', 'let', 'var']) {
+    it(`exports each ${kind} binding in declaration order`, () => {
+      const ast = parse(`export ${kind} z = first(), a = second(), m = 3;`, { sourcefile: 'exports.js' });
+      assert.ok(ast.type === 'CompileUnit');
+      const statement = ast.body[0];
+      assert.ok(statement.type === 'Sequence');
+      const [declarations, ...exported] = statement.expressions;
+      assert.ok(declarations.type === 'Sequence');
+      const ids = declarations.expressions.map(decl => {
+        assert.ok(decl.type === 'VariableDeclaration');
+        return decl.id;
+      });
+      const names = exported.map((entry, index) => {
+        assert.ok(entry.type === 'ExportStatement' && entry.argument.type === 'Identifier');
+        assert.deepStrictEqual(entry.alias.loc, ids[index].loc);
+        return [entry.argument.name, entry.alias.name];
+      });
+      assert.deepStrictEqual(names, [['z', 'z'], ['a', 'a'], ['m', 'm']], 'Expected all three exports');
+    });
+  }
+});
+
 // 用于开发者更新 baseline（会写入当前版本）
 function refreshUastJson() {
   const BASE_DIR = path.join(__dirname, 'benchmark', 'base');
