@@ -53,11 +53,15 @@ const visitor = (opts: any) => ({
     },
     TemplateLiteral(node: AST.TemplateLiteral): ParseResult<UAST.Expression> {
         if (node.quasis.length === 1) {
-            return UAST.literal(node.quasis[0].value.raw, 'string');
+            return UAST.literal(templateText(node.quasis[0]), 'string');
         }
 
         // 模板字符串展开会递归消费 quasis/expressions，必须复制数组，避免同一 Babel AST 被二次 visit 时丢失插值结构。
         return buildBinaryExpression([...node.quasis], [...node.expressions], false);
+
+        function templateText({ value }: AST.TemplateElement): string {
+            return value.cooked ?? value.raw;
+        }
 
         function buildBinaryExpression(quasis: Array<AST.TemplateElement>, expressions: Array<AST.Expression | AST.TSType>, exprProcess: boolean): UAST.Expression {
             if (!exprProcess) {
@@ -66,12 +70,12 @@ const visitor = (opts: any) => ({
                     return UAST.literal("", 'string');
                 }
                 if (quasi.tail) {
-                    const quasiLit = UAST.literal(quasi.value.raw, 'string');
+                    const quasiLit = UAST.literal(templateText(quasi), 'string');
                     quasiLit.loc = quasi.loc;
                     return quasiLit;
                 }
                 const binaryExpression = UAST.binaryExpression('+',
-                    UAST.literal(quasi.value.raw, 'string'),
+                    UAST.literal(templateText(quasi), 'string'),
                     buildBinaryExpression(quasis, expressions, true));
                 binaryExpression.left.loc = quasi.loc;
                 return binaryExpression;
