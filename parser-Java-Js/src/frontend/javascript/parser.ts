@@ -485,9 +485,16 @@ const visitor = (opts: any) => ({
         return UAST.objectProperty(visit(node.meta, opts) as Identifier, visit(node.property, opts) as Identifier);
     },
     ImportDeclaration(node: AST.ImportDeclaration): ParseResult<UAST.Sequence> {
+        if (node.importKind === 'type') {
+            // Reserve the module's temporary so later names don't shift onto user bindings.
+            getUid();
+            return UAST.sequence([]);
+        }
+
         const importExpression = UAST.importExpression(visit(node.source, opts) as UAST.Literal);
         const exportVal = createTmpVariableDeclaration(importExpression);
-        const sequence = node.specifiers.map((n) => {
+        const values = node.specifiers.filter(n => !AST.isImportSpecifier(n) || n.importKind !== 'type');
+        const sequence = values.map((n) => {
             const specifierDecl = visit(n, opts) as UAST.VariableDeclaration;
             if (AST.isImportSpecifier(n)) {
                 specifierDecl.init = UAST.memberAccess(exportVal.id, visit(n.imported, opts) as Identifier, false);
