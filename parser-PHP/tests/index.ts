@@ -83,5 +83,33 @@ describe('benchmark for php', () => {
         });
     }
 });
+describe('PHP single-quoted strings', () => {
+    before(init);
+
+    const prefix = '<?php return ';
+    for (const [source, expected] of [
+        [String.raw`'a\\b'`, 'a\\b'],
+        [String.raw`'a\'b'`, "a'b"],
+        [String.raw`'\\\''`, "\\'"],
+        [String.raw`'\\\\'`, '\\\\'],
+        [String.raw`'a\nb'`, 'a\\nb'],
+        [String.raw`'\q\$x\x41'`, '\\q\\$x\\x41'],
+        [String.raw`b'a\\b'`, 'a\\b'],
+        [String.raw`B'a\'b'`, "a'b"],
+        ["''", ''],
+    ]) {
+        it(source, () => {
+            const tree = parse(prefix + source + ';', { sourcefile: 'example.php' });
+            assert.ok(tree.type === 'CompileUnit');
+            const stmt = tree.body[0];
+            assert.ok(stmt.type === 'ReturnStatement' && stmt.argument?.type === 'Literal');
+            const literal = stmt.argument;
+            assert.strictEqual(literal.value, expected, 'single-quoted value');
+            assert.strictEqual(literal.literalType, 'string');
+            assert.strictEqual(literal.loc.start.column, prefix.length + 1);
+            assert.strictEqual(literal.loc.end.column, prefix.length + source.length + 1);
+        });
+    }
+});
 
 } // end else (not refresh)
