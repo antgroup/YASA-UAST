@@ -59,6 +59,34 @@ if (shouldRefresh()) {
         process.exit(0);
     });
 } else {
+describe('PHP namespace imports', () => {
+    before(init);
+
+    for (const [clause, from, alias] of [
+        ['Alpha\\Thing as /*ok*/ Beta', 'Alpha\\Thing', 'Beta'],
+        ['function Alpha\\run as /*ok*/ execute', 'Alpha\\run', 'execute'],
+        ['const Alpha\\FLAG as /*ok*/ Enabled', 'Alpha\\FLAG', 'Enabled'],
+        ['function /*ok*/ Alpha\\run', 'Alpha\\run', undefined],
+        ['const /*ok*/ FLAG as Enabled', 'FLAG', 'Enabled'],
+    ] as const) {
+        it(`preserves use ${clause}`, () => {
+            const source = `<?php use ${clause};`;
+            const actual = parse(source) as any;
+            const entry = actual.body[0].expression;
+            assert.strictEqual(entry.from.value, from, 'import source');
+            assert.strictEqual(entry.local?.name, alias, 'local alias');
+            // Keep offsets identical so the comparison includes source locations.
+            assert.deepStrictEqual(actual, parse(source.replace('/*ok*/', '      ')));
+        });
+    }
+
+    it('keeps aliases on the right clause in a list', () => {
+        const source = '<?php use Alpha\\Thing, Beta\\Other /*ok*/ as Next, Delta\\Last as EndName;';
+        const actual = parse(source) as any;
+        assert.deepStrictEqual(actual.body.map((s: any) => s.expression.local?.name), [undefined, 'Next', 'EndName']);
+        assert.deepStrictEqual(actual, parse(source.replace('/*ok*/', '      ')));
+    });
+});
 
 describe('benchmark for php', () => {
     const baseDir = path.join(__dirname, 'benchmark', 'base');

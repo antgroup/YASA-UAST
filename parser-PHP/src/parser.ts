@@ -1341,9 +1341,11 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             const imports: Array<any> = [];
             for (const child of node.namedChildren) {
                 if (child.type === 'namespace_use_clause') {
-                    const nameChild = child.namedChildren[0];
+                    const aliasChild = child.childForFieldName('alias');
+                    const nameChild = child.namedChildren.find((c) =>
+                        (c.type === 'name' || c.type === 'qualified_name') && c.id !== aliasChild?.id
+                    );
                     const from = UAST.literal(nameChild ? nameChild.text : '', 'string');
-                    const aliasChild = child.namedChildren.length > 1 ? child.namedChildren[1] : null;
                     const alias = aliasChild ? visit(aliasChild, opts) as UAST.Identifier : undefined;
                     const importExpr = UAST.importExpression(from, alias);
                     imports.push(appendNodeMeta(importExpr, child, sourcefile));
