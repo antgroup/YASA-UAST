@@ -54,10 +54,16 @@ function shouldRefresh(): boolean {
 }
 
 if (shouldRefresh()) {
-    init().then(() => {
-        refreshUastJson();
-        process.exit(0);
-    });
+    const refresh = init().then(() => refreshUastJson());
+    if (require.main === module) {
+        refresh.catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+        });
+    } else {
+        // Mocha awaits the module export before finishing an empty test run.
+        module.exports = refresh;
+    }
 } else {
 
 describe('benchmark for php', () => {
