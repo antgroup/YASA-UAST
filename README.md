@@ -37,6 +37,10 @@ YASA-UAST is an intermediate representation structure for multi-language program
 ## parser-Python
 - Python language parser for UAST, parsing Python code into UAST.
 
+## Running the test suite
+
+Run `./test.sh` from the repository root. By default, skipped checks are reported but do not fail the suite. Run `FAIL_ON_SKIP=1 ./test.sh` to exit with status 1 if any check is skipped. Set `FAIL_ON_SKIP=0` to allow skips explicitly. Other values exit with status 2 before the suite starts.
+
 ## Join Us
 Welcome to submit issues if you encounter any problems!
 

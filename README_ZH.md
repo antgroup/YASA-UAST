@@ -35,6 +35,10 @@ UAST（Unified Abstract Syntax Tree）是一种面向多语言程序分析的中
 ## parser-Python
 - UAST Python 语言的解析器，将 Python 语言代码解析为 UAST
 
+## 运行测试
+
+在仓库根目录执行 `./test.sh`。默认会报告跳过的检查，允许其余检查通过时正常退出。执行 `FAIL_ON_SKIP=1 ./test.sh` 时，只要有检查被跳过，脚本就以状态码 1 退出。可显式设置 `FAIL_ON_SKIP=0` 允许跳过。其他值会让脚本在测试开始前以状态码 2 退出。
+
 # 加入我们
 遇到问题欢迎提交issue！
 
