@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "npx gulp build && tsc && cp -rf dist/src/* dist/",
+    "build": "npx gulp build && tsc && node -e \"require('fs-extra').copySync('dist/src', 'dist')\"",
     "generate-type-helpers": "npx gulnpmp generate-type-helpers",
     "generate": "npx gulp generate",
     "gen-spec": "node ./scripts/generators/specification.js > specification.md",
