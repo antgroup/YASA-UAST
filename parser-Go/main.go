@@ -205,8 +205,9 @@ func preparePackage(moduleName string, rootDir string, fset *token.FileSet) (map
 			return nil
 		}
 
-		// Skip the .git folder and any other dot folders
-		if strings.HasPrefix(info.Name(), ".") {
+		// Walk keeps the root as supplied, so a trailing dot can mask a hidden directory.
+		name := filepath.Base(filepath.Clean(path))
+		if name != "." && name != ".." && strings.HasPrefix(name, ".") {
 			return filepath.SkipDir
 		}
 
