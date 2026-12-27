@@ -3,6 +3,11 @@
 # 覆盖：specification build → parser-Java-Js (tsc + mocha) → parser-Go → parser-Python
 set -uo pipefail
 
+case "${FAIL_ON_SKIP-0}" in
+    0|1) ;;
+    *) echo "FAIL_ON_SKIP must be 0 or 1" >&2; exit 2 ;;
+esac
+
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PASS=0
 FAIL=0
@@ -241,6 +246,11 @@ if [ ${#ERRORS[@]} -gt 0 ]; then
     for err in "${ERRORS[@]}"; do
         echo -e "  ${RED}✗ $err${NC}"
     done
+    exit 1
+fi
+
+if [ "${FAIL_ON_SKIP-0}" = 1 ] && [ "$SKIP" -gt 0 ]; then
+    echo "FAIL_ON_SKIP=1: $SKIP check(s) skipped. See skipped steps above." >&2
     exit 1
 fi
 
