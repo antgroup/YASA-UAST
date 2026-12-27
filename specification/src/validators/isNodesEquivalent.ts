@@ -1,5 +1,14 @@
 import { NODE_FIELDS, VISITOR_KEYS } from "../definitions";
 import type * as t from "../ast-types/generated";
+import isType from "./isType";
+
+function matchesChild(value: any, types: string[]): boolean {
+  return (
+    typeof value.type === "string" &&
+    Object.prototype.hasOwnProperty.call(NODE_FIELDS, value.type) &&
+    types.some(type => isType(value.type, type))
+  );
+}
 
 /**
  * Check if two nodes are equivalent
@@ -51,6 +60,16 @@ export default function isNodesEquivalent<T extends Partial<t.Node>>(
     }
 
     if (typeof a[field] === "object" && !visitorKeys?.includes(field)) {
+      // Some children, such as ClassDefinition.id, are skipped by traversal.
+      const types = NODE_FIELDS[a.type]?.[field]?.validate?.oneOfNodeTypes;
+      if (
+        types &&
+        (matchesChild(a[field], types) || matchesChild(b[field], types))
+      ) {
+        if (!isNodesEquivalent(a[field], b[field])) return false;
+        continue;
+      }
+
       for (const key of Object.keys(a[field])) {
         if (a[field][key] !== b[field][key]) {
           return false;
