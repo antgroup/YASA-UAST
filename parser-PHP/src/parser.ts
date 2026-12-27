@@ -379,8 +379,13 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'float':
             return appendNodeMeta(UAST.literal(Number(node.text), 'number'), node, sourcefile);
 
-        case 'string':
-            return appendNodeMeta(UAST.literal(stripQuotes(node.text), 'string'), node, sourcefile);
+        case 'string': {
+            const text = node.text;
+            const quoted = /^[bB]'/.test(text) ? text.slice(1) : text;
+            // Single quotes only escape a backslash or another single quote.
+            const value = stripQuotes(quoted).replace(/\\(['\\])/g, '$1');
+            return appendNodeMeta(UAST.literal(value, 'string'), node, sourcefile);
+        }
 
         case 'encapsed_string': {
             // 含变量插值的双引号字符串，拆成 binary concat
