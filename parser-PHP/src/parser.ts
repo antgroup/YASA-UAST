@@ -72,6 +72,13 @@ function flattenInstructions(nodes: Array<any>): Array<any> {
     return instructions;
 }
 
+// echo 的逗号列表可能嵌套，保留原有 Sequence 层级，不改变 for 中的逗号表达式。
+function visitEchoArgument(node: SyntaxNode, opts: Record<string, any>): UAST.Expression {
+    if (node.type !== 'sequence_expression') return visit(node, opts);
+    const items = node.namedChildren.filter(isNotComment).map((child) => visitEchoArgument(child, opts));
+    return appendNodeMeta(UAST.sequence(items), node, opts.sourcefile);
+}
+
 function mapBinaryOperator(operator: string | undefined): string {
     if (!operator) {
         return '+';
@@ -270,6 +277,10 @@ function createClassLike(node: SyntaxNode, opts: Record<string, any>, kind?: str
         if (child.type === 'readonly_modifier') cdef._meta.isReadonly = true;
     }
     return appendNodeMeta(cdef, node, sourcefile);
+}
+
+function isNotComment(child: SyntaxNode): boolean {
+    return child.type !== 'comment';
 }
 
 function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): any {
@@ -847,7 +858,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         // ─── 其他表达式 ───
 
         case 'echo_statement': {
-            const args = visitList(node.namedChildren, opts) as Array<UAST.Expression>;
+            const args = node.namedChildren.filter(isNotComment).map((child) => visitEchoArgument(child, opts));
             const echoCall = UAST.callExpression(UAST.identifier('echo'), args);
             appendNodeMeta(echoCall, node, sourcefile);
             const exprStmt = UAST.expressionStatement(echoCall);
@@ -855,22 +866,13 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'yield_expression': {
-            const valueNode = node.namedChildren[0] || null;
-            let yieldValue: UAST.Expression | null = null;
-            if (valueNode) {
-                // tree-sitter-php 将 yield 值包装在 array_element_initializer 中，需要解包取内部表达式
-                if (valueNode.type === 'array_element_initializer') {
-                    const innerChildren = valueNode.namedChildren;
-                    if (innerChildren.length >= 2) {
-                        // yield $key => $value 形式：取第二个子节点作为值
-                        yieldValue = visit(innerChildren[innerChildren.length - 1], opts) as UAST.Expression;
-                    } else if (innerChildren.length === 1) {
-                        yieldValue = visit(innerChildren[0], opts) as UAST.Expression;
-                    }
-                } else {
-                    yieldValue = visit(valueNode, opts) as UAST.Expression;
-                }
+            let valueNode = node.namedChildren.find(isNotComment);
+            if (valueNode?.type === 'array_element_initializer') {
+                // yield $key => $value 和 yield $value 都取最后一个表达式。
+                const parts = valueNode.namedChildren.filter(isNotComment);
+                valueNode = parts[parts.length - 1];
             }
+            const yieldValue = valueNode ? visit(valueNode, opts) as UAST.Expression : null;
             const expr = UAST.yieldExpression(yieldValue);
             return appendNodeMeta(expr, node, sourcefile);
         }
@@ -890,7 +892,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'print_intrinsic': {
-            const expr = visit(node.namedChildren[0], opts) as UAST.Expression;
+            const expr = visit(node.namedChildren.find(isNotComment), opts) as UAST.Expression;
             const call = UAST.callExpression(UAST.identifier('print'), [expr]);
             return appendNodeMeta(call, node, sourcefile);
         }
@@ -1001,9 +1003,16 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'throw_expression': {
-            const expr = visit(node.namedChildren[0], opts) as UAST.Expression;
-            const stmt = UAST.throwStatement(expr);
-            return appendNodeMeta(stmt, node, sourcefile);
+            const expr = visit(node.namedChildren.find(isNotComment), opts) as UAST.Expression;
+            const stmt = appendNodeMeta(UAST.throwStatement(expr), node, sourcefile);
+            // PHP 允许在表达式中 throw，UAST 的 ThrowStatement 只能通过 Sequence 放入表达式槽位。
+            let parent = node.parent;
+            while (parent?.type === 'parenthesized_expression') {
+                parent = parent.parent;
+            }
+            return parent?.type === 'expression_statement' || parent?.type === 'arrow_function'
+                ? stmt
+                : appendNodeMeta(UAST.sequence([stmt]), node, sourcefile);
         }
 
         case 'try_statement': {
@@ -1064,11 +1073,9 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'case_statement': {
-            const children = node.namedChildren;
-            const test = children.length > 0 ? visit(children[0], opts) as UAST.Expression : null;
-            const bodyStatements = children.length > 1
-                ? flattenInstructions(visitList(children.slice(1), opts))
-                : [];
+            const [condition, ...statements] = node.namedChildren.filter(isNotComment);
+            const test = condition ? visit(condition, opts) as UAST.Expression : null;
+            const bodyStatements = flattenInstructions(visitList(statements, opts));
             const body = UAST.scopedStatement(bodyStatements);
             appendNodeMeta(body, node, sourcefile);
             const clause = UAST.caseClause(test, body);

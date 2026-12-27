@@ -63,6 +63,62 @@ if (shouldRefresh()) {
 describe('benchmark for php', () => {
     const baseDir = path.join(__dirname, 'benchmark', 'base');
     const phpFiles = fastGlob.sync('*.php', { cwd: baseDir });
+
+    describe('comments before operands', () => {
+        function parseWithComments(code: string) {
+            const source = '<?php ' + code;
+            const plain = source.replace(/\/\*.*?\*\//g, (text) => ' '.repeat(text.length));
+            const actual = parse(source, { sourcefile: 'test.php' });
+            assert.deepStrictEqual(actual, parse(plain, { sourcefile: 'test.php' }), 'operand or location changed');
+            return (actual as any).body;
+        }
+
+        it('keeps echo arguments in order across nested sequences', () => {
+            const [one, many] = parseWithComments('echo /*a*/ ready(); echo first(), /*b*/ second(), /*c*/ last();');
+            assert.deepStrictEqual(one.expression.arguments.map((arg: any) => arg.callee.name), ['ready']);
+            const [first, rest] = many.expression.arguments[0].expressions;
+            assert.deepStrictEqual([first, ...rest.expressions].map((arg) => arg.callee.name), ['first', 'second', 'last']);
+        });
+
+        it('keeps the print operand', () => {
+            const [stmt] = parseWithComments('print /*a*/ /*b*/ ready();');
+            assert.strictEqual(stmt.expression.arguments[0].callee.name, 'ready');
+        });
+
+        it('distinguishes bare yield, values, keyed values and yield from', () => {
+            const [fn] = parseWithComments(
+                'function gen() { yield /*a*/; yield /*b*/ one(); yield /*c*/ 2 => /*d*/ two(); yield from /*e*/ more(); }'
+            );
+            const [bare, ...values] = fn.body.body.map((stmt: any) => stmt.expression.argument);
+            assert.strictEqual(bare, null);
+            assert.deepStrictEqual(values.map((arg) => arg.callee.name), ['one', 'two', 'more']);
+        });
+
+        it('keeps case tests out of the body and preserves empty statements', () => {
+            const [stmt] = parseWithComments(
+                'switch ($x) { case /*a*/ first(): case /*b*/ second() /*c*/: /*d*/ ; hit(); break; default: miss(); }'
+            );
+            const [first, second, fallback] = stmt.cases;
+            assert.strictEqual(first.test.callee.name, 'first');
+            assert.deepStrictEqual(first.body.body, []);
+            assert.strictEqual(second.test.callee.name, 'second');
+            assert.deepStrictEqual(second.body.body.map((s: any) => s.type), ['Noop', 'ExpressionStatement', 'BreakStatement']);
+            assert.strictEqual(second.body.body[1].expression.callee.name, 'hit');
+            assert.strictEqual(fallback.test, null);
+            assert.strictEqual(fallback.body.body[0].expression.callee.name, 'miss');
+        });
+
+        it('accepts throw as an operand', () => {
+            const [stmt, nested] = parseWithComments(
+                'echo /*a*/ throw new Exception(); print /*b*/ ($x ?? throw new Exception());'
+            );
+            const [arg] = stmt.expression.arguments;
+            assert.strictEqual(arg.type, 'Sequence');
+            assert.strictEqual(arg.expressions[0].type, 'ThrowStatement');
+            assert.strictEqual(nested.expression.arguments[0].right.expressions[0].type, 'ThrowStatement');
+        });
+    });
+
     const currentVersion = getCurrentVersion();
 
     before(async () => {
