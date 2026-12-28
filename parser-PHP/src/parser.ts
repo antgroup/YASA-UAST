@@ -103,6 +103,18 @@ function mapAssignOperator(operator: string): string {
     return mapping[operator] || '=';
 }
 
+const doubleQuotedEscapes: Record<string, string> = {
+    '\\n': '\n',
+    '\\r': '\r',
+    '\\t': '\t',
+    '\\v': '\v',
+    '\\e': '\x1b',
+    '\\f': '\f',
+    '\\\\': '\\',
+    '\\"': '"',
+    '\\$': '$',
+};
+
 /** 去除字符串两端的引号 */
 function stripQuotes(text: string): string {
     if (text.length >= 2) {
@@ -124,6 +136,112 @@ function stripHeredoc(text: string): string {
         return lines.slice(1, -1).join('\n');
     }
     return text;
+}
+
+// 八进制和十六进制转义表示单个字节，不能直接转成同编号的 Unicode 字符。
+function stringBytes(text: string): Buffer {
+    const chunks = text.split(/(\\(?:\\|[xX][0-9a-fA-F]{1,2}|[0-7]{1,3}))/);
+    return Buffer.concat(chunks.map((chunk, i) => {
+        if (i % 2 === 0) return Buffer.from(chunk);
+        if (chunk === '\\\\') return Buffer.from('\\');
+        const value = /^\\[xX]/.test(chunk) ? parseInt(chunk.slice(2), 16) : parseInt(chunk.slice(1), 8);
+        return Buffer.from([value & 0xff]);
+    }));
+}
+
+function decodeStringBytes(bytes: Buffer): string | null {
+    // 保留合法的 U+FFFD，但不允许解码器静默替换无效字节。
+    const value = bytes.toString('utf8');
+    return Buffer.from(value).equals(bytes) ? value : null;
+}
+
+function isBytePart(node: SyntaxNode): boolean {
+    // tree-sitter-php 把大写 \X 和 heredoc 中的双反斜线留在 string_content 中。
+    return node.type === 'escape_sequence'
+        ? /^\\[0-7x]/.test(node.text)
+        : node.type === 'string_content' && /\\(?:\\|X[0-9a-fA-F])/.test(node.text);
+}
+
+// heredoc 的换行不在子节点中，最后的空行甚至可能在 body 范围之外。
+// 用相邻语法节点（包括插值花括号）限定间隙，仅排除起止标签所在行。
+function heredocGap(node: SyntaxNode, body: SyntaxNode, children: SyntaxNode[], i: number, raw: string, indent: number, sourcefile?: string) {
+    const prev = children[i - 1];
+    const next = children[i];
+    const from = prev ? prev.endIndex : body.startIndex;
+    const to = next ? next.startIndex : node.lastNamedChild!.startIndex;
+    if (from >= to) return null;
+    let text = raw.slice(from - node.startIndex, to - node.startIndex);
+    if (!prev) text = text.replace(/^(?:\r\n?|\n)/, '');
+    if (!next) text = text.replace(/(?:\r\n?|\n)[ \t]*$/, '');
+    if (!text) return null;
+    const start = prev ? toSourceLocation(prev, sourcefile).end : { line: body.startPosition.row + 2, column: 1 };
+    const lines = text.split('\n');
+    const end = { line: start.line + lines.length - 1, column: (lines.length === 1 ? start.column : 1) + lines[lines.length - 1].length };
+    if (indent) text = text.replace(/(^|\n)[ \t]+/g, (s, line) => line + s.slice(line.length + indent));
+    if (!text) return null;
+    const gap = UAST.literal(text, 'string');
+    gap.loc = gap._meta.loc = { start, end, sourcefile };
+    return gap;
+}
+
+function visitEncapsedString(node: SyntaxNode, body: SyntaxNode, opts: Record<string, any>) {
+    const heredoc = node.type === 'heredoc';
+    const escapedBody = heredoc && body.namedChildren.some(c => c.type === 'escape_sequence' || isBytePart(c));
+    const children = escapedBody ? body.children : body.namedChildren;
+    const indent = escapedBody ? node.lastNamedChild!.startPosition.column : 0;
+    const raw = escapedBody ? node.text : '';
+    const sourcefile = opts.sourcefile;
+    const parts = [];
+    for (let i = 0; i <= children.length; i++) {
+        if (escapedBody) {
+            const gap = heredocGap(node, body, children, i, raw, indent, sourcefile);
+            if (gap) parts.push(gap);
+        }
+        const child = children[i];
+        if (!child || !child.isNamed) continue;
+        const content = child.type === 'string_content' && indent && child.startPosition.column === 0
+            ? child.text.slice(indent) : child.text;
+        let value: string | null;
+        if (isBytePart(child)) {
+            const chunks = [stringBytes(content)];
+            // 只在 UTF-8 字符跨越连续转义时合并，保留其他片段的原始区间。
+            while (i + 1 < children.length && children[i].endIndex === children[i + 1].startIndex) {
+                const last = chunks[chunks.length - 1];
+                if (last[last.length - 1] < 0x80 || !isBytePart(children[i + 1])) break;
+                const next = stringBytes(children[i + 1].text);
+                if ((next[0] & 0xc0) !== 0x80) break;
+                chunks.push(next);
+                i++;
+            }
+            value = decodeStringBytes(Buffer.concat(chunks));
+        } else if (child.type === 'string_content') {
+            value = content;
+        } else if (child.type === 'escape_sequence') {
+            const text = child.text;
+            if (text.startsWith('\\u{')) {
+                const code = parseInt(text.slice(3, -1), 16);
+                value = code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : null;
+            } else {
+                value = heredoc && text === '\\"' ? text : doubleQuotedEscapes[text] ?? null;
+            }
+        } else {
+            parts.push(visit(child, opts));
+            continue;
+        }
+        const part = appendNodeMeta(value === null ? UAST.noop() : UAST.literal(value, 'string'), child, sourcefile);
+        if (children[i] !== child) part.loc.end = toSourceLocation(children[i], sourcefile).end;
+        parts.push(part);
+    }
+    if (!parts.length) return appendNodeMeta(UAST.literal('', 'string'), node, sourcefile);
+    let expr = parts[0];
+    for (let i = 1; i < parts.length; i++) {
+        expr = appendNodeMeta(UAST.binaryExpression('+' as any, expr, parts[i]), node, sourcefile);
+    }
+    if (expr && UAST.isNode(expr)) {
+        expr._meta.encapsed = true;
+        if (heredoc) expr._meta.heredoc = true;
+    }
+    return appendNodeMeta(expr, node, sourcefile);
 }
 
 /** 从节点的匿名子节点中提取 operator 文本 */
@@ -382,59 +500,15 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'string':
             return appendNodeMeta(UAST.literal(stripQuotes(node.text), 'string'), node, sourcefile);
 
-        case 'encapsed_string': {
-            // 含变量插值的双引号字符串，拆成 binary concat
-            const parts = node.namedChildren.map((child) => {
-                if (child.type === 'string_content') {
-                    return appendNodeMeta(UAST.literal(child.text, 'string'), child, sourcefile);
-                }
-                return visit(child, opts);
-            });
-            if (parts.length === 0) {
-                return appendNodeMeta(UAST.literal('', 'string'), node, sourcefile);
-            }
-            let expr = parts[0];
-            for (let i = 1; i < parts.length; i++) {
-                expr = appendNodeMeta(UAST.binaryExpression('+' as any, expr, parts[i]), node, sourcefile);
-            }
-            if (expr && UAST.isNode(expr)) {
-                expr._meta.encapsed = true;
-            }
-            return appendNodeMeta(expr, node, sourcefile);
-        }
+        case 'encapsed_string':
+            return visitEncapsedString(node, node, opts);
 
         case 'heredoc': {
-            // heredoc 带变量插值时，heredoc_body 含 string_content 和 variable_name 等节点
-            const bodyNode = node.namedChildren.find((c) => c.type === 'heredoc_body');
-            const hasInterpolation = bodyNode && bodyNode.namedChildren.some(
-                (c) => c.type !== 'string_content'
-            );
-            if (bodyNode && hasInterpolation) {
-                // 与 encapsed_string 相同逻辑：遍历 namedChildren，拆成 binary concat
-                const parts = bodyNode.namedChildren.map((child) => {
-                    if (child.type === 'string_content') {
-                        return appendNodeMeta(UAST.literal(child.text, 'string'), child, sourcefile);
-                    }
-                    return visit(child, opts);
-                });
-                if (parts.length === 0) {
-                    const literal = UAST.literal('', 'string');
-                    literal._meta.heredoc = true;
-                    return appendNodeMeta(literal, node, sourcefile);
-                }
-                let expr = parts[0];
-                for (let i = 1; i < parts.length; i++) {
-                    expr = appendNodeMeta(UAST.binaryExpression('+' as any, expr, parts[i]), node, sourcefile);
-                }
-                if (expr && UAST.isNode(expr)) {
-                    expr._meta.heredoc = true;
-                    expr._meta.encapsed = true;
-                }
-                return appendNodeMeta(expr, node, sourcefile);
+            const body = node.namedChildren.find((c) => c.type === 'heredoc_body');
+            if (body && body.namedChildren.some((child) => child.type !== 'string_content' || isBytePart(child))) {
+                return visitEncapsedString(node, body, opts);
             }
-            // 纯文本 heredoc，保持原逻辑
-            const content = stripHeredoc(node.text);
-            const literal = UAST.literal(content, 'string');
+            const literal = UAST.literal(stripHeredoc(node.text), 'string');
             literal._meta.heredoc = true;
             return appendNodeMeta(literal, node, sourcefile);
         }
