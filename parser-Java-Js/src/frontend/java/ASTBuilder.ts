@@ -2072,9 +2072,12 @@ export class ASTBuilder
         let litType;
         if (ctx.integerLiteral() || ctx.floatLiteral()) {
             litType = 'number';
-        } else if (ctx.CHAR_LITERAL() || ctx.STRING_LITERAL() || ctx.TEXT_BLOCK()) {
+        } else if (ctx.CHAR_LITERAL() || ctx.STRING_LITERAL()) {
             litType = 'string';
             lit = lit.slice(1, -1);
+        } else if (ctx.TEXT_BLOCK()) {
+            litType = 'string';
+            lit = parseJavaTextBlock(lit);
         } else if (ctx.BOOL_LITERAL()) {
             litType = 'boolean';
         } else { // NULL_LITERAL
@@ -2534,4 +2537,40 @@ function willExceedStackLimit(str) {
 
 function getUpperCase(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function parseJavaTextBlock(raw: string): string {
+    // Strip opening delimiter `"""` + optional horizontal whitespace + line terminator,
+    // and closing delimiter `"""` (JLS §3.10.6).
+    const stripped = raw
+        .replace(/^"""[ \t\f]*(?:\r\n|\r|\n)/, '')
+        .replace(/"""$/, '');
+    const normalized = stripped.replace(/\r\n|\r/g, '\n');
+    const lines = normalized.split('\n');
+
+    let minIndent = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const isLast = i === lines.length - 1;
+        const isBlank = /^[ \t\f]*$/.test(line);
+        if (!isBlank || isLast) {
+            const match = line.match(/^[ \t\f]*/);
+            const indent = match ? match[0].length : 0;
+            if (indent < minIndent) {
+                minIndent = indent;
+            }
+        }
+    }
+    if (!Number.isFinite(minIndent)) {
+        minIndent = 0;
+    }
+
+    return lines
+        .map((line) => {
+            if (/^[ \t\f]*$/.test(line)) {
+                return '';
+            }
+            return line.slice(minIndent).replace(/[ \t\f]+$/, '');
+        })
+        .join('\n');
 }
