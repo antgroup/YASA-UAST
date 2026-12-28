@@ -1,6 +1,7 @@
 import 'mocha';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
+import { parse as parseJava } from '../src/frontend/java/parser';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as globby from 'fast-glob';
@@ -127,4 +128,52 @@ describe('benchmark for javascript', () => {
       );
     });
   }
+});
+
+describe('java text blocks', () => {
+  function parseJavaFieldLiteral(javaExpr: string): any {
+    const code = `class Demo { String s = ${javaExpr}; }`;
+    const ast: any = parseJava(code, { sourcefile: 'Demo.java' });
+    const cls = ast.body[0];
+    assert.strictEqual(cls.type, 'ClassDefinition');
+    const field = cls.body[0];
+    assert.strictEqual(field.type, 'VariableDeclaration');
+    return field.init;
+  }
+
+  it('strips triple-quote delimiters and common incidental indentation', () => {
+    const lit = parseJavaFieldLiteral('"""\n    SELECT * FROM users\n    WHERE id = 1\n    """');
+    assert.strictEqual(lit.type, 'Literal');
+    assert.strictEqual(lit.literalType, 'string');
+    assert.strictEqual(lit.value, 'SELECT * FROM users\nWHERE id = 1\n');
+  });
+
+  it('preserves relative indentation when closing delimiter is shifted left', () => {
+    const lit = parseJavaFieldLiteral('"""\n    hello\n      world\n  """');
+    assert.strictEqual(lit.type, 'Literal');
+    assert.strictEqual(lit.value, '  hello\n    world\n');
+  });
+
+  it('handles closing delimiter on the same line without trailing newline', () => {
+    const lit = parseJavaFieldLiteral('"""\n    SELECT 1"""');
+    assert.strictEqual(lit.type, 'Literal');
+    assert.strictEqual(lit.value, 'SELECT 1');
+  });
+
+  it('handles empty text blocks and CRLF line endings with trailing opening spaces', () => {
+    const emptyLit = parseJavaFieldLiteral('"""\n"""');
+    assert.strictEqual(emptyLit.value, '');
+
+    const crlfLit = parseJavaFieldLiteral('"""   \r\n    {"k": "v"}\r\n    """');
+    assert.strictEqual(crlfLit.value, '{"k": "v"}\n');
+  });
+
+  it('preserves blank lines inside text blocks and leaves normal string literals unchanged', () => {
+    const blankLit = parseJavaFieldLiteral('"""\n    line1\n\n    line2\n    """');
+    assert.strictEqual(blankLit.value, 'line1\n\nline2\n');
+
+    const normalStr = parseJavaFieldLiteral('"hello"');
+    assert.strictEqual(normalStr.literalType, 'string');
+    assert.strictEqual(normalStr.value, 'hello');
+  });
 });
