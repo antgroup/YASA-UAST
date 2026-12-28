@@ -366,7 +366,11 @@ const visitor = (opts: any) => ({
         return UAST.memberAccess(visit(node.object, opts) as Expression, visit(node.property, opts) as Expression, node.computed);
     },
     OptionalMemberExpression(node: AST.OptionalMemberExpression): ParseResult<UAST.Expression> {
-        return UAST.conditionalExpression(visit(node.object, opts) as Expression, UAST.literal(null, 'null'), UAST.memberAccess(visit(node.object, opts) as Expression, visit(node.property, opts) as Expression, node.computed) as Expression);
+        return UAST.conditionalExpression(
+            visit(node.object, opts) as Expression,
+            UAST.memberAccess(visit(node.object, opts) as Expression, visit(node.property, opts) as Expression, node.computed) as Expression,
+            UAST.literal(null, 'null')
+        );
     },
     //TODO
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -382,10 +386,13 @@ const visitor = (opts: any) => ({
         }));
     },
     OptionalCallExpression(node: AST.OptionalCallExpression): ParseResult<UAST.ConditionalExpression> {
-        return UAST.conditionalExpression(visit(node.callee, opts) as Expression, UAST.literal(null, 'null'),
+        return UAST.conditionalExpression(
+            visit(node.callee, opts) as Expression,
             UAST.callExpression(visit(node.callee, opts) as Expression, node.arguments.map((arg) => {
                 return visit(arg, opts) as Expression;
-            })));
+            })),
+            UAST.literal(null, 'null')
+        );
     },
     NewExpression(node: AST.NewExpression): ParseResult<UAST.NewExpression> {
         return UAST.newExpression(visit(node.callee, opts) as Expression, node.arguments.map((arg) => {
@@ -412,10 +419,24 @@ const visitor = (opts: any) => ({
     TopicReference(node: AST.TopicReference): ParseResult<UAST.Noop> {
         return UAST.noop();
     },
-    // TODO
-    //  TemplateLiteral
-    // TaggedTemplateExpression
-    // TemplateElement
+    TemplateElement(node: AST.TemplateElement): ParseResult<UAST.Literal> {
+        return UAST.literal(node.value.cooked ?? node.value.raw, 'string');
+    },
+    TaggedTemplateExpression(node: AST.TaggedTemplateExpression): ParseResult<UAST.CallExpression> {
+        const tag = visit(node.tag, opts) as Expression;
+        const quasiProps: Array<UAST.ObjectProperty> = node.quasi.quasis.map((quasi, index) => {
+            return UAST.objectProperty(
+                UAST.literal(index, 'number'),
+                visit(quasi, opts) as Expression
+            );
+        });
+        const quasisArray = UAST.objectExpression(quasiProps);
+        quasisArray._meta.isArray = true;
+        const exprArgs = node.quasi.expressions.map((expr) => visit(expr as AST.Expression, opts) as Expression);
+        const call = UAST.callExpression(tag, [quasisArray, ...exprArgs]);
+        call._meta.isTaggedTemplate = true;
+        return call;
+    },
     ClassBody(): ParseResult<UAST.Expression> {
         throw new Error('ClassBody should not be visited');
     },

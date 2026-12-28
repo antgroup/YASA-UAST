@@ -128,3 +128,115 @@ describe('benchmark for javascript', () => {
     });
   }
 });
+
+describe('optional chaining and tagged template literals', () => {
+  function parseInit(exprSource: string, sourcefile = 'expr.ts'): any {
+    const ast: any = parse(`const value = ${exprSource};`, { sourcefile });
+    assert.strictEqual(ast.type, 'CompileUnit');
+    const decl = ast.body[0];
+    assert.strictEqual(decl.type, 'VariableDeclaration');
+    return decl.init;
+  }
+
+  it('lowers OptionalMemberExpression with MemberAccess in consequent and null in alternative', () => {
+    const cond = parseInit('obj?.prop');
+    assert.strictEqual(cond.type, 'ConditionalExpression');
+    assert.strictEqual(cond.test.type, 'Identifier');
+    assert.strictEqual(cond.test.name, 'obj');
+    assert.strictEqual(cond.consequent.type, 'MemberAccess');
+    assert.strictEqual(cond.consequent.object.name, 'obj');
+    assert.strictEqual(cond.consequent.property.name, 'prop');
+    assert.strictEqual(cond.consequent.computed, false);
+    assert.strictEqual(cond.alternative.type, 'Literal');
+    assert.strictEqual(cond.alternative.literalType, 'null');
+    assert.strictEqual(cond.alternative.value, null);
+  });
+
+  it('lowers computed OptionalMemberExpression with computed=true in consequent', () => {
+    const cond = parseInit('arr?.[idx]');
+    assert.strictEqual(cond.type, 'ConditionalExpression');
+    assert.strictEqual(cond.consequent.type, 'MemberAccess');
+    assert.strictEqual(cond.consequent.computed, true);
+    assert.strictEqual(cond.consequent.property.name, 'idx');
+    assert.strictEqual(cond.alternative.type, 'Literal');
+    assert.strictEqual(cond.alternative.literalType, 'null');
+  });
+
+  it('lowers OptionalCallExpression with CallExpression in consequent and null in alternative', () => {
+    const cond = parseInit('fn?.(a, b)');
+    assert.strictEqual(cond.type, 'ConditionalExpression');
+    assert.strictEqual(cond.test.type, 'Identifier');
+    assert.strictEqual(cond.test.name, 'fn');
+    assert.strictEqual(cond.consequent.type, 'CallExpression');
+    assert.strictEqual(cond.consequent.callee.name, 'fn');
+    assert.strictEqual(cond.consequent.arguments.length, 2);
+    assert.strictEqual(cond.consequent.arguments[0].name, 'a');
+    assert.strictEqual(cond.consequent.arguments[1].name, 'b');
+    assert.strictEqual(cond.alternative.type, 'Literal');
+    assert.strictEqual(cond.alternative.literalType, 'null');
+    assert.strictEqual(cond.alternative.value, null);
+  });
+
+  it('preserves chained optional member access and optional call', () => {
+    const cond = parseInit('user?.profile?.getName?.(arg)');
+    assert.strictEqual(cond.type, 'ConditionalExpression');
+    assert.strictEqual(cond.consequent.type, 'CallExpression');
+    assert.strictEqual(cond.consequent.arguments[0].name, 'arg');
+    assert.strictEqual(cond.consequent.callee.type, 'ConditionalExpression');
+    assert.strictEqual(cond.consequent.callee.consequent.type, 'MemberAccess');
+    assert.strictEqual(cond.consequent.callee.consequent.property.name, 'getName');
+    assert.strictEqual(cond.alternative.literalType, 'null');
+  });
+
+  it('lowers TaggedTemplateExpression to CallExpression with quasis array and interpolated args', () => {
+    const call = parseInit('sql`SELECT * FROM users WHERE id = ${userId} AND role = ${role}`');
+    assert.strictEqual(call.type, 'CallExpression');
+    assert.strictEqual(call._meta.isTaggedTemplate, true);
+    assert.strictEqual(call.callee.type, 'Identifier');
+    assert.strictEqual(call.callee.name, 'sql');
+    assert.strictEqual(call.arguments.length, 3);
+
+    const quasis = call.arguments[0];
+    assert.strictEqual(quasis.type, 'ObjectExpression');
+    assert.strictEqual(quasis._meta.isArray, true);
+    assert.deepStrictEqual(
+      quasis.properties.map((p: any) => p.value.value),
+      ['SELECT * FROM users WHERE id = ', ' AND role = ', '']
+    );
+    assert.strictEqual(call.arguments[1].name, 'userId');
+    assert.strictEqual(call.arguments[2].name, 'role');
+  });
+
+  it('handles TaggedTemplateExpression without interpolations', () => {
+    const call = parseInit('css`color: red;`');
+    assert.strictEqual(call.type, 'CallExpression');
+    assert.strictEqual(call._meta.isTaggedTemplate, true);
+    assert.strictEqual(call.callee.name, 'css');
+    assert.strictEqual(call.arguments.length, 1);
+    assert.deepStrictEqual(
+      call.arguments[0].properties.map((p: any) => p.value.value),
+      ['color: red;']
+    );
+  });
+
+  it('handles member tag, TypeScript type arguments, and invalid raw escapes in tagged templates', () => {
+    const call = parseInit('prisma.$queryRaw<User>`\\unicode ${id}`');
+    assert.strictEqual(call.type, 'CallExpression');
+    assert.strictEqual(call.callee.type, 'MemberAccess');
+    assert.strictEqual(call.callee.object.name, 'prisma');
+    assert.strictEqual(call.callee.property.name, '$queryRaw');
+    assert.strictEqual(call.arguments.length, 2);
+    assert.strictEqual(call.arguments[0].properties[0].value.value, '\\unicode ');
+    assert.strictEqual(call.arguments[1].name, 'id');
+  });
+
+  it('handles tagged template nested inside optional chaining', () => {
+    const cond = parseInit('sql`SELECT ${id}`?.rows');
+    assert.strictEqual(cond.type, 'ConditionalExpression');
+    assert.strictEqual(cond.test.type, 'CallExpression');
+    assert.strictEqual(cond.consequent.type, 'MemberAccess');
+    assert.strictEqual(cond.consequent.object.type, 'CallExpression');
+    assert.strictEqual(cond.consequent.property.name, 'rows');
+    assert.strictEqual(cond.alternative.literalType, 'null');
+  });
+});
