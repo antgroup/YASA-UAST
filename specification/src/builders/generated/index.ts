@@ -21,7 +21,14 @@ export function identifier(name: string): t.Identifier {
 }
 export function compileUnit(
   body: Array<t.Instruction>,
-  language: 'javascript' | 'typescript' | 'java' | 'golang' | 'python' | 'php',
+  language:
+    | 'javascript'
+    | 'typescript'
+    | 'java'
+    | 'golang'
+    | 'python'
+    | 'php'
+    | 'kotlin',
   languageVersion: number | string | boolean | null | undefined,
   uri: string,
   version: string
