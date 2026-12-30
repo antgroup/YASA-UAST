@@ -10,11 +10,11 @@ echo "========== Running full test suite =========="
 ./test.sh
 
 # 2) 显式参数优先。浅克隆和 --no-tags 克隆不一定有远端的版本标签。
-if ! REMOTE_TAGS=$(git ls-remote --refs --tags origin); then
+if ! REMOTE_TAGS=$(git ls-remote --tags origin); then
   echo 'Cannot read tags from origin. No release tag created.' >&2
   exit 1
 fi
-REMOTE_VERSIONS=$(printf '%s\n' "$REMOTE_TAGS" | cut -f2 | sed 's|^refs/tags/||')
+REMOTE_VERSIONS=$(printf '%s\n' "$REMOTE_TAGS" | cut -f2 | sed -e '/[~^][{]}$/d' -e 's|^refs/tags/||')
 if [ -n "${1:-}" ]; then
   NEW_TAG="$1"
 else
@@ -23,6 +23,19 @@ else
   if [ -z "$LATEST_TAG" ]; then
     NEW_TAG="v0.1.0"
   elif [[ "$LATEST_TAG" =~ ^v([0-9]+)[.]([0-9]+)[.]([0-9]+)$ ]]; then
+    # 对附注标签优先使用解引用后的提交。浅克隆若无法证明包含上版，则停止。
+    PREVIOUS=$(awk -v ref="refs/tags/$LATEST_TAG" '
+      $2 == ref { tag = $1 }
+      $2 == ref "^{}" { commit = $1 }
+      END { print commit ? commit : tag }
+    ' <<< "$REMOTE_TAGS")
+    if [ -z "$PREVIOUS" ]; then
+      PREVIOUS="refs/tags/$LATEST_TAG"
+    fi
+    if ! git merge-base --is-ancestor "$PREVIOUS" HEAD; then
+      echo "Cannot confirm HEAD contains $LATEST_TAG. Fetch and check the release branch before retrying." >&2
+      exit 1
+    fi
     PATCH=$((10#${BASH_REMATCH[3]} + 1))
     NEW_TAG="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$PATCH"
   else

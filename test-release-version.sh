@@ -89,3 +89,23 @@ mv "$work/first.git/hooks/pre-receive" "$work/first.git/hooks/pre-receive.disabl
 git push -q origin refs/tags/v1.0.0
 [[ $(git ls-remote origin refs/tags/v1.0.0 | cut -f1) == $(git rev-parse refs/tags/v1.0.0) ]]
 echo PASS rejected-and-retried
+# A higher remote version must not cause an older checkout to publish a rollback.
+cd "$work/producer"
+git commit -qm 'newer code' --allow-empty
+git tag -a v0.6.0 -m 'newer release'
+git push -q origin HEAD refs/tags/v0.6.0
+cd "$work/client"
+if bash release-tag.sh >log 2>&1; then exit 1; fi
+grep -Fq 'Cannot confirm HEAD contains v0.6.0' log
+[[ -z $(git tag -l v0.6.1) && -z $(git ls-remote origin refs/tags/v0.6.1) ]]
+echo PASS unknown-commit
+git fetch -q --no-tags origin main
+if bash release-tag.sh >log 2>&1; then exit 1; fi
+grep -Fq 'Cannot confirm HEAD contains v0.6.0' log
+[[ -z $(git tag -l v0.6.1) ]]
+echo PASS behind
+git merge -q --ff-only FETCH_HEAD
+git commit -qm 'next release' --allow-empty
+bash release-tag.sh >log 2>&1 || { cat log; exit 1; }
+[[ $(git --git-dir="$work/origin.git" rev-parse 'refs/tags/v0.6.1^{}') == $(git rev-parse HEAD) ]]
+echo PASS descendant
