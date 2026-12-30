@@ -85,11 +85,15 @@ fi
 
 step "parser-Java-Js: mocha tests"
 cd "$ROOT_DIR/parser-Java-Js"
-TEST_OUTPUT=$(npm test 2>&1) || true
+TEST_OUTPUT=$(npm test 2>&1)
+TEST_RC=$?
 PASSING=$(echo "$TEST_OUTPUT" | grep -oE '[0-9]+ passing' | head -1 || echo "0 passing")
 FAILING=$(echo "$TEST_OUTPUT" | grep -oE '[0-9]+ failing' | head -1 || echo "")
 
-if [ -n "$FAILING" ]; then
+if [ "$TEST_RC" -ne 0 ] && [ -z "$FAILING" ]; then
+    fail "parser-Java-Js tests: $PASSING, exit code $TEST_RC"
+    echo "$TEST_OUTPUT" | tail -10
+elif [ -n "$FAILING" ]; then
     fail "parser-Java-Js tests: $PASSING, $FAILING"
     echo "$TEST_OUTPUT" | grep "AssertionError\|TypeError\|Error\|UAST mismatch" | head -10
 else
@@ -105,18 +109,23 @@ if ! command -v go &>/dev/null; then
     skip "parser-Go (go not installed)"
 else
     # go vet (静态检查)
-    VET_OUTPUT=$(go vet ./... 2>&1) || true
-    if [ -n "$VET_OUTPUT" ]; then
+    VET_OUTPUT=$(go vet ./... 2>&1)
+    VET_RC=$?
+    if [ "$VET_RC" -ne 0 ] || [ -n "$VET_OUTPUT" ]; then
         fail "parser-Go vet: issues found"
         echo "$VET_OUTPUT" | head -10
     fi
 
     # go test（含 TestBuildOutput golden 对比，golden 已规范化路径可跨机器）
-    GO_OUTPUT=$(go test ./... 2>&1) || true
+    GO_OUTPUT=$(go test ./... 2>&1)
+    GO_RC=$?
     GO_PASS=$(echo "$GO_OUTPUT" | grep -c "^ok" || true)
     GO_FAIL=$(echo "$GO_OUTPUT" | grep -c "^FAIL" || true)
 
-    if [ "$GO_FAIL" -gt 0 ]; then
+    if [ "$GO_RC" -ne 0 ] && [ "$GO_FAIL" -eq 0 ]; then
+        fail "parser-Go test (exit code $GO_RC)"
+        echo "$GO_OUTPUT" | tail -10
+    elif [ "$GO_FAIL" -gt 0 ]; then
         if echo "$GO_OUTPUT" | grep -q "no such file or directory"; then
             skip "parser-Go test: hardcoded path (known issue)"
         else
@@ -133,8 +142,9 @@ fi
 # ═════════════════════════════════════════════
 step "parser-Python: generate asttype from spec"
 cd "$ROOT_DIR/specification"
-GEN_PY_OUTPUT=$(node ./scripts/generate-python-asttype.mjs 2>&1) || true
-if [ ! -f "$ROOT_DIR/parser-Python/uast/asttype_generated.py" ]; then
+GEN_PY_OUTPUT=$(node ./scripts/generate-python-asttype.mjs 2>&1)
+GEN_RC=$?
+if [ "$GEN_RC" -ne 0 ] || [ ! -f "$ROOT_DIR/parser-Python/uast/asttype_generated.py" ]; then
     fail "parser-Python: asttype generation failed"
     echo "$GEN_PY_OUTPUT" | tail -5
 else
