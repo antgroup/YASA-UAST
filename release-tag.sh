@@ -23,17 +23,22 @@ else
   if [ -z "$LATEST_TAG" ]; then
     NEW_TAG="v0.1.0"
   elif [[ "$LATEST_TAG" =~ ^v([0-9]+)[.]([0-9]+)[.]([0-9]+)$ ]]; then
-    # 对附注标签优先使用解引用后的提交。浅克隆若无法证明包含上版，则停止。
-    PREVIOUS=$(awk -v ref="refs/tags/$LATEST_TAG" '
-      $2 == ref { tag = $1 }
-      $2 == ref "^{}" { commit = $1 }
-      END { print commit ? commit : tag }
-    ' <<< "$REMOTE_TAGS")
-    if [ -z "$PREVIOUS" ]; then
-      PREVIOUS="refs/tags/$LATEST_TAG"
+    # 推送失败后可能留下更高的本地标签，不能让它遮住远端已发布的提交。
+    REMOTE_LATEST=$(printf '%s\n' "$REMOTE_VERSIONS" | sed -n '/^v/p' | sort -V | tail -1)
+    if [ -n "$REMOTE_LATEST" ]; then
+      # 附注标签优先取解引用后的提交。浅克隆若无法证明包含上版，则停止。
+      PREVIOUS=$(awk -v ref="refs/tags/$REMOTE_LATEST" '
+        $2 == ref { tag = $1 }
+        $2 == ref "^{}" { commit = $1 }
+        END { print commit ? commit : tag }
+      ' <<< "$REMOTE_TAGS")
+      if ! git merge-base --is-ancestor "$PREVIOUS" HEAD; then
+        echo "Cannot confirm HEAD contains $REMOTE_LATEST. Fetch and check the release branch before retrying." >&2
+        exit 1
+      fi
     fi
-    if ! git merge-base --is-ancestor "$PREVIOUS" HEAD; then
-      echo "Cannot confirm HEAD contains $LATEST_TAG. Fetch and check the release branch before retrying." >&2
+    if [ "$LATEST_TAG" != "$REMOTE_LATEST" ] && ! git merge-base --is-ancestor "refs/tags/$LATEST_TAG" HEAD; then
+      echo "Cannot confirm HEAD contains $LATEST_TAG. Check the local version tag before retrying." >&2
       exit 1
     fi
     PATCH=$((10#${BASH_REMATCH[3]} + 1))

@@ -109,3 +109,22 @@ git commit -qm 'next release' --allow-empty
 bash release-tag.sh >log 2>&1 || { cat log; exit 1; }
 [[ $(git --git-dir="$work/origin.git" rev-parse 'refs/tags/v0.6.1^{}') == $(git rev-parse HEAD) ]]
 echo PASS descendant
+
+# A retained local version must not hide a newer commit already published on origin.
+cd "$work/producer"
+git fetch -q origin refs/tags/v0.6.1
+git merge -q --ff-only FETCH_HEAD
+git commit -qm 'another release' --allow-empty
+git tag -a v0.6.3 -m 'published'
+git push -q origin HEAD refs/tags/v0.6.3
+cd "$work/client"
+git tag v0.6.4
+git fetch -q --no-tags origin main
+if bash release-tag.sh >log 2>&1; then exit 1; fi
+grep -Fq 'Cannot confirm HEAD contains v0.6.3' log
+[[ -z $(git tag -l v0.6.5) && -z $(git ls-remote origin refs/tags/v0.6.5) ]]
+echo PASS retained-local-tag
+git merge -q --ff-only FETCH_HEAD
+bash release-tag.sh >log 2>&1 || { cat log; exit 1; }
+[[ $(git --git-dir="$work/origin.git" rev-parse 'refs/tags/v0.6.5^{}') == $(git rev-parse HEAD) ]]
+echo PASS retained-after-update
