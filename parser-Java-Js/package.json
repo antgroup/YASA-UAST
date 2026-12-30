@@ -30,7 +30,8 @@
   },
   "scripts": {
     "antlr-java": "antlr4ts -visitor antlr/Java.g4 -o src/frontend/java",
-    "test": "mocha tests/index.ts",
+    "test": "mocha tests/index.ts src/frontend/java/test/index.ts \"src/frontend/java/test/*.test.ts\"",
+    "test:java": "mocha src/frontend/java/test/index.ts \"src/frontend/java/test/*.test.ts\"",
     "build": "tsc"
   },
   "devDependencies": {

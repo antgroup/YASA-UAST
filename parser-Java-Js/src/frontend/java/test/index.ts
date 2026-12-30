@@ -2,20 +2,20 @@ import fs from 'fs'
 import { assert } from 'chai'
 import path from 'path'
 import * as parser from '../parser'
-import { parse, parseImport, parsePackage, parseClass, parseClassBody, parseInstruction } from './utils'
-import * as UAST from '@ant-yasa/uast-spec';
 import testCases from './benchmark/benchmark.json';
 
-describe('#parse', function () {
-    it('parses test file correctly', function () {
-        const testSolPath = path.resolve(__dirname, 'benchmark', 'test.java')
-        const content = fs.readFileSync(testSolPath)
-        const ast = parser.parse(content.toString(), { sourcefile: testSolPath });
-        console.log(JSON.stringify(ast, null, 2));
+describe('Java file', function () {
+    it('preserves the source path, package and class in test.java', function () {
+        const sourcefile = path.resolve(__dirname, 'benchmark', 'test.java')
+        const ast = parser.parse(fs.readFileSync(sourcefile, 'utf8'), { sourcefile })
+        assert.equal(ast.uri, sourcefile)
+        assert.equal(ast._meta.qualifiedName, 'java.xxx')
+        const person = ast.body.find(node => node.type === 'ClassDefinition')
+        assert.nestedPropertyVal(person, 'id.name', 'Person')
     })
 })
 
-describe('#AST', function () {
+describe('Java AST', function () {
     for (const caseName in testCases) {
         if (caseName.startsWith('_test')) {
             const testCase = testCases[caseName];
@@ -24,9 +24,6 @@ describe('#AST', function () {
                 if (testCase.debug) {
                     console.log(JSON.stringify(stripMeta(ast), null, 2));
                 }
-                console.log(`===== ${caseName.substring(5)} ========`)
-                console.log(UAST.prettyPrint(ast));
-                console.log('================================\n');
                 assertNodeEqual(ast, testCase.expected);
             })
         }
