@@ -36,12 +36,21 @@ export interface Meta {
     sinkPos?: string;
     typeDeclaration?: 'class' | 'interface';
     endLine?: number;
+    // Runtime extensions used by parsers
+    loc?: SourceLocation;
+    origin?: any;
+    _extra?: Record<string, any>;
+    // Parser-specific extensions (annotations, isInterface, async, generator, etc.)
+    [key: string]: any;
 }
 
 interface BaseNode {
     type: Node['type'];
     loc: SourceLocation;
     _meta: Meta;
+    // Runtime extensions (set by AST walker)
+    parent?: BaseNode | null;
+    name?: string;
 }
 
 export type Node = ${t.TYPES.filter(k => !t.FLIPPED_ALIAS_KEYS[k])
@@ -108,8 +117,10 @@ export type Node = ${t.TYPES.filter(k => !t.FLIPPED_ALIAS_KEYS[k])
 
   for (const type in t.FLIPPED_ALIAS_KEYS) {
     const types = t.FLIPPED_ALIAS_KEYS[type];
+    // The runtime accepts identifiers as type references, but the TypeScript
+    // hierarchy classifies Identifier as a Name, not a Type (2a81e05).
     code += `export type ${type} = ${types
-      .map(type => `${type}`)
+      .filter(member => type !== "Type" || member !== "Identifier")
       .join(" | ")};\n`;
   }
   code += "\n";

@@ -6,7 +6,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "npx gulp build && tsc && cp -rf dist/src/* dist/",
-    "generate-type-helpers": "npx gulnpmp generate-type-helpers",
+    "generate-type-helpers": "gulp generate",
     "generate": "npx gulp generate",
     "gen-spec": "node ./scripts/generators/specification.js > specification.md",
     "generate-python-asttype": "node ./scripts/generate-python-asttype.mjs"
