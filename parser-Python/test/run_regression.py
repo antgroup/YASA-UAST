@@ -1,7 +1,7 @@
 import json
-import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -9,14 +9,15 @@ sys.path.insert(0, str(ROOT))
 from uast.builder import parse_single_file
 
 
-ACTUAL_ROOT = Path("/tmp/yasa-uast-py-regression")
+GOLDEN = ROOT / "test" / "golden"
 SKIP_DIRS = {".venv", "vendor", "node_modules", "site-packages", "__pycache__"}
-# chatbot_backend 测试资产已移除，目前无 golden 回归用例。
-CASES = []
+CASES = [
+    {"name": "golden", "source": GOLDEN / "source", "expected": GOLDEN / "expected"},
+]
 
 
 def normalize(path: Path, root: Path):
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     rel_src = path.relative_to(root).with_suffix(".py").as_posix()
 
     def walk(node):
@@ -39,19 +40,21 @@ def normalize(path: Path, root: Path):
 def collect_sources(root: Path):
     return sorted(
         path for path in root.rglob("*.py")
-        if all(part not in SKIP_DIRS for part in path.parts)
+        if all(part not in SKIP_DIRS for part in path.relative_to(root).parts)
     )
 
 
-def run_case(case):
+def run_case(case, output):
     src_root = case["source"]
     expected_root = case["expected"]
-    actual_root = ACTUAL_ROOT / case["name"]
+    actual_root = output / case["name"]
 
     if not expected_root.exists():
         return [f"{case['name']}: missing expected outputs"]
 
     files = collect_sources(src_root)
+    if not files:
+        return [f"{case['name']}: no Python sources found"]
     expected_files = sorted(expected_root.rglob("*.json"))
     failures = []
     changed = []
@@ -83,14 +86,13 @@ def run_case(case):
 
 
 def main():
-    if ACTUAL_ROOT.exists():
-        shutil.rmtree(ACTUAL_ROOT)
-    ACTUAL_ROOT.mkdir(parents=True, exist_ok=True)
-
-    try:
+    if not CASES:
+        print("python regression failed: no cases configured", file=sys.stderr)
+        return 1
+    with TemporaryDirectory(prefix="yasa-uast-py-") as output:
         failures = []
         for case in CASES:
-            failures.extend(run_case(case))
+            failures.extend(run_case(case, Path(output)))
 
         if failures:
             print("python regression failed", file=sys.stderr)
@@ -98,10 +100,8 @@ def main():
                 print(item, file=sys.stderr)
             return 1
 
-        print(f"python regression OK ({len(CASES)} cases)")
+        print(f"python regression OK ({len(CASES)} suite(s))")
         return 0
-    finally:
-        shutil.rmtree(ACTUAL_ROOT, ignore_errors=True)
 
 
 if __name__ == "__main__":

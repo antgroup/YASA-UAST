@@ -1,0 +1,239 @@
+{
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "line": 2,
+      "column": 28
+    },
+    "sourcefile": "greeting.py"
+  },
+  "_meta": {
+    "isConstructor": false,
+    "isAsync": false,
+    "decorators": [],
+    "parameterKind": null
+  },
+  "type": "CompileUnit",
+  "body": [
+    {
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 2,
+          "column": 28
+        },
+        "sourcefile": "greeting.py"
+      },
+      "_meta": {
+        "isConstructor": false,
+        "isAsync": false,
+        "decorators": [],
+        "parameterKind": null
+      },
+      "type": "FunctionDefinition",
+      "parameters": [
+        {
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 14
+            },
+            "end": {
+              "line": 1,
+              "column": 18
+            },
+            "sourcefile": "greeting.py"
+          },
+          "_meta": {
+            "isConstructor": false,
+            "isAsync": false,
+            "decorators": [],
+            "parameterKind": "positional_or_keyword"
+          },
+          "type": "VariableDeclaration",
+          "id": {
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 14
+              },
+              "end": {
+                "line": 1,
+                "column": 18
+              },
+              "sourcefile": "greeting.py"
+            },
+            "_meta": {
+              "isConstructor": false,
+              "isAsync": false,
+              "decorators": [],
+              "parameterKind": null
+            },
+            "type": "Identifier",
+            "name": "name"
+          },
+          "varType": {
+            "loc": {
+              "start": null,
+              "end": null,
+              "sourcefile": null
+            },
+            "_meta": {
+              "isConstructor": false,
+              "isAsync": false,
+              "decorators": [],
+              "parameterKind": null
+            },
+            "type": "DynamicType",
+            "id": null,
+            "typeArguments": null
+          },
+          "init": null,
+          "cloned": false,
+          "variableParam": false
+        }
+      ],
+      "returnType": null,
+      "body": {
+        "loc": {
+          "start": {
+            "line": 2,
+            "column": 4
+          },
+          "end": {
+            "line": 2,
+            "column": 27
+          },
+          "sourcefile": "greeting.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 5
+              },
+              "end": {
+                "line": 2,
+                "column": 28
+              },
+              "sourcefile": "greeting.py"
+            },
+            "_meta": {
+              "isConstructor": false,
+              "isAsync": false,
+              "decorators": [],
+              "parameterKind": null
+            },
+            "type": "ReturnStatement",
+            "argument": {
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 12
+                },
+                "end": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sourcefile": "greeting.py"
+              },
+              "_meta": {
+                "isConstructor": false,
+                "isAsync": false,
+                "decorators": [],
+                "parameterKind": null
+              },
+              "type": "BinaryExpression",
+              "operator": "+",
+              "left": {
+                "loc": {
+                  "start": {
+                    "line": 2,
+                    "column": 12
+                  },
+                  "end": {
+                    "line": 2,
+                    "column": 21
+                  },
+                  "sourcefile": "greeting.py"
+                },
+                "_meta": {
+                  "isConstructor": false,
+                  "isAsync": false,
+                  "decorators": [],
+                  "parameterKind": null
+                },
+                "type": "Literal",
+                "value": "Hello, ",
+                "literalType": "string"
+              },
+              "right": {
+                "loc": {
+                  "start": {
+                    "line": 2,
+                    "column": 24
+                  },
+                  "end": {
+                    "line": 2,
+                    "column": 28
+                  },
+                  "sourcefile": "greeting.py"
+                },
+                "_meta": {
+                  "isConstructor": false,
+                  "isAsync": false,
+                  "decorators": [],
+                  "parameterKind": null
+                },
+                "type": "Identifier",
+                "name": "name"
+              }
+            },
+            "isYield": false
+          }
+        ],
+        "id": null
+      },
+      "id": {
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": null
+          },
+          "end": {
+            "line": 1,
+            "column": null
+          },
+          "sourcefile": "greeting.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "Identifier",
+        "name": "greeting"
+      },
+      "modifiers": null
+    }
+  ],
+  "language": "python",
+  "uri": null,
+  "version": null,
+  "languageVersion": "3.13"
+}

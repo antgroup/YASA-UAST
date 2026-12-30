@@ -1,0 +1,257 @@
+{
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "line": 2,
+      "column": 30
+    },
+    "sourcefile": "alias.py"
+  },
+  "_meta": {
+    "isConstructor": false,
+    "isAsync": false,
+    "decorators": [],
+    "parameterKind": null
+  },
+  "type": "CompileUnit",
+  "body": [
+    {
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 18
+        },
+        "end": {
+          "line": 1,
+          "column": 30
+        },
+        "sourcefile": "alias.py"
+      },
+      "_meta": {
+        "isConstructor": false,
+        "isAsync": false,
+        "decorators": [],
+        "parameterKind": null
+      },
+      "type": "VariableDeclaration",
+      "id": {
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 18
+          },
+          "end": {
+            "line": 1,
+            "column": 30
+          },
+          "sourcefile": "alias.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "Identifier",
+        "name": "root"
+      },
+      "varType": {
+        "loc": {
+          "start": null,
+          "end": null,
+          "sourcefile": null
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "DynamicType",
+        "id": null,
+        "typeArguments": null
+      },
+      "init": {
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 18
+          },
+          "end": {
+            "line": 1,
+            "column": 30
+          },
+          "sourcefile": "alias.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "ImportExpression",
+        "from": {
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 18
+            },
+            "end": {
+              "line": 1,
+              "column": 30
+            },
+            "sourcefile": "alias.py"
+          },
+          "_meta": {
+            "isConstructor": false,
+            "isAsync": false,
+            "decorators": [],
+            "parameterKind": null
+          },
+          "type": "Literal",
+          "value": "math",
+          "literalType": "string"
+        },
+        "local": null,
+        "imported": {
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 18
+            },
+            "end": {
+              "line": 1,
+              "column": 30
+            },
+            "sourcefile": "alias.py"
+          },
+          "_meta": {
+            "isConstructor": false,
+            "isAsync": false,
+            "decorators": [],
+            "parameterKind": null
+          },
+          "type": "Identifier",
+          "name": "sqrt"
+        }
+      },
+      "cloned": false,
+      "variableParam": false
+    },
+    {
+      "loc": {
+        "start": {
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "line": 2,
+          "column": 17
+        },
+        "sourcefile": "alias.py"
+      },
+      "_meta": {
+        "isConstructor": false,
+        "isAsync": false,
+        "decorators": [],
+        "parameterKind": null
+      },
+      "type": "AssignmentExpression",
+      "left": {
+        "loc": {
+          "start": {
+            "line": 2,
+            "column": 1
+          },
+          "end": {
+            "line": 2,
+            "column": 7
+          },
+          "sourcefile": "alias.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "Identifier",
+        "name": "length"
+      },
+      "right": {
+        "loc": {
+          "start": {
+            "line": 2,
+            "column": 10
+          },
+          "end": {
+            "line": 2,
+            "column": 17
+          },
+          "sourcefile": "alias.py"
+        },
+        "_meta": {
+          "isConstructor": false,
+          "isAsync": false,
+          "decorators": [],
+          "parameterKind": null
+        },
+        "type": "CallExpression",
+        "callee": {
+          "loc": {
+            "start": {
+              "line": 2,
+              "column": 10
+            },
+            "end": {
+              "line": 2,
+              "column": 14
+            },
+            "sourcefile": "alias.py"
+          },
+          "_meta": {
+            "isConstructor": false,
+            "isAsync": false,
+            "decorators": [],
+            "parameterKind": null
+          },
+          "type": "Identifier",
+          "name": "root"
+        },
+        "arguments": [
+          {
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 15
+              },
+              "end": {
+                "line": 2,
+                "column": 16
+              },
+              "sourcefile": "alias.py"
+            },
+            "_meta": {
+              "isConstructor": false,
+              "isAsync": false,
+              "decorators": [],
+              "parameterKind": null
+            },
+            "type": "Literal",
+            "value": 9,
+            "literalType": "number"
+          }
+        ]
+      },
+      "operator": "=",
+      "cloned": false
+    }
+  ],
+  "language": "python",
+  "uri": null,
+  "version": null,
+  "languageVersion": "3.13"
+}
