@@ -5,6 +5,7 @@ import re
 import sys
 import warnings
 import time
+import tokenize
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import uast.asttype as UNode
@@ -159,7 +160,7 @@ def parse_single_file(file, output_path, verbose=False):
         tuple: (success: bool, error_msg: str or None)
     """
     try:
-        with open(file, 'r', encoding='utf-8') as f:
+        with tokenize.open(file) as f:
             try:
                 file_content = f.read()
                 file_ast = ast.parse(file_content, filename=file)
