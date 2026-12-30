@@ -30,6 +30,7 @@ YASA-UAST is an intermediate representation structure for multi-language program
 
 ## parser-Go
 - Go language parser for UAST, parsing Go code into UAST.
+- Windows x64 (PowerShell): in `parser-Go`, build the native CLI with `go build -o dist/uast4go-windows-amd64.exe .`, then run `.\dist\uast4go-windows-amd64.exe -rootDir $PWD.Path -output .\dist\module.json`. Look for the `uast` and `utils` packages under `packageInfo.subs["/"].subs`.
 
 ## parser-Java-JS
 - Java and JS language parsers for UAST, parsing Java, JS, and TS code into UAST.

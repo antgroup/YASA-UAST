@@ -28,6 +28,7 @@ UAST（Unified Abstract Syntax Tree）是一种面向多语言程序分析的中
 
 ## parser-Go
 - UAST Go 语言解析器，将 Go 语言代码解析为 UAST
+- Windows x64（PowerShell）：在 `parser-Go` 下执行 `go build -o dist/uast4go-windows-amd64.exe .` 构建原生 CLI，再运行 `.\dist\uast4go-windows-amd64.exe -rootDir $PWD.Path -output .\dist\module.json`。输出的 `packageInfo.subs["/"].subs` 中应包含 `uast` 和 `utils` 子包。
 
 ## parser-Java-JS
 - UAST Java 语言和 JS 语言解析器，将 Java 语言 / JS / TS 语言的代码解析为 UAST

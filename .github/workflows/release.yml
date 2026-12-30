@@ -336,7 +336,7 @@ jobs:
   # 4. 构建 Go 可执行文件（多平台）
   build_go:
     needs: publish_parser_js
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         include:
@@ -347,25 +347,25 @@ jobs:
             artifact_name: go-linux-amd64
             output_path: parser-Go/dist/uast4go-linux-amd64
 
-          # ========== macOS ==========
-          - os: macos-latest
+          # ========== macOS (cross-compile on Linux) ==========
+          - os: ubuntu-latest
             goos: darwin
             goarch: amd64
             artifact_name: go-mac-amd64
             output_path: parser-Go/dist/uast4go-mac-amd64
 
-          - os: macos-latest
+          - os: ubuntu-latest
             goos: darwin
             goarch: arm64
             artifact_name: go-mac-arm64
             output_path: parser-Go/dist/uast4go-mac-arm64
 
           # ========== Windows ==========
-          # - os: windows-latest
-          #   goos: windows
-          #   goarch: amd64
-          #   artifact_name: go-windows-amd64
-          #   output_path: parser-Go/dist/uast4go-windows-amd64.exe
+          - os: windows-latest
+            goos: windows
+            goarch: amd64
+            artifact_name: go-windows-amd64
+            output_path: parser-Go/dist/uast4go-windows-amd64.exe
 
     steps:
       - name: Checkout
@@ -374,7 +374,12 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v4
         with:
-          go-version: '1.21'
+          go-version-file: parser-Go/go.mod
+
+      - name: Check native Windows package paths
+        if: matrix.goos == 'windows'
+        working-directory: parser-Go
+        run: go test -run '^TestModulePackageTree$' .
 
       - name: Build Go binary
         working-directory: parser-Go
