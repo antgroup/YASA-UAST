@@ -63,7 +63,7 @@ def parse_project(dir, output_path, verbose=False, parallel=1):
             if file.endswith('.py'):
                 filepath = os.path.join(root, file)
                 relativepath = os.path.relpath(filepath, start=dir)
-                target_file = os.path.join(output_path, relativepath).replace(".py", ".json")
+                target_file = os.path.join(output_path, relativepath.removesuffix(".py") + ".json")
                 os.makedirs(os.path.dirname(target_file), exist_ok=True)
                 files_to_process.append((filepath, target_file))
     
