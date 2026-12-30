@@ -784,7 +784,9 @@ class UASTTransformer(ast.NodeTransformer):
 
     def visit_Constant(self, node):
         literal_type = None
-        if isinstance(node.value, str):
+        if node.value is None:
+            literal_type = 'null'
+        elif isinstance(node.value, str):
             literal_type = 'string'
         elif isinstance(node.value, bool):
             literal_type = 'boolean'
@@ -800,7 +802,7 @@ class UASTTransformer(ast.NodeTransformer):
                 node.value = 'nan'
                 literal_type = 'string'
             else:
-                literal_type = 'float'
+                literal_type = 'number'
         if literal_type is not None:
             return self.packPos(node, self._literal(node.value, literal_type))
         else:
@@ -1567,12 +1569,8 @@ class UASTTransformer(ast.NodeTransformer):
         return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), exprs))
 
     def visit_MatchSingleton(self, node):
-        if node.value is None:
-            return self._literal(None, "null")
-        elif node.value is True:
-            return self._literal("True", "boolean")
-        elif node.value is False:
-            return self._literal("False", "boolean")
+        # Singleton patterns carry the same scalar values as Constant nodes.
+        return self.visit_Constant(node)
 
     def visit_AsyncFor(self, node):
         forstmt = self.packPos(node, self.visit_For(node))
