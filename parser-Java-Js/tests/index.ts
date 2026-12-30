@@ -47,31 +47,19 @@ function normalizeAst(ast: any, stableSourceFile: string, currentVersion: string
 }
 
 // 用于开发者更新 baseline（会写入当前版本）
-function refreshUastJson() {
-  const BASE_DIR = path.join(__dirname, 'benchmark', 'base');
-  const jsFiles = globby.sync('*.js', { cwd: BASE_DIR });
-  const currentVersion = getCurrentVersion();
-
-  console.log(`🔄 Refreshing UAST baselines with version: ${currentVersion}`);
-
-  for (const file of jsFiles) {
-    const fullPath = path.join(BASE_DIR, file);
-    const content = fs.readFileSync(fullPath, 'utf8');
-    const ast = parse(content, { sourcefile: file, language: 'javascript' });
-
-    // ✅ 写入当前版本
-    ast.version = currentVersion;
-
-    fs.writeFileSync(`${fullPath}.json`, JSON.stringify(ast, null, 2), 'utf8');
-    console.log(`✅ Updated baseline: ${file}.json`);
-  }
-
-  console.log('✅ All baselines updated.');
+function refreshUastJson(baseDir: string, file: string, currentVersion: string) {
+  const fullPath = path.join(baseDir, file);
+  const content = fs.readFileSync(fullPath, 'utf8');
+  const ast = parse(content, { sourcefile: file, language: 'javascript' });
+  ast.version = currentVersion;
+  fs.writeFileSync(`${fullPath}.json`, JSON.stringify(ast, null, 2), 'utf8');
+  console.log(`✅ Updated baseline: ${file}.json`);
 }
 
 // 检查是否是刷新模式
 function shouldRefresh(): boolean {
-  return process.argv.includes('--refresh') || process.argv.includes('-r');
+  // -r 是 Mocha 的 --require，只有显式 --refresh 才允许写入基准。
+  return process.argv.includes('--refresh');
 }
 
 // 主测试逻辑
@@ -82,10 +70,9 @@ describe('benchmark for javascript', () => {
 
   // 如果是刷新模式，只更新 baseline
   if (shouldRefresh()) {
-    before(() => {
-      refreshUastJson();
-      process.exit(0);
-    });
+    for (const jsFile of jsFiles) {
+      it(jsFile, () => refreshUastJson(BASE_DIR, jsFile, currentVersion));
+    }
     return;
   }
 
