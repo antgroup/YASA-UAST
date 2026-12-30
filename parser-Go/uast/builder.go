@@ -6,6 +6,7 @@ import (
 	"go/ast"
 	"go/token"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"uast4go/utils"
@@ -62,7 +63,8 @@ func NewUASTBuilder(moduleName string, packages map[string]*ast.Package, fset *t
 func (u *Builder) Build() {
 	for filePath, pkg := range u.packages {
 		//fmt.Printf("Package path: %s, Package name: %s, Files: %v\n", filePath, pkg.Name, pkg.Files)
-		u.filePath = filePath
+		// Package keys use "/" in the tree. Keep source file names in pkg.Files native.
+		u.filePath = filepath.ToSlash(filePath)
 		u.prepareBuildPackage(pkg)
 		u.build()
 	}
