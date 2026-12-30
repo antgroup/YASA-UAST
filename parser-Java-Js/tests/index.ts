@@ -1,4 +1,5 @@
 import 'mocha';
+import './parser-language.test';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
