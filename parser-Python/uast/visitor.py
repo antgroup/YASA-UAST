@@ -841,29 +841,19 @@ class UASTTransformer(ast.NodeTransformer):
             var_decl.loc = UNode.SourceLocation(start_pos, end_pos, self.sourcefile)
             return var_decl
 
-        # 处理 positional-only 参数 (/ 语法)
-        for arg in getattr(node, 'posonlyargs', []):
-            param = build_param(arg, parameter_kind='positional_only')
+        # CPython 的 defaults 对齐全部位置参数的末尾，可能跨越 / 分隔符。
+        posonly = getattr(node, 'posonlyargs', [])
+        positional = posonly + node.args
+        first_default = len(positional) - len(node.defaults)
+        for i, arg in enumerate(positional):
+            default_value = None
+            if i >= first_default:
+                default = node.defaults[i - first_default]
+                default_value = self.packPos(default, self.visit(default))
+            kind = 'positional_only' if i < len(posonly) else 'positional_or_keyword'
+            param = build_param(arg, default_value=default_value, parameter_kind=kind)
             if param is not None:
                 arguments.append(param)
-
-        # 处理 positional_or_keyword 参数 (普通参数)
-        if len(node.args) >= len(node.defaults):
-            num_non_default = len(node.args) - len(node.defaults)
-            for i, arg in enumerate(node.args):
-                if i < num_non_default:
-                    default_value = None
-                else:
-                    default_index = i - num_non_default
-                    default_value = self.packPos(node.defaults[default_index], self.visit(node.defaults[default_index]))
-
-                param = build_param(
-                    arg,
-                    default_value=default_value,
-                    parameter_kind='positional_or_keyword'
-                )
-                if param is not None:
-                    arguments.append(param)
 
         # 处理 vararg 参数 (*args)
         if node.vararg is not None:
