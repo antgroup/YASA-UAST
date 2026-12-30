@@ -6,6 +6,7 @@ import through from "through2";
 import chalk from "chalk";
 import fancyLog from "fancy-log";
 import formatCode from "./scripts/utils/formatCode.js";
+import { typeHelpers } from "./scripts/type-helpers.js";
 import glob from "glob";
 
 import { transformSync } from "@babel/core";
@@ -19,18 +20,7 @@ gulp.task("build", () => buildBabel(true, /* exclude */ []));
 gulp.task('generate-type-helpers', ()=>{
     fancyLog("Generating uast types and associated functions");
 
-    return Promise.all([
-        generateTypeHelpers("asserts"),
-        generateTypeHelpers("builders"),
-        generateTypeHelpers("builders", "uppercase.js"),
-        generateTypeHelpers("constants"),
-        generateTypeHelpers("validators"),
-        generateTypeHelpers("ast-types"),
-        // TODO
-        // generateTraverseHelpers("asserts"),
-        // generateTraverseHelpers("validators"),
-        // generateTraverseHelpers("virtual-types"),
-    ]);
+    return Promise.all(typeHelpers.map(generateTypeHelpers));
 });
 
 gulp.task(
@@ -38,18 +28,12 @@ gulp.task(
     gulp.series("build", "generate-type-helpers")
 );
 
-/**
- *
- * @typedef {("asserts" | "builders" | "constants" | "validators")} TypesHelperKind
- * @param {TypesHelperKind} helperKind
- * @param {string} filename
- */
-async function generateTypeHelpers(helperKind, filename = "index.ts") {
+async function generateTypeHelpers({ kind, directory, filename }) {
     return generateHelpers(
-        `./scripts/generators/${helperKind}.js`,
-        `./src/${helperKind}/generated/`,
+        `./scripts/generators/${kind}.js`,
+        directory,
         filename,
-        `@babel/types -> ${helperKind}`
+        `@babel/types -> ${kind}`
     );
 }
 
