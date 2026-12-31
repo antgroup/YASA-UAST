@@ -9,7 +9,7 @@ import formatCode from "./scripts/utils/formatCode.js";
 import glob from "glob";
 
 import { transformSync } from "@babel/core";
-import { mkdirSync, statSync, readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname } from "path";
 
 const monorepoRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -147,27 +147,8 @@ async function buildBabel(useWorker, ignore = []) {
     });
 }
 
-function needCompile(src, dest) {
-    let destStat;
-    try {
-        destStat = statSync(dest);
-    } catch (err) {
-        if (err.code === "ENOENT") {
-            return true;
-        } else {
-            throw err;
-        }
-    }
-    const srcStat = statSync(src);
-    return srcStat.mtimeMs > destStat.mtimeMs;
-}
-
 function transform(src, dest) {
-    mkdirSync(dirname(dest), { recursive: true });
-    if (!needCompile(src, dest)) {
-        return;
-    }
-    fancyLog(`Compiling '${chalk.cyan(src)}'...`);
+    // Restored sources can be older than dist even when their contents changed.
     const content = readFileSync(src, { encoding: "utf8" });
     let code = content;
     if (!dest.endsWith('.d.ts')){
@@ -182,5 +163,12 @@ function transform(src, dest) {
             },
         }).code;
     }
+    try {
+        if (readFileSync(dest, "utf8") === code) return;
+    } catch (err) {
+        if (err.code !== "ENOENT") throw err;
+    }
+    fancyLog(`Writing '${chalk.cyan(dest)}'...`);
+    mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, code, "utf8");
 };
