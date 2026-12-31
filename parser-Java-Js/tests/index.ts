@@ -127,4 +127,6 @@ describe('benchmark for javascript', () => {
       );
     });
   }
+
+  require('./private-members.test');
 });
