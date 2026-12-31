@@ -23,20 +23,6 @@ This project is the YASA-UAST component of the YASA Project.
 
 YASA-UAST is an intermediate representation structure for multi-language program analysis. The UAST-Parser parses code from different programming languages into a unified abstract syntax format. Through UAST, source code in different languages can be converted into a standardized tree structure, enabling unified analysis and processing across multiple languages.
 
-# YASA-UAST Components
-
-## specification
-- [UAST Node Specification](https://github.com/antgroup/YASA-UAST/blob/main/specification/specification.md)
-
-## parser-Go
-- Go language parser for UAST, parsing Go code into UAST.
-
-## parser-Java-JS
-- Java and JS language parsers for UAST, parsing Java, JS, and TS code into UAST.
-
-## parser-Python
-- Python language parser for UAST, parsing Python code into UAST.
-
 ## Run selected tests
 
 From the repository root, `bash test.sh` runs all existing checks. Use `--only`
@@ -51,6 +37,20 @@ The available modules are `specification`, `parser-Java-Js`, `parser-Go` and
 `parser-Python`. Python also builds `specification` for type generation.
 Each selected module runs once in suite order. Unselected modules do not
 count as skips. Run `bash test-module-selection.sh` for isolated dispatch tests.
+
+# YASA-UAST Components
+
+## specification
+- [UAST Node Specification](https://github.com/antgroup/YASA-UAST/blob/main/specification/specification.md)
+
+## parser-Go
+- Go language parser for UAST, parsing Go code into UAST.
+
+## parser-Java-JS
+- Java and JS language parsers for UAST, parsing Java, JS, and TS code into UAST.
+
+## parser-Python
+- Python language parser for UAST, parsing Python code into UAST.
 
 ## Join Us
 Welcome to submit issues if you encounter any problems!
