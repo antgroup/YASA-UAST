@@ -306,4 +306,17 @@ for (const alias of [...mapAliasToNodeTypes.keys()].sort()) {
   readme.push("");
 }
 
-process.stdout.write(readme.join("\n"));
+const markdown = readme.join("\n");
+if (process.argv.includes("--write")) {
+  // Keep the previous document intact if rendering or writing fails.
+  const dir = fs.mkdtempSync(".gen-spec-");
+  try {
+    const temp = dir + "/specification.md";
+    fs.writeFileSync(temp, markdown);
+    fs.renameSync(temp, "specification.md");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+} else {
+  process.stdout.write(markdown);
+}
