@@ -402,7 +402,9 @@ export class ASTBuilder
             supers = this.visit(typeListCtx) as UAST.Identifier[];
         }
 
+        this.qualifiedNamespaceState.push(id.name);
         const body = this.visitInterfaceBody(ctx.interfaceBody());
+        this.qualifiedNamespaceState.pop();
         // const scope = UAST.scopedStatement(body);
 
         const classDef = UAST.classDefinition(id, body, supers);
@@ -450,9 +452,11 @@ export class ASTBuilder
     public visitRecordDeclaration(ctx: JP.RecordDeclarationContext): UAST.Instruction {
         const id = this.visit(ctx.identifier()) as UAST.Identifier;
         const supers = this.safeVisit(ctx.typeList()) || [];
+        this.qualifiedNamespaceState.push(id.name);
         const body = this.visit(ctx.recordBody()) as UAST.Instruction[];
         const defaultBody = this.visitRecordHeader(ctx.recordHeader());
         body.push(...defaultBody);
+        this.qualifiedNamespaceState.pop();
         return UAST.classDefinition(id, body, supers);
     }
 
@@ -514,9 +518,11 @@ export class ASTBuilder
     //   : '@' INTERFACE identifier annotationTypeBody
     public visitAnnotationTypeDeclaration(ctx: JP.AnnotationTypeDeclarationContext): UAST.Instruction {
         const id = this.visit(ctx.identifier()) as UAST.Identifier;
+        this.qualifiedNamespaceState.push(id.name);
         let body = ctx.annotationTypeBody().annotationTypeElementDeclaration().map(d => {
             return this.visit(d) as UAST.Instruction;
         })
+        this.qualifiedNamespaceState.pop();
         body = _.flatten(body);
         return UAST.classDefinition(id, body, []);
     }
@@ -673,6 +679,7 @@ export class ASTBuilder
         const typeListCtx = ctx.typeList();
         const supers = this.safeVisit(ctx.typeList()) || [];
         const id = this.visit(ctx.identifier()) as UAST.Identifier;
+        this.qualifiedNamespaceState.push(id.name);
         // important! enumBodyDeclarations should be processed before enumConstants
         const body = [];
         const bodyDeclarations = ctx.enumBodyDeclarations();
@@ -692,6 +699,7 @@ export class ASTBuilder
             const constBody = this._visitEnumConstants(enumConstantsCtx, id);
             body.push(...constBody);
         }
+        this.qualifiedNamespaceState.pop();
         return UAST.classDefinition(id, body, supers);
     }
 
