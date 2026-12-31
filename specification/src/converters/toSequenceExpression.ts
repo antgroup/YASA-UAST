@@ -3,26 +3,25 @@ import type * as t from "../ast-types/generated";
 import type { Scope } from "./Scope";
 
 /**
- * Turn an array of statement `nodes` into a `SequenceExpression`.
+ * Convert expressions, expression statements, unnamed blocks and if statements
+ * in order. A single input returns its expression directly. Missing alternatives,
+ * empty blocks and Noop use the scope's undefined expression.
  *
- * Variable declarations are turned into simple assignments and their
- * declarations hoisted to the top of the current scope.
- *
- * Expression statements are just resolved to their expression.
+ * Empty input or any unsupported statement cancels the whole conversion.
+ * UAST declarations do not distinguish var from let/const, so never hoist them.
  */
+export default function toSequenceExpression(
+  nodes: readonly [t.Node, t.Node, ...t.Node[]],
+  scope: Scope,
+): t.Sequence | undefined;
 export default function toSequenceExpression(
   nodes: ReadonlyArray<t.Node>,
   scope: Scope,
-): t.Sequence | undefined {
+): t.Expression | undefined;
+export default function toSequenceExpression(
+  nodes: ReadonlyArray<t.Node>,
+  scope: Scope,
+): t.Expression | undefined {
   if (!nodes?.length) return;
-
-  const declars = [];
-  const result = gatherSequenceExpressions(nodes, scope, declars);
-  if (!result) return;
-
-  for (const declar of declars) {
-    scope.push(declar);
-  }
-
-  return result;
+  return gatherSequenceExpressions(nodes, scope);
 }
