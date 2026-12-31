@@ -8,6 +8,10 @@ class UASTTransformer(ast.NodeTransformer):
     tmpVarIndex = 0
     sourcefile = ""
 
+    def __init__(self, source=None):
+        self._source = source
+        self._source_lines = None
+
     def _dynamic_type(self, **kwargs):
         return UNode.DynamicType(UNode.SourceLocation(), UNode.Meta(), **kwargs)
 
@@ -152,6 +156,29 @@ class UASTTransformer(ast.NodeTransformer):
             test=test,
             body=body,
         )
+
+    def _qualified_type(self, node, *, subscript=None, arguments=None):
+        if isinstance(node, ast.Name):
+            identifier = self.visit_Name(node)
+            scope = None
+        elif isinstance(node, ast.Attribute):
+            scope = self._qualified_type(node.value)
+            if scope is None:
+                return None
+            identifier = self._type_identifier(node.attr)
+            if self._source is not None:
+                # AST 列号为 UTF-8 字节偏移，attr 经 NFKC 规范化后长度可能改变。
+                if self._source_lines is None:
+                    self._source_lines = self._source.encode("utf-8").split(b"\n")
+                line = self._source_lines[node.end_lineno - 1]
+                start = line.rfind(b".", 0, node.end_col_offset) + 1
+                token = line[start:node.end_col_offset].lstrip()
+                identifier.loc = self.convertToLineColumn(node)
+                identifier.loc.start = UNode.Position(node.end_lineno, node.end_col_offset - len(token) + 1)
+        else:
+            return None
+        result = self._scoped_type(identifier=identifier, scope=scope, typeArguments=arguments)
+        return self.packPos(subscript or node, result)
 
     def _parse_type_annotation(self, node):
         """解析类型注解，支持以下类型注解：
@@ -378,6 +405,13 @@ class UASTTransformer(ast.NodeTransformer):
                             type_args.append(self._parse_type_annotation(elt))
                     else:
                         type_args.append(self._parse_type_annotation(node.slice))
+
+                    if isinstance(node.value, ast.Attribute):
+                        qualified = self._qualified_type(
+                            node.value, subscript=node, arguments=type_args or None
+                        )
+                        if qualified is not None:
+                            return qualified
 
                     # 返回: UAST DynamicType (id=类型名称, typeArguments=[类型参数列表])
                     return self.packPos(
