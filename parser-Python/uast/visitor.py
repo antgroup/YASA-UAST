@@ -1099,14 +1099,15 @@ class UASTTransformer(ast.NodeTransformer):
             exprs.append(self._var_decl(name))  # todo 缺少了nonlocal的标记
         return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), exprs))
 
-    def visit_withitem(self, node):  # 暂不处理
+    def visit_withitem(self, node):
         if node.optional_vars is not None:
             return self._var_decl(
                 self.packPos(node.optional_vars, self.visit(node.optional_vars)),
                 self.packPos(node.context_expr, self.visit(node.context_expr)),
             )
-        else:
-            return UNode.Noop(UNode.SourceLocation(), UNode.Meta())
+        # 没有 as 绑定时仍需按顺序求值上下文表达式。
+        context = self.packPos(node.context_expr, self.visit(node.context_expr))
+        return UNode.ExpressionStatement(UNode.SourceLocation(), UNode.Meta(), context)
 
     def visit_Num(self, node):  # python 3.8以后被弃用
         if isinstance(node.value, float):
