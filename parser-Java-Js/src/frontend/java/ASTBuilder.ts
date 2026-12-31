@@ -365,7 +365,7 @@ export class ASTBuilder
         const typeCtx = typeOrVoidCtx.typeType();
         let type;
         if (typeCtx) {
-            type = this.visit(typeCtx) as UAST.Type;
+            type = withArrayDimensions(this.visit(typeCtx) as UAST.Type, ctx.LBRACK().length);
         } else {
             type = UAST.primitiveType(UAST.identifier('void'));
         }
@@ -1294,9 +1294,7 @@ export class ASTBuilder
     // !important always remember pop typesState after visitVariableDeclaratorId!
     public visitVariableDeclaratorId(ctx: JP.VariableDeclaratorIdContext): UAST.Identifier {
         const type = this.typesState[this.typesState.length - 1];
-        const arrayDimension = ctx.LBRACK()?.length;
-        //TODO Array type
-        this.typesState.push(type);
+        this.typesState.push(type && withArrayDimensions(type, ctx.LBRACK().length));
         return this.visit(ctx.identifier()) as UAST.Identifier;
     }
 
@@ -2125,10 +2123,7 @@ export class ASTBuilder
           throw new Error('Unexpected TypeType');
         }
 
-        if (ctx.children?.length === 3 && ctx.children[1].text === '[' && ctx.children[2].text === ']') {
-            typeResult = UAST.arrayType(typeResult.id, typeResult)
-        }
-        return typeResult
+        return withArrayDimensions(typeResult, ctx.LBRACK().length);
     }
 
     //primitiveType
@@ -2213,7 +2208,8 @@ export class ASTBuilder
                 init = this.visit(initCtx) as UAST.Expression;
             }
             const id = this.visitIdentifier(c.identifier());
-            results.push(UAST.variableDeclaration(id, init, null, type));
+            const declaredType = withArrayDimensions(type, c.LBRACK().length);
+            results.push(UAST.variableDeclaration(id, init, null, declaredType));
         });
 
         return results;
@@ -2264,7 +2260,7 @@ export class ASTBuilder
         const typeCtx = typeOrVoidCtx.typeType();
         let type;
         if (typeCtx) {
-            type = this.visit(typeCtx) as UAST.Type;
+            type = withArrayDimensions(this.visit(typeCtx) as UAST.Type, ctx.LBRACK().length);
         } else {
             type = UAST.primitiveType(UAST.identifier('void'));
         }
@@ -2485,6 +2481,16 @@ function buildIIFE(params, fdef) {
 
 function toTypeof(type: UAST.Type): UAST.UnaryExpression {
     return UAST.unaryExpression('typeof', typeToIdentifier(type));
+}
+
+// Java allows dimensions on both the shared type and each declarator.
+// Wrap the base without changing the type used by sibling declarations.
+function withArrayDimensions(base: UAST.Type, dimensions: number): UAST.Type {
+    let result = base;
+    for (let i = 0; i < dimensions; i++) {
+        result = UAST.arrayType(base.id, result);
+    }
+    return result;
 }
 
 function typeToIdentifier(type: UAST.Type): UAST.Identifier {
