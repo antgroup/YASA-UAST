@@ -1077,9 +1077,14 @@ class UASTTransformer(ast.NodeTransformer):
         for generator in node.generators:
             right = self.packPos(generator.iter, self.visit(generator.iter))
             value = self.packPos(generator.target, self.visit(generator.target))
-            block = UNode.ScopedStatement(self.convertToLineColumn(generator), UNode.Meta(), [])
+            # ast.comprehension has no span. Keep each column paired with its own line.
+            last = generator.ifs[-1] if generator.ifs else generator.iter
+            loc = UNode.SourceLocation(self.convertToLineColumn(generator.target).start,
+                                       self.convertToLineColumn(last).end, self.sourcefile)
+            block = UNode.ScopedStatement(loc, UNode.Meta(), [])
             loop = self._range_stmt(value=value, right=right, body=block)
-            body.append(self.packPos(generator, loop))
+            loop.loc = loc
+            body.append(loop)
             body = block.body
             for condition in generator.ifs:
                 test = self.packPos(condition, self.visit(condition))

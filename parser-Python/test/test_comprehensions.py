@@ -59,6 +59,22 @@ class ComprehensionTest(unittest.TestCase):
                 self.assertEqual(value['callee']['name'], 'emit')
                 self.assertEqual(value['arguments'][0]['name'], 'item')
 
+    def test_multiline_clause_extents(self):
+        expression = """[item
+                for item in very_long_collection_name
+        if ok(item)
+        for other in item
+          if other]"""
+        sequence = self.parse(expression)
+        outer = sequence['expressions'][1]
+        guard, = outer['body']['body']
+        inner, = guard['consequent']['body']
+        for loop, start, end in [(outer, (2, 21), (3, 20)), (inner, (4, 13), (5, 19))]:
+            with self.subTest(line=start[0]):
+                self.assertEqual(loop['loc']['start'], {'line': start[0], 'column': start[1]})
+                self.assertEqual(loop['loc']['end'], {'line': end[0], 'column': end[1]})
+                self.assertEqual(loop['body']['loc'], loop['loc'])
+
     def test_single_filter_uses_an_instruction(self):
         sequence = self.parse('[x for x in xs if keep(x)]')
         value = self.check_path(sequence, [('for', 'x', 'xs'), ('if', 'keep')])
