@@ -90,6 +90,8 @@ describe('benchmark for javascript', () => {
   }
 
   // 正常测试流程
+  require('./import-equals.test');
+
   for (const jsFile of jsFiles) {
     it(jsFile, () => {
       const fullPath = path.join(BASE_DIR, jsFile);
