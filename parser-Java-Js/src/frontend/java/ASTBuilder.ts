@@ -267,8 +267,27 @@ export class ASTBuilder
         }
 
         const node = UAST.classDefinition(this.visit(ctx.identifier()) as UAST.Identifier, body, supers);
+        this.addPermittedTypes(ctx, node);
         this.qualifiedNamespaceState.pop();
         return node;
+    }
+
+    // For both classes and interfaces an explicit permits clause is the
+    // last type list, after any implements or extends list.
+    private addPermittedTypes(
+        ctx: JP.ClassDeclarationContext | JP.InterfaceDeclarationContext,
+        node: UAST.ClassDefinition,
+    ): void {
+        if (!ctx.PERMITS()) return;
+        const lists = ctx.typeList();
+        const permitted = lists[lists.length - 1];
+        if (!permitted) return;
+        node._meta.permits = permitted.typeType().map(ref => {
+            const type = this.visit(ref) as UAST.Type;
+            const id = typeToIdentifier(type);
+            id.loc = type.loc;
+            return id;
+        });
     }
 
     //classBody
@@ -407,6 +426,7 @@ export class ASTBuilder
 
         const classDef = UAST.classDefinition(id, body, supers);
         classDef._meta.isInterface = true
+        this.addPermittedTypes(ctx, classDef);
         return classDef
     }
 
