@@ -2,6 +2,7 @@ import 'mocha';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
+import './import-equals.test';
 import * as path from 'path';
 import * as globby from 'fast-glob';
 
