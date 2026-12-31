@@ -26,6 +26,11 @@ const visitor = (opts: any) => ({
     Identifier(node: AST.Identifier): ParseResult<Identifier> {
         return UAST.identifier(node.name);
     },
+    // Babel 7 represents import(expr, options) as a call with an Import callee.
+    // Keep the call and its arguments: UAST ImportExpression.from requires a literal.
+    Import(): ParseResult<Identifier> {
+        return UAST.identifier('import');
+    },
     PrivateName(node: AST.PrivateName): ParseResult<UAST.Identifier> {
         return UAST.identifier(node.id.name);
     },

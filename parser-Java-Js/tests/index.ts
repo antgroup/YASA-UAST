@@ -3,6 +3,7 @@ import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
 import * as path from 'path';
+import './dynamic-import.test';
 import * as globby from 'fast-glob';
 
 // 获取当前版本：优先使用环境变量，否则 fallback 到 package.json
