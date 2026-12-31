@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 cp "$root/test.sh" .
-mkdir -p bin specification parser-Java-Js parser-Go parser-Python/uast
+mkdir -p bin specification parser-Java-Js parser-Go parser-PHP parser-Python/uast
 touch parser-Python/uast/asttype_generated.py
 export PATH="$PWD/bin:$PATH" CALLS="$PWD/calls"
 
@@ -17,6 +17,7 @@ case "$name" in
     python*) exit 1 ;;
     npm|go|node) echo "${PWD##*/} $name $1" >> "$CALLS" ;;
 esac
+if [ "$name" = npm ] && [ "${FAIL_NPM:-}" = "$1" ]; then exit 1; fi
 if [ "$name $1" = "npm test" ]; then
     echo "2 passing"
 elif [ "$name $1" = "go test" ]; then
@@ -63,6 +64,18 @@ specification node ./scripts/generate-python-asttype.mjs
 EXPECTED
 grep -Fq '[5/5]' result
 grep -q 'SKIP: 2' result
+
+run 0 --only parser-PHP
+diff - "$CALLS" <<'EXPECTED'
+parser-PHP npm install
+parser-PHP npm run
+parser-PHP npm test
+EXPECTED
+FAIL_NPM=install run 1 --only parser-PHP
+test "$(cat "$CALLS")" = "parser-PHP npm install"
+grep -q 'SKIP: 2' result
+FAIL_NPM=test run 1 --only parser-PHP
+grep -q 'FAIL: 1' result
 
 FAIL_GO=1 run 1 --only parser-Go
 grep -q 'FAIL: 1' result

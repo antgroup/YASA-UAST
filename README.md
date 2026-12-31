@@ -25,16 +25,18 @@ YASA-UAST is an intermediate representation structure for multi-language program
 
 ## Run selected tests
 
-From the repository root, `bash test.sh` runs all existing checks. Use `--only`
+From the repository root, `bash test.sh` runs the original suite. Use `--only`
 once per module to limit installs, builds and tests to a subset:
 
 ```bash
 bash test.sh --only parser-Go
+bash test.sh --only parser-PHP
 bash test.sh --only parser-Java-Js --only parser-Python
 ```
 
-The available modules are `specification`, `parser-Java-Js`, `parser-Go` and
+The default modules are `specification`, `parser-Java-Js`, `parser-Go` and
 `parser-Python`. Python also builds `specification` for type generation.
+Use `--only parser-PHP` to opt into the PHP build and tests.
 Each selected module runs once in suite order. Unselected modules do not
 count as skips. Run `bash test-module-selection.sh` for isolated dispatch tests.
 
