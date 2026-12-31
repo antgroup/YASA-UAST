@@ -65,19 +65,27 @@ func main() {
 	flag.StringVar(&output, "output", "", "The output path of Go UAST")
 	flag.Parse()
 
-	if singleFileParse {
-		parseSingleFile(rootDir, output)
-	} else {
-		parseGoModule(rootDir, output)
+	var err error
+	switch {
+	case rootDir == "" || output == "":
+		err = fmt.Errorf("both -rootDir and -output are required")
+	case singleFileParse:
+		err = parseSingleFile(rootDir, output)
+	default:
+		err = parseGoModule(rootDir, output)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "uast4go:", err)
+		os.Exit(1)
 	}
 }
 
-func parseSingleFile(file string, output string) {
+func parseSingleFile(file string, output string) error {
 	// FileSet needed for parsing
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, file, nil, parser.DeclarationErrors)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	pkg := &ast.Package{
 		Name:    "__single__",
@@ -89,10 +97,10 @@ func parseSingleFile(file string, output string) {
 	packages := make(map[string]*ast.Package)
 	packages["__single__"] = pkg
 
-	buildAndPrint("__single_module__", packages, fset, output, "", 0)
+	return buildAndPrint("__single_module__", packages, fset, output, "", 0)
 }
 
-func parseGoModule(rootDir string, output string) {
+func parseGoModule(rootDir string, output string) error {
 	// FileSet needed for parsing
 	fset := token.NewFileSet()
 	var moduleName string
@@ -106,16 +114,16 @@ func parseGoModule(rootDir string, output string) {
 		moduleName = name
 	}
 
-	packages, _ := preparePackage(moduleName, rootDir, fset)
-	//if err != nil {
-	//	panic(err)
-	//}
+	packages, err := preparePackage(moduleName, rootDir, fset)
+	if err != nil {
+		return err
+	}
 	//默认取找到的第一个go.mod
 	firstGoModPath := ""
 	if goModPaths != nil {
 		firstGoModPath = goModPaths[0]
 	}
-	buildAndPrint(moduleName, packages, fset, output, firstGoModPath, len(goModPaths))
+	return buildAndPrint(moduleName, packages, fset, output, firstGoModPath, len(goModPaths))
 }
 
 // findGoMod searches for a go.mod file starting from dir and recursing into subdirectories if not found
@@ -155,7 +163,7 @@ func findAllGoMod(dir string) ([]string, error) {
 	}
 }
 
-func buildAndPrint(moduleName string, packages map[string]*ast.Package, fset *token.FileSet, outputPath string, goModPath string, numOfGoMod int) {
+func buildAndPrint(moduleName string, packages map[string]*ast.Package, fset *token.FileSet, outputPath string, goModPath string, numOfGoMod int) error {
 	packageInfo := buildPackage(moduleName, packages, fset)
 	output := &Output{
 		PackageInfo: packageInfo,
@@ -163,25 +171,15 @@ func buildAndPrint(moduleName string, packages map[string]*ast.Package, fset *to
 		GoModPath:   goModPath,
 		NumOfGoMod:  numOfGoMod,
 	}
-	//jsonBytes, err := json.MarshalIndent(output, "", "  ")
-	//if err != nil {
-	//	log.Fatalf("JSON marshaling failed: %s", err)
-	//}
 	file, err := os.Create(outputPath)
 	if err != nil {
-		fmt.Println("无法创建文件:", err)
-		return
+		return err
 	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	if err := encoder.Encode(output); err != nil {
-		fmt.Println("编码失败:", err)
-		return
+	if err := json.NewEncoder(file).Encode(output); err != nil {
+		file.Close()
+		return fmt.Errorf("encode %s: %w", outputPath, err)
 	}
-	// jsonBytes是一个字节切片，可以转为字符串输出
-	//jsonString := string(jsonBytes)
-	//fmt.Println(jsonString)
+	return file.Close()
 }
 
 func preparePackage(moduleName string, rootDir string, fset *token.FileSet) (map[string]*ast.Package, error) {
