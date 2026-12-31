@@ -7,13 +7,13 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 mkdir module
 # Stop before the first real module. Fail closed if the entry point changes.
-awk '/^step "/ { found=1; exit } { print } END { if (!found) exit 1 }' "$root/test.sh" > runner.sh
+awk '/^#  specification$/ { found=1; exit } { print } END { if (!found) exit 1 }' "$root/test.sh" > runner.sh
 cat >> runner.sh <<'EVENTS'
 cd module
 step 'module "A"'
 pass 'built'
 skip 'no Go'
-if [ "$1" = early ]; then
+if [ "$TEST_SCENARIO" = early ]; then
     step 'module B'
     fail $'line 1\npath\\file'
     exit 7
@@ -22,10 +22,10 @@ exit 0
 EVENTS
 
 unset TEST_REPORT_JSON
-bash runner.sh clean > default.log
+TEST_SCENARIO=clean bash runner.sh > default.log
 test ! -e report.json
 export TEST_REPORT_JSON='result file.json'
-bash runner.sh clean > enabled.log
+TEST_SCENARIO=clean bash runner.sh > enabled.log
 cmp default.log enabled.log
 node - "$TEST_REPORT_JSON" <<'NODE'
 const assert = require('node:assert/strict')
@@ -42,7 +42,7 @@ NODE
 # An absolute path to the same file must replace the previous result, even on early exit.
 export TEST_REPORT_JSON="$PWD/$TEST_REPORT_JSON"
 rc=0
-bash runner.sh early > early.log || rc=$?
+TEST_SCENARIO=early bash runner.sh > early.log || rc=$?
 test "$rc" -eq 7
 node - "$TEST_REPORT_JSON" <<'NODE'
 const assert = require('node:assert/strict')
@@ -56,7 +56,7 @@ NODE
 export TEST_REPORT_JSON=module
 for mode in clean early; do
     rc=0
-    bash runner.sh "$mode" > write.log 2>&1 || rc=$?
+    TEST_SCENARIO="$mode" bash runner.sh > write.log 2>&1 || rc=$?
     grep -q 'Cannot write JSON test report: module' write.log
     if [ "$mode" = clean ]; then test "$rc" -eq 1; else test "$rc" -eq 7; fi
 done
