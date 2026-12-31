@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"os"
 	"reflect"
+	"sort"
 	"strings"
 	"uast4go/utils"
 )
@@ -44,6 +45,7 @@ type Builder struct {
 	tmpVarIndex int // 临时变量
 	currState   BuildState
 	pkg         *ast.Package // build 过程中，引用当前正在处理的package
+	fileNames   []string
 	filePath    string       // 当前文件路径
 	pkgPath     []string     // 当前包路径
 	varScope    []map[string]bool
@@ -70,7 +72,8 @@ func (u *Builder) Build() {
 }
 
 func (u *Builder) preprocessTypeDecl() {
-	for _, file := range u.pkg.Files {
+	for _, path := range u.fileNames {
+		file := u.pkg.Files[path]
 		for _, decl := range file.Decls {
 			if genDecl, ok := decl.(*ast.GenDecl); ok {
 				switch genDecl.Tok {
@@ -98,7 +101,8 @@ func (u *Builder) preprocessTypeDecl() {
 }
 
 func (u *Builder) build() {
-	for filePath, file := range u.pkg.Files {
+	for _, filePath := range u.fileNames {
+		file := u.pkg.Files[filePath]
 		var compileUnit = CompileUnit{
 			Body:            make([]Instruction, 0),
 			Language:        LANGUAGE,
@@ -218,6 +222,13 @@ func (u *Builder) prepareBuildPackage(pkg *ast.Package) {
 	u.import2Stmt = make(map[*ast.ImportSpec]Instruction)
 	u.tmpVarIndex = 0
 	u.pkg = pkg
+	// Both passes share the same file order. Iterating the map directly
+	// can reorder methods on a receiver and renumber temporary variables.
+	u.fileNames = make([]string, 0, len(pkg.Files))
+	for path := range pkg.Files {
+		u.fileNames = append(u.fileNames, path)
+	}
+	sort.Strings(u.fileNames)
 	u.varScope = make([]map[string]bool, 0)
 	u.preprocessTypeDecl()
 }
