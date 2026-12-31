@@ -9,6 +9,9 @@ from dataclasses_json import dataclass_json, config
 class Meta:
     isConstructor: bool = False
     isAsync: bool = False
+    guard: Optional['Expression'] = field(
+        default=None, kw_only=True, metadata=config(exclude=lambda value: value is None)
+    )
     decorators: Optional[List['Identifier']] = field(default_factory=list)
     parameterKind: Optional[str] = None
 

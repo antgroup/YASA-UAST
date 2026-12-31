@@ -1010,7 +1010,12 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_Match(self, node):
         cases = []
         for case in node.cases:
-            cases.append(self.packPos(case, self.visit(case)))
+            clause = self.packPos(case, self.visit(case))
+            # Guards run after matching. Do not coerce a capture or a falsey
+            # literal pattern into the left operand of a boolean expression.
+            if case.guard is not None:
+                clause._meta.guard = self.packPos(case.guard, self.visit(case.guard))
+            cases.append(clause)
         return self.packPos(node, UNode.SwitchStatement(UNode.SourceLocation(), UNode.Meta(),
                                                         self.packPos(node.subject, self.visit(node.subject)), cases))
 

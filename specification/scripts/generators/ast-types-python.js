@@ -72,6 +72,9 @@ export default function generateAstTypes(dir) {
   lines.push("class Meta:");
   lines.push("    isConstructor: bool = False");
   lines.push("    isAsync: bool = False");
+  lines.push("    guard: Optional['Expression'] = field(");
+  lines.push("        default=None, kw_only=True, metadata=config(exclude=lambda value: value is None)");
+  lines.push("    )");
   lines.push("    decorators: Optional[List['Identifier']] = field(default_factory=list)");
   lines.push("    parameterKind: Optional[str] = None");
   lines.push("");
