@@ -80,6 +80,9 @@ def parse_project(dir, output_path, verbose=False, parallel=1):
     
     # 统一使用并行处理（parallel=1 时相当于串行）
     max_workers = min(parallel, multiprocessing.cpu_count(), total_files)
+    # ProcessPoolExecutor rejects more than 61 workers on Windows, even on larger hosts.
+    if sys.platform == 'win32':
+        max_workers = min(max_workers, 61)
     if verbose:
         print(f"Processing {total_files} files with {max_workers} workers...")
     
