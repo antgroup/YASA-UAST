@@ -11,6 +11,9 @@ class Meta:
     isAsync: bool = False
     decorators: Optional[List['Identifier']] = field(default_factory=list)
     parameterKind: Optional[str] = None
+    typeParameters: Optional[List[dict]] = field(
+        default=None, metadata=config(exclude=lambda value: value is None)
+    )
 
 @dataclass_json
 @dataclass
