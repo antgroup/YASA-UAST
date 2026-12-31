@@ -37,6 +37,20 @@ YASA-UAST is an intermediate representation structure for multi-language program
 ## parser-Python
 - Python language parser for UAST, parsing Python code into UAST.
 
+## Test reports
+
+Run `bash test.sh` for terminal output. To also save a JSON report, use:
+
+```bash
+TEST_REPORT_JSON="test results.json" bash test.sh
+```
+
+Relative paths start in the directory where you launch the command. The parent directory must exist. The runner replaces the report on completion, including explicit early exits. A write error makes the command fail and preserves any existing nonzero exit code.
+
+`exitCode` and `durationSeconds` describe the run. `summary` counts `pass`, `fail` and `skip` events in the root runner. Each entry in `checks` contains `step`, `status` and `message`. One step can emit multiple events. A Mocha suite counts as one check regardless of its internal test count.
+
+Run `bash test-json-report.sh` to check the reporting behavior with Bash and Node.js.
+
 ## Join Us
 Welcome to submit issues if you encounter any problems!
 
