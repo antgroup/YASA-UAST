@@ -41,6 +41,8 @@ UAST（Unified Abstract Syntax Tree）是一种面向多语言程序分析的中
 参与代码贡献，详见[CONTRIBUTION](https://www.yuque.com/u22090306/bebf6g/rgm1xmoa38wlfxzc)
 
 # 资源链接
+
+[发布前检查 npm 包中的运行文件和类型声明](scripts/check-package.md)
 [官方文档](https://www.yuque.com/u22090306/bebf6g)
 [社区活动](https://www.yuque.com/u22090306/bebf6g/fn1rauxwtp7z0l1u)
 
