@@ -56,6 +56,7 @@ export { default as getBindingIdentifiers } from "./retrievers/getBindingIdentif
 export { default as getOuterBindingIdentifiers } from "./retrievers/getOuterBindingIdentifiers";
 
 // traverse
+export { TRAVERSE_SKIP, TRAVERSE_STOP } from "./traverse/control";
 export { default as traverse } from "./traverse/traverse";
 export * from "./traverse/traverse";
 export { default as traverseFast } from "./traverse/traverseFast";
