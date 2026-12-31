@@ -13,7 +13,8 @@ import (
 	"uast4go/uast"
 )
 
-// parsePackage parses the go files in the given directory and returns the package name.
+// parsePackage returns all files in a directory. The name is empty when
+// multiple packages (typically p and p_test) share the directory.
 func parsePackage(dir string, fset *token.FileSet) (packageName string, files map[string]*ast.File, err error) {
 	pkgs, err := parser.ParseDir(fset, dir, func(info os.FileInfo) bool {
 		// 只处理 Go 源文件
@@ -23,12 +24,22 @@ func parsePackage(dir string, fset *token.FileSet) (packageName string, files ma
 		return "", nil, err
 	}
 
-	// 应该只有一个包名 per directory
-	for name, pkg := range pkgs {
-		return name, pkg.Files, nil
+	if len(pkgs) == 0 {
+		return "", nil, fmt.Errorf("no packages found in directory %s", dir)
 	}
 
-	return "", nil, fmt.Errorf("no packages found in directory %s", dir)
+	if len(pkgs) == 1 {
+		for name, pkg := range pkgs {
+			return name, pkg.Files, nil
+		}
+	}
+	files = make(map[string]*ast.File)
+	for _, pkg := range pkgs {
+		for path, file := range pkg.Files {
+			files[path] = file
+		}
+	}
+	return "", files, nil
 }
 
 // readModuleName reads the module name from the go.mod file.

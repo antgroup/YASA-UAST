@@ -60,13 +60,35 @@ func NewUASTBuilder(moduleName string, packages map[string]*ast.Package, fset *t
 }
 
 func (u *Builder) Build() {
-	for filePath, pkg := range u.packages {
+	u.forEachPackage(func(filePath string, pkg *ast.Package) {
 		//fmt.Printf("Package path: %s, Package name: %s, Files: %v\n", filePath, pkg.Name, pkg.Files)
 		u.filePath = filePath
 		u.prepareBuildPackage(pkg)
 		u.build()
-	}
+	})
 	u.done = true
+}
+
+// Packages such as p and p_test share a path in the output tree but need
+// separate type and method lookup tables. Named packages are already grouped.
+func (u *Builder) forEachPackage(visit func(string, *ast.Package)) {
+	for dir, pkg := range u.packages {
+		if pkg.Name != "" {
+			visit(dir, pkg)
+			continue
+		}
+		groups := make(map[string]*ast.Package)
+		for path, file := range pkg.Files {
+			name := file.Name.Name
+			if groups[name] == nil {
+				groups[name] = &ast.Package{Name: name, Files: make(map[string]*ast.File)}
+			}
+			groups[name].Files[path] = file
+		}
+		for _, group := range groups {
+			visit(dir, group)
+		}
+	}
 }
 
 func (u *Builder) preprocessTypeDecl() {
