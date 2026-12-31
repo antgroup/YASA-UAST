@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"uast4go/uast"
+
+	"golang.org/x/mod/modfile"
 )
 
 // parsePackage parses the go files in the given directory and returns the package name.
@@ -37,16 +39,11 @@ func readModuleName(modFilePath string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	lines := strings.Split(string(content), "\n")
-	for _, line := range lines {
-		if strings.HasPrefix(line, "module") {
-			fields := strings.Fields(line)
-			if len(fields) == 2 {
-				return fields[1], nil
-			}
-		}
+	name := modfile.ModulePath(content)
+	if name == "" {
+		return "", fmt.Errorf("module directive not found in %s", modFilePath)
 	}
-	return "", fmt.Errorf("module directive not found in %s", modFilePath)
+	return name, nil
 }
 
 type Output struct {
@@ -96,14 +93,12 @@ func parseGoModule(rootDir string, output string) {
 	// FileSet needed for parsing
 	fset := token.NewFileSet()
 	var moduleName string
-	// Read the module name from go.mod
-	// Find the go.mod file
 	goModPaths, err := findAllGoMod(rootDir)
+	if err == nil {
+		moduleName, err = readModuleName(goModPaths[0])
+	}
 	if err != nil {
 		moduleName = "__unknown_module__"
-	} else {
-		name, _ := readModuleName(goModPaths[0])
-		moduleName = name
 	}
 
 	packages, _ := preparePackage(moduleName, rootDir, fset)
