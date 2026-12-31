@@ -48,6 +48,10 @@ function appendNodeMeta(uastNode: any, tsNode: SyntaxNode | null | undefined, so
         const loc = toSourceLocation(tsNode, sourcefile);
         uastNode.loc = loc;
         uastNode._meta.loc = loc;
+        if (UAST.isFunctionDefinition(uastNode) || UAST.isClassDefinition(uastNode) ||
+            UAST.isVariableDeclaration(uastNode)) {
+            attachAttributes(uastNode, tsNode, sourcefile);
+        }
     }
 
     return uastNode;
@@ -1433,6 +1437,37 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             return appendNodeMeta(noop, node, sourcefile);
         }
     }
+}
+
+/** Keep attributes on their own declaration, in source order across groups. */
+function attachAttributes(target: UAST.Node, node: SyntaxNode, sourcefile?: string) {
+    // The attributes of a comma-separated declaration belong to each member.
+    const declaration = node.type === 'property_element' || node.type === 'const_element' ? node.parent : node;
+    const list = declaration?.childForFieldName('attributes');
+    if (!list) return;
+
+    const decorators: UAST.Expression[] = [];
+    for (const group of list.namedChildren) {
+        if (group.type !== 'attribute_group') continue;
+        for (const attr of group.namedChildren) {
+            if (attr.type !== 'attribute') continue;
+            const name = attr.namedChildren.find(n =>
+                n.type === 'name' || n.type === 'qualified_name' || n.type === 'relative_name');
+            if (!name) continue;
+            const id = appendNodeMeta(UAST.identifier(name.text), name, sourcefile);
+            const params = attr.childForFieldName('parameters');
+            if (!params) {
+                decorators.push(id);
+                continue;
+            }
+            const args = visitList(params.namedChildren.filter(n => n.type === 'argument'), { sourcefile });
+            const call = UAST.callExpression(id, args);
+            const names = args.map(arg => arg._meta?.argumentName ?? null);
+            if (names.some(n => n !== null)) (call as any).names = names;
+            decorators.push(appendNodeMeta(call, attr, sourcefile));
+        }
+    }
+    if (decorators.length) target._meta.decorators = decorators;
 }
 
 function sanitize(node: any) {
