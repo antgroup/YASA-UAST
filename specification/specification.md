@@ -26,7 +26,7 @@ UAST会对不同语言里面的语法语义信息在程序分析层面作有损�
 * type
 表示节点的类型，具体类型信息可以看下文对于type的枚举。
 * loc
-表示位置，通过start、end、sourcefile表示节点表示源码的位置，start、end包含line与column两个信息。line、column均从1开始。
+表示位置，通过start、end、sourcefile表示节点表示源码的位置，start、end包含line与column两个信息。line、column均从1开始。column 按 Unicode 码点（code point / 字符）计数，end 位置为排他（exclusive）。新增 parser 输出应采用该列单位；存量 parser 的兼容差异见仓库说明。
 ```
 loc:{
     start: {
@@ -86,7 +86,7 @@ Aliases: [`Standardized`](#standardized), [`Instruction`](#instruction), [`Expre
 | 属性名 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- |
 | `body` | Array<Instruction> |  required | 
-| `language` | "javascript" &#124; "typescript" &#124; "java" &#124; "golang" &#124; "python" &#124; "php" |  required | 源语言种类
+| `language` | "javascript" &#124; "typescript" &#124; "java" &#124; "golang" &#124; "python" &#124; "php" &#124; "rust" |  required | 源语言种类
 | `languageVersion` | number &#124; string &#124; boolean |  default: null | 源语言版本
 | `uri` | string |  required | 该AST的唯一标识
 | `version` | string |  required | UAST版本
@@ -655,7 +655,7 @@ Aliases: [`Standardized`](#standardized), [`Instruction`](#instruction), [`State
 
 | 属性名 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- |
-| `name` | Expression |  required | 
+| `packageName` | Expression |  required |
 
 Aliases: [`Standardized`](#standardized), [`Instruction`](#instruction), [`Expression`](#expression), [`Declaration`](#declaration), [`Statement`](#statement)
 

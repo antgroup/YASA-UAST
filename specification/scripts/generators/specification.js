@@ -39,7 +39,7 @@ UAST会对不同语言里面的语法语义信息在程序分析层面作有损�
 * type
 表示节点的类型，具体类型信息可以看下文对于type的枚举。
 * loc
-表示位置，通过start、end、sourcefile表示节点表示源码的位置，start、end包含line与column两个信息。line、column均从1开始。
+表示位置，通过start、end、sourcefile表示节点表示源码的位置，start、end包含line与column两个信息。line、column均从1开始。column 按 Unicode 码点（code point / 字符）计数，end 位置为排他（exclusive）。新增 parser 输出应采用该列单位；存量 parser 的兼容差异见仓库说明。
 \`\`\`json
 loc:{
     start: {

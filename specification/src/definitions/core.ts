@@ -727,7 +727,7 @@ defineType("VariableDeclaration", {
             validate: assertNodeType("Type")
         },
         variableParam: {
-            validate: assertNodeType("boolean"),
+            validate: assertValueType("boolean"),
             optional: true
         }
     },
