@@ -1,5 +1,6 @@
 import { VISITOR_KEYS } from "../definitions";
 import type * as t from "../ast-types/generated";
+import { TRAVERSE_SKIP, TRAVERSE_STOP } from "./control";
 
 export type TraversalAncestors = Array<{
   node: t.Node;
@@ -23,6 +24,8 @@ export type TraversalHandlers<T> = {
  * A general AST traversal with both prefix and postfix handlers, and a
  * state object. Exposes ancestry data to each handler so that more complex
  * AST data can be taken into account.
+ * Return TRAVERSE_SKIP from enter to skip children, or TRAVERSE_STOP
+ * from either handler to stop without running any further callbacks.
  */
 export default function traverse<T>(
   node: t.Node,
@@ -44,11 +47,15 @@ function traverseSimpleImpl<T>(
   exit: Function | undefined,
   state: T | undefined,
   ancestors: TraversalAncestors,
-) {
+): boolean {
   const keys = VISITOR_KEYS[node.type];
-  if (!keys) return;
+  if (!keys) return false;
 
-  if (enter) enter(node, ancestors, state);
+  const action = enter?.(node, ancestors, state);
+  if (action === TRAVERSE_STOP) return true;
+  if (action === TRAVERSE_SKIP) {
+    return exit?.(node, ancestors, state) === TRAVERSE_STOP;
+  }
 
   for (const key of keys) {
     const subNode = node[key];
@@ -64,9 +71,9 @@ function traverseSimpleImpl<T>(
           index: i,
         });
 
-        traverseSimpleImpl(child, enter, exit, state, ancestors);
-
+        const stopped = traverseSimpleImpl(child, enter, exit, state, ancestors);
         ancestors.pop();
+        if (stopped) return true;
       }
     } else if (subNode) {
       ancestors.push({
@@ -74,11 +81,11 @@ function traverseSimpleImpl<T>(
         key,
       });
 
-      traverseSimpleImpl(subNode, enter, exit, state, ancestors);
-
+      const stopped = traverseSimpleImpl(subNode, enter, exit, state, ancestors);
       ancestors.pop();
+      if (stopped) return true;
     }
   }
 
-  if (exit) exit(node, ancestors, state);
+  return exit?.(node, ancestors, state) === TRAVERSE_STOP;
 }
