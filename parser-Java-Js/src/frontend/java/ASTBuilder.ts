@@ -345,7 +345,7 @@ export class ASTBuilder
         const body = this.visit(ctx.block()) as UAST.Instruction;
         const res = UAST.functionDefinition(UAST.identifier('_CTOR_'), params, returnType, body, []);
         res._meta.isConstructor = true;
-        return res;
+        return this.withDeclaredThrows(res, ctx.qualifiedNameList());
     }
 
     // compactConstructorDeclaration
@@ -380,7 +380,8 @@ export class ASTBuilder
             body = UAST.noop();
             modifiers.push('abstract');
         }
-        return UAST.functionDefinition(id, params, type, body, modifiers);
+        const method = UAST.functionDefinition(id, params, type, body, modifiers);
+        return this.withDeclaredThrows(method, ctx.qualifiedNameList());
     }
 
     // methodBody
@@ -1613,8 +1614,8 @@ export class ASTBuilder
     // qualifiedName
     //     : identifier ('.' identifier)*
     //     ;
-    public visitQualifiedName(ctx: JP.QualifiedNameContext): UAST.Node {
-        return UAST.noop();
+    public visitQualifiedName(ctx: JP.QualifiedNameContext): UAST.Identifier {
+        return UAST.identifier(toText(ctx));
     }
 
     // pattern
@@ -2279,7 +2280,8 @@ export class ASTBuilder
             body = UAST.noop();
             modifiers.push('abstract');
         }
-        return UAST.functionDefinition(id, params, type, body, modifiers);
+        const method = UAST.functionDefinition(id, params, type, body, modifiers);
+        return this.withDeclaredThrows(method, ctx.qualifiedNameList());
     }
 
     //receiverParameter java8
@@ -2394,9 +2396,17 @@ export class ASTBuilder
     // qualifiedNameList java7
     //     : qualifiedName (',' qualifiedName)*
     //     ;
-    //unused qualifiedNameList
-    public visitQualifiedNameList(ctx: JP.QualifiedNameListContext): UAST.Node {
-        return UAST.noop();
+    public visitQualifiedNameList(ctx: JP.QualifiedNameListContext): UAST.Identifier[] {
+        return ctx.qualifiedName().map(name => this.visit(name) as UAST.Identifier);
+    }
+
+    // Only retain the explicit declaration. Throw statements stay in the body.
+    private withDeclaredThrows(
+        fn: UAST.FunctionDefinition,
+        names: JP.QualifiedNameListContext | undefined,
+    ): UAST.FunctionDefinition {
+        if (names) fn._meta.throws = this.visit(names);
+        return fn;
     }
 
     private safeVisit(ctx: ParserRuleContext): any {
