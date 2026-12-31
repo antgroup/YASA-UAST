@@ -1,7 +1,7 @@
 import { ANTLRInputStream, CommonTokenStream } from 'antlr4ts'
 
 import { JavaLexer } from './antlr/JavaLexer'
-import { JavaParser } from './antlr/JavaParser'
+import { JavaParser, ModuleDeclarationContext } from './antlr/JavaParser'
 import * as UAST from '@ant-yasa/uast-spec';
 import { ASTBuilder } from './ASTBuilder'
 import ErrorListener from './ErrorListener'
@@ -72,7 +72,29 @@ export function parse(
     if (options.tolerant === true && listener.hasErrors()) {
         ast.errors = listener.getErrors()
     }
+    // Recovery can leave only the first target of an exports, opens or
+    // provides directive. Publish a descriptor only for a clean parse.
+    const moduleDeclaration = compilationUnit.moduleDeclaration()
+    if (moduleDeclaration && !listener.hasErrors()) {
+        ast._meta.javaModule = describeModule(moduleDeclaration)
+    }
     return ast
+}
+
+function describeModule(declaration: ModuleDeclarationContext) {
+    return {
+        name: declaration.qualifiedName().text,
+        isOpen: !!declaration.OPEN(),
+        directives: declaration.moduleBody().moduleDirective().map(directive => {
+            const [name, ...targets] = directive.qualifiedName().map(part => part.text)
+            return {
+                kind: directive.start.text,
+                name,
+                ...(directive.REQUIRES() ? { modifiers: directive.requiresModifier().map(m => m.text) } : {}),
+                ...(targets.length ? { targets } : {}),
+            }
+        }),
+    }
 }
 
 function _isASTNode(node: unknown): node is UAST.Node {
