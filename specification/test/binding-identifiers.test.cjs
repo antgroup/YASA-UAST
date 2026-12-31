@@ -15,6 +15,38 @@ test('variable bindings exclude initializers and retain identifier identity', ()
   assert.equal(t.isBinding(init, variable), false)
 })
 
+test('Go tuple declarations bind both names without reading the initializer', () => {
+  // value, ok := m["orange"] in parser-Go/examples/parallel_assignment.go
+  const value = t.identifier('value')
+  const ok = t.identifier('ok')
+  const tuple = t.tupleExpression([value, ok])
+  const init = t.memberAccess(t.identifier('m'), t.literal('orange', 'string'), true)
+  const variable = decl(tuple, init)
+  assert.deepEqual(names(variable), ['value', 'ok'])
+  const outer = t.getOuterBindingIdentifiers(variable)
+  assert.equal(outer.value, value)
+  assert.equal(outer.ok, ok)
+  assert.equal(t.isBinding(value, tuple, variable), true)
+  assert.equal(t.isBinding(t.identifier('value'), tuple, variable), false)
+  assert.equal(t.isBinding(value, tuple), false)
+  assert.equal(t.isBinding(value, tuple, decl(t.identifier('copy'), tuple)), false)
+  assert.deepEqual(names(tuple), [])
+})
+
+test('nested tuple targets preserve order and exclude member access operands', () => {
+  const first = t.identifier('x')
+  const second = t.identifier('x')
+  const member = t.memberAccess(t.identifier('obj'), t.identifier('key'), true)
+  const tuple = t.tupleExpression([t.tupleExpression([first]), member, second])
+  const variable = decl(tuple)
+  assert.deepEqual(names(variable), ['x'])
+  const matches = t.getBindingIdentifiers(variable, true).x
+  assert.equal(matches.length, 2)
+  assert.equal(matches[0], first)
+  assert.equal(matches[1], second)
+  assert.equal(t.isBinding(member, tuple, variable), false)
+})
+
 test('outer bindings omit parameters and neither lookup descends into the body', () => {
   const id = t.identifier('run')
   const params = [decl(t.identifier('input'))]
@@ -54,6 +86,17 @@ test('catch parameters include grouped declarations but exclude reads and the ha
   const handler = t.catchClause([decl(t.identifier('first')), group], body)
   assert.deepEqual(names(handler), ['first', 'second'])
   assert.deepEqual(names(t.catchClause([], body)), [])
+})
+
+test('a grouped catch binding precedes a later declaration of the same name', () => {
+  const first = t.identifier('err')
+  const second = t.identifier('err')
+  const group = t.sequence([decl(first)])
+  const handler = t.catchClause([group, decl(second)], t.scopedStatement([]))
+  const ids = t.getBindingIdentifiers(handler, true).err
+  assert.equal(ids[0], first)
+  assert.equal(ids[1], second)
+  assert.equal(t.getBindingIdentifiers(handler).err, second)
 })
 
 test('retains legacy variable declarators and catch param spellings', () => {

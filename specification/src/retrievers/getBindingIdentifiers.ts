@@ -4,11 +4,20 @@ import {
   isExportStatement,
   isFunctionDefinition,
   isSequence,
+  isTupleExpression,
   isVariableDeclaration,
 } from "../validators/generated";
 import type * as t from "../ast-types/generated";
 
 export { getBindingIdentifiers as default };
+
+// Only declaration targets bind names. A tuple used as a value does not.
+function addTupleBindings(tuple: t.TupleExpression, queue: t.Node[]) {
+  for (const item of tuple.elements) {
+    if (isIdentifier(item)) queue.push(item);
+    else if (isTupleExpression(item)) addTupleBindings(item, queue);
+  }
+}
 
 function getBindingIdentifiers(
   node: t.Node,
@@ -64,9 +73,8 @@ function getBindingIdentifiers(
     // A catch parameter can group declarations in a Sequence. Do not
     // treat every expression in a sequence as a binding position.
     if (isSequence(id)) {
-      for (const item of id.expressions) {
-        if (isVariableDeclaration(item)) search.push(item);
-      }
+      // Keep grouped declarations ahead of later siblings in the queue.
+      search = id.expressions.filter(item => isVariableDeclaration(item)).concat(search);
       continue;
     }
 
@@ -78,7 +86,9 @@ function getBindingIdentifiers(
     if (keys) {
       for (let i = 0; i < keys.length; i++) {
         const key = keys[i];
-        if (id[key]) {
+        if (key === "id" && isVariableDeclaration(id) && isTupleExpression(id.id)) {
+          addTupleBindings(id.id, search);
+        } else if (id[key]) {
           search = search.concat(id[key]);
         }
       }

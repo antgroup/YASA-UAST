@@ -8,6 +8,15 @@ export default function isBinding(
   parent: t.Node,
   grandparent?: t.Node,
 ): boolean {
+  if (parent.type === "TupleExpression") {
+    return (
+      grandparent?.type === "VariableDeclaration" &&
+      grandparent.id === parent &&
+      node.type === "Identifier" &&
+      parent.elements.includes(node)
+    );
+  }
+
   if (
     grandparent &&
     node.type === "Identifier" &&
