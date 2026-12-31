@@ -2170,6 +2170,162 @@
             "type": "VariableDeclaration",
             "id": {
               "type": "Identifier",
+              "name": "__tmp5__",
+              "_meta": {},
+              "loc": {
+                "start": {
+                  "line": 5,
+                  "column": 1
+                },
+                "end": {
+                  "line": 7,
+                  "column": 2
+                },
+                "sourcefile": "patternlike.js"
+              }
+            },
+            "init": {
+              "type": "ConditionalExpression",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "__tmp4__",
+                  "_meta": {},
+                  "loc": {
+                    "start": {
+                      "line": 5,
+                      "column": 28
+                    },
+                    "end": {
+                      "line": 5,
+                      "column": 42
+                    },
+                    "sourcefile": "patternlike.js"
+                  }
+                },
+                "right": {
+                  "type": "UnaryExpression",
+                  "operator": "void",
+                  "argument": {
+                    "type": "Literal",
+                    "value": 0,
+                    "literalType": "number",
+                    "_meta": {},
+                    "loc": {
+                      "start": {
+                        "line": 5,
+                        "column": 1
+                      },
+                      "end": {
+                        "line": 7,
+                        "column": 2
+                      },
+                      "sourcefile": "patternlike.js"
+                    }
+                  },
+                  "isSuffix": false,
+                  "_meta": {},
+                  "loc": {
+                    "start": {
+                      "line": 5,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 7,
+                      "column": 2
+                    },
+                    "sourcefile": "patternlike.js"
+                  }
+                },
+                "_meta": {},
+                "loc": {
+                  "start": {
+                    "line": 5,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 7,
+                    "column": 2
+                  },
+                  "sourcefile": "patternlike.js"
+                }
+              },
+              "consequent": {
+                "type": "ObjectExpression",
+                "properties": [],
+                "id": null,
+                "_meta": {
+                  "_extra": {
+                    "start": 170,
+                    "end": 172
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 5,
+                    "column": 40
+                  },
+                  "end": {
+                    "line": 5,
+                    "column": 42
+                  },
+                  "sourcefile": "patternlike.js"
+                }
+              },
+              "alternative": {
+                "type": "Identifier",
+                "name": "__tmp4__",
+                "_meta": {},
+                "loc": {
+                  "start": {
+                    "line": 5,
+                    "column": 28
+                  },
+                  "end": {
+                    "line": 5,
+                    "column": 42
+                  },
+                  "sourcefile": "patternlike.js"
+                }
+              },
+              "_meta": {},
+              "loc": {
+                "start": {
+                  "line": 5,
+                  "column": 1
+                },
+                "end": {
+                  "line": 7,
+                  "column": 2
+                },
+                "sourcefile": "patternlike.js"
+              }
+            },
+            "cloned": false,
+            "varType": {
+              "type": "DynamicType",
+              "id": null,
+              "_meta": {}
+            },
+            "_meta": {},
+            "loc": {
+              "start": {
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "line": 7,
+                "column": 2
+              },
+              "sourcefile": "patternlike.js"
+            }
+          },
+          {
+            "type": "VariableDeclaration",
+            "id": {
+              "type": "Identifier",
               "name": "force",
               "_meta": {
                 "_extra": {
@@ -2192,61 +2348,8 @@
             "init": {
               "type": "MemberAccess",
               "object": {
-                "type": "ConditionalExpression",
-                "test": {
-                  "type": "Identifier",
-                  "name": "__tmp4__",
-                  "_meta": {},
-                  "loc": {
-                    "start": {
-                      "line": 5,
-                      "column": 28
-                    },
-                    "end": {
-                      "line": 5,
-                      "column": 42
-                    },
-                    "sourcefile": "patternlike.js"
-                  }
-                },
-                "consequent": {
-                  "type": "Identifier",
-                  "name": "__tmp4__",
-                  "_meta": {},
-                  "loc": {
-                    "start": {
-                      "line": 5,
-                      "column": 28
-                    },
-                    "end": {
-                      "line": 5,
-                      "column": 42
-                    },
-                    "sourcefile": "patternlike.js"
-                  }
-                },
-                "alternative": {
-                  "type": "ObjectExpression",
-                  "properties": [],
-                  "id": null,
-                  "_meta": {
-                    "_extra": {
-                      "start": 170,
-                      "end": 172
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 5,
-                      "column": 40
-                    },
-                    "end": {
-                      "line": 5,
-                      "column": 42
-                    },
-                    "sourcefile": "patternlike.js"
-                  }
-                },
+                "type": "Identifier",
+                "name": "__tmp5__",
                 "_meta": {},
                 "loc": {
                   "start": {
@@ -2530,7 +2633,7 @@
         "type": "VariableDeclaration",
         "id": {
           "type": "Identifier",
-          "name": "__tmp5__",
+          "name": "__tmp6__",
           "_meta": {},
           "loc": {
             "start": {
@@ -2636,7 +2739,7 @@
                 },
                 "init": {
                   "type": "Identifier",
-                  "name": "__tmp5__",
+                  "name": "__tmp6__",
                   "_meta": {},
                   "loc": {
                     "start": {
@@ -2794,7 +2897,7 @@
         "type": "VariableDeclaration",
         "id": {
           "type": "Identifier",
-          "name": "__tmp6__",
+          "name": "__tmp7__",
           "_meta": {},
           "loc": {
             "start": {
@@ -2900,7 +3003,7 @@
                 },
                 "right": {
                   "type": "Identifier",
-                  "name": "__tmp6__",
+                  "name": "__tmp7__",
                   "_meta": {},
                   "loc": {
                     "start": {
@@ -3006,7 +3109,7 @@
         "type": "VariableDeclaration",
         "id": {
           "type": "Identifier",
-          "name": "__tmp7__",
+          "name": "__tmp8__",
           "_meta": {},
           "loc": {
             "start": {
@@ -3114,7 +3217,7 @@
                   "type": "MemberAccess",
                   "object": {
                     "type": "Identifier",
-                    "name": "__tmp7__",
+                    "name": "__tmp8__",
                     "_meta": {},
                     "loc": {
                       "start": {
@@ -3209,7 +3312,7 @@
                   "type": "MemberAccess",
                   "object": {
                     "type": "Identifier",
-                    "name": "__tmp7__",
+                    "name": "__tmp8__",
                     "_meta": {},
                     "loc": {
                       "start": {
@@ -3354,7 +3457,7 @@
         "type": "VariableDeclaration",
         "id": {
           "type": "Identifier",
-          "name": "__tmp8__",
+          "name": "__tmp9__",
           "_meta": {},
           "loc": {
             "start": {
@@ -3462,7 +3565,7 @@
                   "type": "MemberAccess",
                   "object": {
                     "type": "Identifier",
-                    "name": "__tmp8__",
+                    "name": "__tmp9__",
                     "_meta": {},
                     "loc": {
                       "start": {
@@ -3557,7 +3660,7 @@
                   "type": "MemberAccess",
                   "object": {
                     "type": "Identifier",
-                    "name": "__tmp8__",
+                    "name": "__tmp9__",
                     "_meta": {},
                     "loc": {
                       "start": {

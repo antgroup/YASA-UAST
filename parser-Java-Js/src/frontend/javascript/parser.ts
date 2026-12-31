@@ -762,8 +762,18 @@ function _visitArrayPattern(node: AST.ArrayPattern, initExpr: UAST.Expression, o
 }
 
 function _visitAssignmentPattern(node: AST.AssignmentPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
-    const condExpr = UAST.conditionalExpression(initExpr, initExpr, visit(node.right, opts) as UAST.Expression);
-    return _visitPatternLike(node.left as AST.PatternLike, condExpr, opts);
+    // Read a destructured property once, even if it is backed by a getter.
+    const input = UAST.isIdentifier(initExpr) ? null : createTmpVariableDeclaration(initExpr);
+    const value = input ? input.id : initExpr;
+    // Defaults apply only to undefined. The identifier "undefined" can be shadowed.
+    const missing = UAST.binaryExpression('===', value, UAST.unaryExpression('void', UAST.literal(0, 'number'), false));
+    const selected = UAST.conditionalExpression(missing, visit(node.right, opts) as UAST.Expression, value);
+    // Multiple bindings in a nested pattern must share the same default result.
+    const result = AST.isIdentifier(node.left) ? null : createTmpVariableDeclaration(selected);
+    const bindings = _visitPatternLike(node.left as AST.PatternLike, result ? result.id : selected, opts);
+    if (result) bindings.expressions.unshift(result);
+    if (input) bindings.expressions.unshift(input);
+    return bindings;
 }
 
 function _visitPatternLike(node: AST.PatternLike, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {

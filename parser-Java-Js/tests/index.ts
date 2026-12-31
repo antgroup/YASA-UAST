@@ -4,6 +4,7 @@ import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as globby from 'fast-glob';
+import './assignment-pattern.test';
 
 // 获取当前版本：优先使用环境变量，否则 fallback 到 package.json
 function getCurrentVersion(): string {
