@@ -11,7 +11,6 @@ import { version, Expression, Identifier, Statement, SourceLocation, Instruction
 import { ErrorNode } from 'antlr4ts/tree/ErrorNode'
 import { ParExpressionContext } from "./antlr/JavaParser";
 import * as _ from 'lodash';
-import { createTmpVariableDeclaration } from "../javascript/parser";
 
 const { literal: literalBuild, identifier: identifierBuild } = UAST;
 
@@ -59,6 +58,7 @@ export class ASTBuilder
     implements JavaVisitor<UAST.Node | UAST.Node[]> {
     public result: UAST.CompileUnit | null = null
     private typesState: UAST.Type[] = []
+    private nextTemporaryId = 0
     private qualifiedNamespaceState: string[] = [];
 
     constructor(public options: ParseOptions, sourcefile: string) {
@@ -1666,7 +1666,8 @@ export class ASTBuilder
                 // e.g. new Runnable() {...}
                 const seq = UAST.sequence([]);
                 const seqList = seq.expressions;
-                const tmpVarDecl = createTmpVariableDeclaration(UAST.newExpression(callee, args));
+                const tmpId = UAST.identifier(`__tmp${this.nextTemporaryId++}__`);
+                const tmpVarDecl = UAST.variableDeclaration(tmpId, UAST.newExpression(callee, args), false, UAST.dynamicType());
                 seqList.push(tmpVarDecl);
                 const body = this.visit(classBodyCtx) as UAST.Instruction[];
                 for (const decl of body) {
