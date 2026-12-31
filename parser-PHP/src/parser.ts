@@ -272,6 +272,10 @@ function createClassLike(node: SyntaxNode, opts: Record<string, any>, kind?: str
     return appendNodeMeta(cdef, node, sourcefile);
 }
 
+function isNotComment(child: SyntaxNode): boolean {
+    return child.type !== 'comment';
+}
+
 function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): any {
     if (!node) {
         return null;
@@ -349,7 +353,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
 
         case 'by_ref': {
             // &$var -> 引用传递，直接访问内部变量
-            const inner = node.namedChildren[0];
+            const inner = node.namedChildren.find(isNotComment);
             if (inner) {
                 const result = visit(inner, opts);
                 if (UAST.isNode(result)) {
@@ -1001,9 +1005,16 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'throw_expression': {
-            const expr = visit(node.namedChildren[0], opts) as UAST.Expression;
-            const stmt = UAST.throwStatement(expr);
-            return appendNodeMeta(stmt, node, sourcefile);
+            const expr = visit(node.namedChildren.find(isNotComment), opts) as UAST.Expression;
+            const stmt = appendNodeMeta(UAST.throwStatement(expr), node, sourcefile);
+            // PHP 允许在表达式中 throw，UAST 的 ThrowStatement 只能通过 Sequence 放入表达式槽位。
+            let parent = node.parent;
+            while (parent?.type === 'parenthesized_expression') {
+                parent = parent.parent;
+            }
+            return parent?.type === 'expression_statement' || parent?.type === 'arrow_function'
+                ? stmt
+                : appendNodeMeta(UAST.sequence([stmt]), node, sourcefile);
         }
 
         case 'try_statement': {
@@ -1084,25 +1095,35 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'for_statement': {
-            const children = node.namedChildren;
-            let init: UAST.Expression | null = null;
-            let test: UAST.Expression | null = null;
-            let update: UAST.Expression | null = null;
-            let forBody: UAST.Instruction = UAST.scopedStatement([]);
-            const bodyIdx = children.findIndex((c) => c.type === 'compound_statement' || c.type === 'colon_block');
-            if (bodyIdx >= 0) {
-                forBody = visit(children[bodyIdx], opts) as UAST.Instruction;
+            // Comma lists are nested. Skip comments without changing the shape of a clause.
+            const visitClause = (part: SyntaxNode | null): UAST.Expression | null => {
+                if (part?.type !== 'sequence_expression') return visit(part, opts);
+                const items = part.namedChildren.filter(isNotComment).map(visitClause);
+                return appendNodeMeta(UAST.sequence(items), part, sourcefile);
+            };
+            const init = visitClause(node.childForFieldName('initialize'));
+            const test = visitClause(node.childForFieldName('condition'));
+            const update = visitClause(node.childForFieldName('update'));
+
+            // The colon form repeats the body field, while a bare semicolon has none.
+            const body = node.childrenForFieldName('body');
+            let forBody: UAST.Instruction;
+            if (body.length === 1 && body[0].type === 'compound_statement') {
+                forBody = visit(body[0], opts);
+            } else {
+                const block = UAST.scopedStatement(flattenInstructions(visitList(body, opts)));
+                if (body.length) {
+                    appendNodeMeta(block, body[0], sourcefile);
+                    block.loc.end = toSourceLocation(body[body.length - 1], sourcefile).end;
+                }
+                forBody = block;
             }
-            const exprs = children.filter((c) => c.type !== 'compound_statement' && c.type !== 'colon_block');
-            if (exprs.length >= 1) init = visit(exprs[0], opts) as UAST.Expression;
-            if (exprs.length >= 2) test = visit(exprs[1], opts) as UAST.Expression;
-            if (exprs.length >= 3) update = visit(exprs[2], opts) as UAST.Expression;
             const forStmt = UAST.forStatement(init, test, update, forBody);
             return appendNodeMeta(forStmt, node, sourcefile);
         }
 
         case 'foreach_statement': {
-            const children = node.namedChildren;
+            const children = node.namedChildren.filter(isNotComment);
             let source: UAST.Expression = UAST.noop() as any;
             let key: UAST.VariableDeclaration | null = null;
             let value: UAST.VariableDeclaration | null = null;
@@ -1118,7 +1139,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             if (nonBody.length >= 2) {
                 const second = nonBody[1];
                 if (second.type === 'pair') {
-                    const pairChildren = second.namedChildren;
+                    const pairChildren = second.namedChildren.filter(isNotComment);
                     if (pairChildren.length >= 2) {
                         const keyExpr = visit(pairChildren[0], opts) as UAST.LVal;
                         key = UAST.variableDeclaration(keyExpr, null, false, UAST.dynamicType());
@@ -1368,7 +1389,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         }
 
         case 'global_declaration': {
-            const declarations = node.namedChildren.map((child) => {
+            const declarations = node.namedChildren.filter(isNotComment).map((child) => {
                 const id = visit(child, opts) as UAST.LVal;
                 const decl = UAST.variableDeclaration(id, null, false, UAST.dynamicType());
                 decl._meta.storage = 'global';
