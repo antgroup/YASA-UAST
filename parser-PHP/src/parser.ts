@@ -928,11 +928,15 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
                 ? visit(bodyNode, opts) as UAST.Instruction
                 : UAST.scopedStatement([]);
             // alternative: else_clause 或 else_if_clause
-            const altNode = node.childForFieldName('alternative');
+            // tree-sitter-php 把每个 elseif / else 子句都作为 if_statement 的直接子节点（字段名都叫 alternative），
+            // childForFieldName 只取第一个，后面的子句会被整段丢掉；这里按出现顺序把所有子句收成嵌套 if
+            const altNodes = node.namedChildren.filter(
+                (child) => child.type === 'else_if_clause' || child.type === 'else_clause',
+            );
             let alternate: UAST.Instruction | null = null;
-            if (altNode) {
+            for (let i = altNodes.length - 1; i >= 0; i--) {
+                const altNode = altNodes[i];
                 if (altNode.type === 'else_if_clause') {
-                    // 递归构建嵌套 if
                     const elseIfCond = altNode.childForFieldName('condition');
                     const elseIfTest = elseIfCond && elseIfCond.type === 'parenthesized_expression'
                         ? visit(elseIfCond.namedChildren[0], opts) as UAST.Expression
@@ -941,9 +945,7 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
                     const elseIfConsequent = elseIfBody
                         ? visit(elseIfBody, opts) as UAST.Instruction
                         : UAST.scopedStatement([]);
-                    const elseIfAlt = altNode.childForFieldName('alternative');
-                    const nestedAlt = elseIfAlt ? visit(elseIfAlt, opts) as UAST.Instruction : null;
-                    alternate = UAST.ifStatement(elseIfTest, elseIfConsequent, nestedAlt);
+                    alternate = UAST.ifStatement(elseIfTest, elseIfConsequent, alternate);
                     appendNodeMeta(alternate, altNode, sourcefile);
                 } else if (altNode.type === 'else_clause') {
                     const elseBody = altNode.namedChildren[0];

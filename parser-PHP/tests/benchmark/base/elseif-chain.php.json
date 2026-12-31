@@ -1,0 +1,3716 @@
+{
+  "type": "CompileUnit",
+  "body": [
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "pick",
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 3,
+              "column": 10
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 3,
+            "column": 10
+          },
+          "end": {
+            "line": 3,
+            "column": 14
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "parameters": [
+        {
+          "type": "VariableDeclaration",
+          "id": {
+            "type": "Identifier",
+            "name": "value",
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 15
+                },
+                "end": {
+                  "line": 3,
+                  "column": 21
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 15
+              },
+              "end": {
+                "line": 3,
+                "column": 21
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "init": null,
+          "cloned": false,
+          "varType": {
+            "type": "DynamicType",
+            "id": null,
+            "_meta": {}
+          },
+          "_meta": {
+            "variadic": false,
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 15
+              },
+              "end": {
+                "line": 3,
+                "column": 21
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 3,
+              "column": 15
+            },
+            "end": {
+              "line": 3,
+              "column": 21
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        }
+      ],
+      "returnType": {
+        "type": "DynamicType",
+        "id": null,
+        "_meta": {}
+      },
+      "body": {
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "type": "IfStatement",
+            "test": {
+              "type": "BinaryExpression",
+              "operator": "===",
+              "left": {
+                "type": "Identifier",
+                "name": "value",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 4,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 4,
+                      "column": 15
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 4,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 4,
+                    "column": 15
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "right": {
+                "type": "Literal",
+                "value": "a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 4,
+                      "column": 20
+                    },
+                    "end": {
+                      "line": 4,
+                      "column": 23
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 4,
+                    "column": 20
+                  },
+                  "end": {
+                    "line": 4,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 4,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 4,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 9
+                },
+                "end": {
+                  "line": 4,
+                  "column": 23
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "consequent": {
+              "type": "ScopedStatement",
+              "body": [
+                {
+                  "type": "ReturnStatement",
+                  "argument": {
+                    "type": "Literal",
+                    "value": 1,
+                    "literalType": "number",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 5,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 5,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 5,
+                        "column": 16
+                      },
+                      "end": {
+                        "line": 5,
+                        "column": 17
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "isYield": false,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 5,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 5,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 5,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 5,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                }
+              ],
+              "id": null,
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 4,
+                    "column": 25
+                  },
+                  "end": {
+                    "line": 6,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 25
+                },
+                "end": {
+                  "line": 6,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "alternative": {
+              "type": "IfStatement",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "value",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 6,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 6,
+                        "column": 21
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 6,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 6,
+                      "column": 21
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "right": {
+                  "type": "Literal",
+                  "value": "b",
+                  "literalType": "string",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 6,
+                        "column": 26
+                      },
+                      "end": {
+                        "line": 6,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 6,
+                      "column": 26
+                    },
+                    "end": {
+                      "line": 6,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 6,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 6,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 6,
+                    "column": 15
+                  },
+                  "end": {
+                    "line": 6,
+                    "column": 29
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "consequent": {
+                "type": "ScopedStatement",
+                "body": [
+                  {
+                    "type": "ReturnStatement",
+                    "argument": {
+                      "type": "Literal",
+                      "value": 2,
+                      "literalType": "number",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 7,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 7,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 7,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 7,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "isYield": false,
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 7,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 7,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 7,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 7,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  }
+                ],
+                "id": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 6,
+                      "column": 31
+                    },
+                    "end": {
+                      "line": 8,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 6,
+                    "column": 31
+                  },
+                  "end": {
+                    "line": 8,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "alternative": {
+                "type": "IfStatement",
+                "test": {
+                  "type": "BinaryExpression",
+                  "operator": "===",
+                  "left": {
+                    "type": "Identifier",
+                    "name": "value",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 8,
+                          "column": 15
+                        },
+                        "end": {
+                          "line": 8,
+                          "column": 21
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 8,
+                        "column": 21
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "right": {
+                    "type": "Literal",
+                    "value": "c",
+                    "literalType": "string",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 8,
+                          "column": 26
+                        },
+                        "end": {
+                          "line": 8,
+                          "column": 29
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 26
+                      },
+                      "end": {
+                        "line": 8,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 8,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 8,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 8,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "consequent": {
+                  "type": "ScopedStatement",
+                  "body": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 3,
+                        "literalType": "number",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 9,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 9,
+                              "column": 17
+                            },
+                            "sourcefile": "elseif-chain.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 9,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 9,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "isYield": false,
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 9,
+                            "column": 9
+                          },
+                          "end": {
+                            "line": 9,
+                            "column": 18
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 9,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 9,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    }
+                  ],
+                  "id": null,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 31
+                      },
+                      "end": {
+                        "line": 10,
+                        "column": 6
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 8,
+                      "column": 31
+                    },
+                    "end": {
+                      "line": 10,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "alternative": {
+                  "type": "ScopedStatement",
+                  "body": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 4,
+                        "literalType": "number",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 11,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 11,
+                              "column": 17
+                            },
+                            "sourcefile": "elseif-chain.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 11,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 11,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "isYield": false,
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 11,
+                            "column": 9
+                          },
+                          "end": {
+                            "line": 11,
+                            "column": 18
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 11,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 11,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    }
+                  ],
+                  "id": null,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 10,
+                        "column": 12
+                      },
+                      "end": {
+                        "line": 12,
+                        "column": 6
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 10,
+                      "column": 12
+                    },
+                    "end": {
+                      "line": 12,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 8,
+                      "column": 7
+                    },
+                    "end": {
+                      "line": 10,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 8,
+                    "column": 7
+                  },
+                  "end": {
+                    "line": 10,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 6,
+                    "column": 7
+                  },
+                  "end": {
+                    "line": 8,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 6,
+                  "column": 7
+                },
+                "end": {
+                  "line": 8,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 5
+                },
+                "end": {
+                  "line": 12,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 4,
+                "column": 5
+              },
+              "end": {
+                "line": 12,
+                "column": 6
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          }
+        ],
+        "id": null,
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 3,
+              "column": 23
+            },
+            "end": {
+              "line": 13,
+              "column": 2
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 3,
+            "column": 23
+          },
+          "end": {
+            "line": 13,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "modifiers": [],
+      "_meta": {
+        "loc": {
+          "start": {
+            "line": 3,
+            "column": 1
+          },
+          "end": {
+            "line": 13,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "line": 13,
+          "column": 2
+        },
+        "sourcefile": "elseif-chain.php"
+      }
+    },
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "pickWithoutElse",
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 15,
+              "column": 10
+            },
+            "end": {
+              "line": 15,
+              "column": 25
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 10
+          },
+          "end": {
+            "line": 15,
+            "column": 25
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "parameters": [
+        {
+          "type": "VariableDeclaration",
+          "id": {
+            "type": "Identifier",
+            "name": "value",
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 15,
+                  "column": 26
+                },
+                "end": {
+                  "line": 15,
+                  "column": 32
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 15,
+                "column": 26
+              },
+              "end": {
+                "line": 15,
+                "column": 32
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "init": null,
+          "cloned": false,
+          "varType": {
+            "type": "DynamicType",
+            "id": null,
+            "_meta": {}
+          },
+          "_meta": {
+            "variadic": false,
+            "loc": {
+              "start": {
+                "line": 15,
+                "column": 26
+              },
+              "end": {
+                "line": 15,
+                "column": 32
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 15,
+              "column": 26
+            },
+            "end": {
+              "line": 15,
+              "column": 32
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        }
+      ],
+      "returnType": {
+        "type": "DynamicType",
+        "id": null,
+        "_meta": {}
+      },
+      "body": {
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "type": "IfStatement",
+            "test": {
+              "type": "BinaryExpression",
+              "operator": "===",
+              "left": {
+                "type": "Identifier",
+                "name": "value",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 15
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 15
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "right": {
+                "type": "Literal",
+                "value": "a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 20
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 23
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 20
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9
+                },
+                "end": {
+                  "line": 16,
+                  "column": 23
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "consequent": {
+              "type": "ScopedStatement",
+              "body": [
+                {
+                  "type": "ReturnStatement",
+                  "argument": {
+                    "type": "Literal",
+                    "value": 1,
+                    "literalType": "number",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 16
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 17
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "isYield": false,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                }
+              ],
+              "id": null,
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 25
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 25
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "alternative": {
+              "type": "IfStatement",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "value",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 21
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 21
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "right": {
+                  "type": "Literal",
+                  "value": "b",
+                  "literalType": "string",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 26
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 26
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 15
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 29
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "consequent": {
+                "type": "ScopedStatement",
+                "body": [
+                  {
+                    "type": "ReturnStatement",
+                    "argument": {
+                      "type": "Literal",
+                      "value": 2,
+                      "literalType": "number",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "isYield": false,
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  }
+                ],
+                "id": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 31
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 31
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "alternative": {
+                "type": "IfStatement",
+                "test": {
+                  "type": "BinaryExpression",
+                  "operator": "===",
+                  "left": {
+                    "type": "Identifier",
+                    "name": "value",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 15
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 21
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 21
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "right": {
+                    "type": "Literal",
+                    "value": "c",
+                    "literalType": "string",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 26
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 29
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 26
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 15
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 29
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 15
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 29
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "consequent": {
+                  "type": "ScopedStatement",
+                  "body": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 3,
+                        "literalType": "number",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 17
+                            },
+                            "sourcefile": "elseif-chain.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "isYield": false,
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 9
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 18
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    }
+                  ],
+                  "id": null,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 31
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 6
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 31
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "alternative": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 7
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 7
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 7
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 7
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5
+                },
+                "end": {
+                  "line": 22,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5
+              },
+              "end": {
+                "line": 22,
+                "column": 6
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          {
+            "type": "ReturnStatement",
+            "argument": {
+              "type": "Literal",
+              "value": 0,
+              "literalType": "number",
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 12
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 13
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 12
+                },
+                "end": {
+                  "line": 23,
+                  "column": 13
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "isYield": false,
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 5
+                },
+                "end": {
+                  "line": 23,
+                  "column": 14
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 5
+              },
+              "end": {
+                "line": 23,
+                "column": 14
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          }
+        ],
+        "id": null,
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 15,
+              "column": 34
+            },
+            "end": {
+              "line": 24,
+              "column": 2
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 34
+          },
+          "end": {
+            "line": 24,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "modifiers": [],
+      "_meta": {
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 1
+          },
+          "end": {
+            "line": 24,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 15,
+          "column": 1
+        },
+        "end": {
+          "line": 24,
+          "column": 2
+        },
+        "sourcefile": "elseif-chain.php"
+      }
+    },
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "pickElseIfWithSpace",
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 10
+            },
+            "end": {
+              "line": 26,
+              "column": 29
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 10
+          },
+          "end": {
+            "line": 26,
+            "column": 29
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "parameters": [
+        {
+          "type": "VariableDeclaration",
+          "id": {
+            "type": "Identifier",
+            "name": "value",
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 30
+                },
+                "end": {
+                  "line": 26,
+                  "column": 36
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 30
+              },
+              "end": {
+                "line": 26,
+                "column": 36
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "init": null,
+          "cloned": false,
+          "varType": {
+            "type": "DynamicType",
+            "id": null,
+            "_meta": {}
+          },
+          "_meta": {
+            "variadic": false,
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 30
+              },
+              "end": {
+                "line": 26,
+                "column": 36
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 30
+            },
+            "end": {
+              "line": 26,
+              "column": 36
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        }
+      ],
+      "returnType": {
+        "type": "DynamicType",
+        "id": null,
+        "_meta": {}
+      },
+      "body": {
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "type": "IfStatement",
+            "test": {
+              "type": "BinaryExpression",
+              "operator": "===",
+              "left": {
+                "type": "Identifier",
+                "name": "value",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 15
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 15
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "right": {
+                "type": "Literal",
+                "value": "a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 20
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 23
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 20
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 9
+                },
+                "end": {
+                  "line": 27,
+                  "column": 23
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "consequent": {
+              "type": "ScopedStatement",
+              "body": [
+                {
+                  "type": "ReturnStatement",
+                  "argument": {
+                    "type": "Literal",
+                    "value": 1,
+                    "literalType": "number",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 16
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 17
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "isYield": false,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                }
+              ],
+              "id": null,
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 25
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 25
+                },
+                "end": {
+                  "line": 29,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "alternative": {
+              "type": "IfStatement",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "value",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 16
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 22
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 16
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 22
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "right": {
+                  "type": "Literal",
+                  "value": "b",
+                  "literalType": "string",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 27
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 30
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 27
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 30
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 16
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 30
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 16
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 30
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "consequent": {
+                "type": "ScopedStatement",
+                "body": [
+                  {
+                    "type": "ReturnStatement",
+                    "argument": {
+                      "type": "Literal",
+                      "value": 2,
+                      "literalType": "number",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "isYield": false,
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  }
+                ],
+                "id": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 32
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 32
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "alternative": {
+                "type": "ScopedStatement",
+                "body": [
+                  {
+                    "type": "ReturnStatement",
+                    "argument": {
+                      "type": "Literal",
+                      "value": 3,
+                      "literalType": "number",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 32,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 32,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "isYield": false,
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 32,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 32,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  }
+                ],
+                "id": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 12
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 6
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 31,
+                    "column": 12
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 12
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 6
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 12
+                },
+                "end": {
+                  "line": 33,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 5
+                },
+                "end": {
+                  "line": 33,
+                  "column": 6
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 5
+              },
+              "end": {
+                "line": 33,
+                "column": 6
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          }
+        ],
+        "id": null,
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 38
+            },
+            "end": {
+              "line": 34,
+              "column": 2
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 38
+          },
+          "end": {
+            "line": 34,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "modifiers": [],
+      "_meta": {
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 1
+          },
+          "end": {
+            "line": 34,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 26,
+          "column": 1
+        },
+        "end": {
+          "line": 34,
+          "column": 2
+        },
+        "sourcefile": "elseif-chain.php"
+      }
+    },
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "pickAlternativeSyntax",
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 10
+            },
+            "end": {
+              "line": 36,
+              "column": 31
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 10
+          },
+          "end": {
+            "line": 36,
+            "column": 31
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "parameters": [
+        {
+          "type": "VariableDeclaration",
+          "id": {
+            "type": "Identifier",
+            "name": "value",
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 32
+                },
+                "end": {
+                  "line": 36,
+                  "column": 38
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 36,
+                "column": 32
+              },
+              "end": {
+                "line": 36,
+                "column": 38
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "init": null,
+          "cloned": false,
+          "varType": {
+            "type": "DynamicType",
+            "id": null,
+            "_meta": {}
+          },
+          "_meta": {
+            "variadic": false,
+            "loc": {
+              "start": {
+                "line": 36,
+                "column": 32
+              },
+              "end": {
+                "line": 36,
+                "column": 38
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 32
+            },
+            "end": {
+              "line": 36,
+              "column": 38
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        }
+      ],
+      "returnType": {
+        "type": "DynamicType",
+        "id": null,
+        "_meta": {}
+      },
+      "body": {
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "type": "IfStatement",
+            "test": {
+              "type": "BinaryExpression",
+              "operator": "===",
+              "left": {
+                "type": "Identifier",
+                "name": "value",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 37,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 15
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 37,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 15
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "right": {
+                "type": "Literal",
+                "value": "a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 37,
+                      "column": 20
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 23
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 37,
+                    "column": 20
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 37,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 9
+                },
+                "end": {
+                  "line": 37,
+                  "column": 23
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "consequent": {
+              "type": "ScopedStatement",
+              "body": [
+                {
+                  "type": "ReturnStatement",
+                  "argument": {
+                    "type": "Literal",
+                    "value": 1,
+                    "literalType": "number",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 38,
+                        "column": 16
+                      },
+                      "end": {
+                        "line": 38,
+                        "column": 17
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "isYield": false,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 38,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 38,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                }
+              ],
+              "id": null,
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 37,
+                    "column": 24
+                  },
+                  "end": {
+                    "line": 38,
+                    "column": 18
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 24
+                },
+                "end": {
+                  "line": 38,
+                  "column": 18
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "alternative": {
+              "type": "IfStatement",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "value",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 13
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 19
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 13
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 19
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "right": {
+                  "type": "Literal",
+                  "value": "b",
+                  "literalType": "string",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 24
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 27
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 24
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 27
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 13
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 27
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 39,
+                    "column": 13
+                  },
+                  "end": {
+                    "line": 39,
+                    "column": 27
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "consequent": {
+                "type": "ScopedStatement",
+                "body": [
+                  {
+                    "type": "ReturnStatement",
+                    "argument": {
+                      "type": "Literal",
+                      "value": 2,
+                      "literalType": "number",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 40,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 40,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 40,
+                          "column": 16
+                        },
+                        "end": {
+                          "line": 40,
+                          "column": 17
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "isYield": false,
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 40,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 40,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 40,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 40,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  }
+                ],
+                "id": null,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 28
+                    },
+                    "end": {
+                      "line": 40,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 39,
+                    "column": 28
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 18
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "alternative": {
+                "type": "IfStatement",
+                "test": {
+                  "type": "BinaryExpression",
+                  "operator": "===",
+                  "left": {
+                    "type": "Identifier",
+                    "name": "value",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 41,
+                          "column": 13
+                        },
+                        "end": {
+                          "line": 41,
+                          "column": 19
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 13
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 19
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "right": {
+                    "type": "Literal",
+                    "value": "c",
+                    "literalType": "string",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 41,
+                          "column": 24
+                        },
+                        "end": {
+                          "line": 41,
+                          "column": 27
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 24
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 27
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 13
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 27
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 13
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 27
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "consequent": {
+                  "type": "ScopedStatement",
+                  "body": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 3,
+                        "literalType": "number",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 42,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 42,
+                              "column": 17
+                            },
+                            "sourcefile": "elseif-chain.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 42,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 42,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "isYield": false,
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 42,
+                            "column": 9
+                          },
+                          "end": {
+                            "line": 42,
+                            "column": 18
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 42,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 42,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    }
+                  ],
+                  "id": null,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 28
+                      },
+                      "end": {
+                        "line": 42,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 28
+                    },
+                    "end": {
+                      "line": 42,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "alternative": {
+                  "type": "ScopedStatement",
+                  "body": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 4,
+                        "literalType": "number",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 44,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 44,
+                              "column": 17
+                            },
+                            "sourcefile": "elseif-chain.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 44,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 44,
+                            "column": 17
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "isYield": false,
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 44,
+                            "column": 9
+                          },
+                          "end": {
+                            "line": 44,
+                            "column": 18
+                          },
+                          "sourcefile": "elseif-chain.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 44,
+                          "column": 9
+                        },
+                        "end": {
+                          "line": 44,
+                          "column": 18
+                        },
+                        "sourcefile": "elseif-chain.php"
+                      }
+                    }
+                  ],
+                  "id": null,
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 43,
+                        "column": 9
+                      },
+                      "end": {
+                        "line": 44,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 43,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 44,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 5
+                    },
+                    "end": {
+                      "line": 42,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 41,
+                    "column": 5
+                  },
+                  "end": {
+                    "line": 42,
+                    "column": 18
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 39,
+                    "column": 5
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 18
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 39,
+                  "column": 5
+                },
+                "end": {
+                  "line": 40,
+                  "column": 18
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 5
+                },
+                "end": {
+                  "line": 45,
+                  "column": 11
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 37,
+                "column": 5
+              },
+              "end": {
+                "line": 45,
+                "column": 11
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          }
+        ],
+        "id": null,
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 40
+            },
+            "end": {
+              "line": 46,
+              "column": 2
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 40
+          },
+          "end": {
+            "line": 46,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "modifiers": [],
+      "_meta": {
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 1
+          },
+          "end": {
+            "line": 46,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 36,
+          "column": 1
+        },
+        "end": {
+          "line": 46,
+          "column": 2
+        },
+        "sourcefile": "elseif-chain.php"
+      }
+    },
+    {
+      "type": "FunctionDefinition",
+      "id": {
+        "type": "Identifier",
+        "name": "pickNoBraces",
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 48,
+              "column": 10
+            },
+            "end": {
+              "line": 48,
+              "column": 22
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 48,
+            "column": 10
+          },
+          "end": {
+            "line": 48,
+            "column": 22
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "parameters": [
+        {
+          "type": "VariableDeclaration",
+          "id": {
+            "type": "Identifier",
+            "name": "value",
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 48,
+                  "column": 23
+                },
+                "end": {
+                  "line": 48,
+                  "column": 29
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 48,
+                "column": 23
+              },
+              "end": {
+                "line": 48,
+                "column": 29
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "init": null,
+          "cloned": false,
+          "varType": {
+            "type": "DynamicType",
+            "id": null,
+            "_meta": {}
+          },
+          "_meta": {
+            "variadic": false,
+            "loc": {
+              "start": {
+                "line": 48,
+                "column": 23
+              },
+              "end": {
+                "line": 48,
+                "column": 29
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 48,
+              "column": 23
+            },
+            "end": {
+              "line": 48,
+              "column": 29
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        }
+      ],
+      "returnType": {
+        "type": "DynamicType",
+        "id": null,
+        "_meta": {}
+      },
+      "body": {
+        "type": "ScopedStatement",
+        "body": [
+          {
+            "type": "IfStatement",
+            "test": {
+              "type": "BinaryExpression",
+              "operator": "===",
+              "left": {
+                "type": "Identifier",
+                "name": "value",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 15
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 15
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "right": {
+                "type": "Literal",
+                "value": "a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 20
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 23
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 20
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 23
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 49,
+                  "column": 9
+                },
+                "end": {
+                  "line": 49,
+                  "column": 23
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "consequent": {
+              "type": "ReturnStatement",
+              "argument": {
+                "type": "Literal",
+                "value": 1,
+                "literalType": "number",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 32
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 33
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 32
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 33
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "isYield": false,
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 25
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 34
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 49,
+                  "column": 25
+                },
+                "end": {
+                  "line": 49,
+                  "column": 34
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "alternative": {
+              "type": "IfStatement",
+              "test": {
+                "type": "BinaryExpression",
+                "operator": "===",
+                "left": {
+                  "type": "Identifier",
+                  "name": "value",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 50,
+                        "column": 13
+                      },
+                      "end": {
+                        "line": 50,
+                        "column": 19
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 50,
+                      "column": 13
+                    },
+                    "end": {
+                      "line": 50,
+                      "column": 19
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "right": {
+                  "type": "Literal",
+                  "value": "b",
+                  "literalType": "string",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 50,
+                        "column": 24
+                      },
+                      "end": {
+                        "line": 50,
+                        "column": 27
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 50,
+                      "column": 24
+                    },
+                    "end": {
+                      "line": 50,
+                      "column": 27
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 50,
+                      "column": 13
+                    },
+                    "end": {
+                      "line": 50,
+                      "column": 27
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 50,
+                    "column": 13
+                  },
+                  "end": {
+                    "line": 50,
+                    "column": 27
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "consequent": {
+                "type": "ReturnStatement",
+                "argument": {
+                  "type": "Literal",
+                  "value": 2,
+                  "literalType": "number",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 50,
+                        "column": 36
+                      },
+                      "end": {
+                        "line": 50,
+                        "column": 37
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 50,
+                      "column": 36
+                    },
+                    "end": {
+                      "line": 50,
+                      "column": 37
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "isYield": false,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 50,
+                      "column": 29
+                    },
+                    "end": {
+                      "line": 50,
+                      "column": 38
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 50,
+                    "column": 29
+                  },
+                  "end": {
+                    "line": 50,
+                    "column": 38
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "alternative": {
+                "type": "ReturnStatement",
+                "argument": {
+                  "type": "Literal",
+                  "value": 3,
+                  "literalType": "number",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 51,
+                        "column": 17
+                      },
+                      "end": {
+                        "line": 51,
+                        "column": 18
+                      },
+                      "sourcefile": "elseif-chain.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 51,
+                      "column": 17
+                    },
+                    "end": {
+                      "line": 51,
+                      "column": 18
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "isYield": false,
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 51,
+                      "column": 10
+                    },
+                    "end": {
+                      "line": 51,
+                      "column": 19
+                    },
+                    "sourcefile": "elseif-chain.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 51,
+                    "column": 10
+                  },
+                  "end": {
+                    "line": 51,
+                    "column": 19
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 50,
+                    "column": 5
+                  },
+                  "end": {
+                    "line": 50,
+                    "column": 38
+                  },
+                  "sourcefile": "elseif-chain.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 50,
+                  "column": 5
+                },
+                "end": {
+                  "line": 50,
+                  "column": 38
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 49,
+                  "column": 5
+                },
+                "end": {
+                  "line": 51,
+                  "column": 19
+                },
+                "sourcefile": "elseif-chain.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 49,
+                "column": 5
+              },
+              "end": {
+                "line": 51,
+                "column": 19
+              },
+              "sourcefile": "elseif-chain.php"
+            }
+          }
+        ],
+        "id": null,
+        "_meta": {
+          "loc": {
+            "start": {
+              "line": 48,
+              "column": 31
+            },
+            "end": {
+              "line": 52,
+              "column": 2
+            },
+            "sourcefile": "elseif-chain.php"
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 48,
+            "column": 31
+          },
+          "end": {
+            "line": 52,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "modifiers": [],
+      "_meta": {
+        "loc": {
+          "start": {
+            "line": 48,
+            "column": 1
+          },
+          "end": {
+            "line": 52,
+            "column": 2
+          },
+          "sourcefile": "elseif-chain.php"
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 48,
+          "column": 1
+        },
+        "end": {
+          "line": 52,
+          "column": 2
+        },
+        "sourcefile": "elseif-chain.php"
+      }
+    }
+  ],
+  "language": "php",
+  "languageVersion": null,
+  "uri": "elseif-chain.php",
+  "version": "0.0.0",
+  "_meta": {
+    "loc": {
+      "start": {
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "line": 53,
+        "column": 1
+      },
+      "sourcefile": "elseif-chain.php"
+    }
+  },
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "line": 53,
+      "column": 1
+    },
+    "sourcefile": "elseif-chain.php"
+  }
+}
