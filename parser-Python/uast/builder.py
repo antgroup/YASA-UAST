@@ -54,6 +54,8 @@ def parse_project(dir, output_path, verbose=False, parallel=1):
         output_path: 输出结果路径
         verbose: 是否显示详细进度信息
         parallel: 并行处理数量，1 表示串行，>1 表示并行
+    Returns:
+        所有文件是否处理成功，空目录视为成功。
     """
     # 先收集所有需要处理的文件
     files_to_process = []
@@ -72,7 +74,7 @@ def parse_project(dir, output_path, verbose=False, parallel=1):
     if total_files == 0:
         if verbose:
             print("No Python files found to process.")
-        return
+        return True
     
     # 记录总开始时间
     total_start_time = time.time()
@@ -130,6 +132,7 @@ def parse_project(dir, output_path, verbose=False, parallel=1):
     total_time_str = format_time(total_elapsed_time)
     success_count = total_files - failed_count
     print(f"Processed {total_files} files. Success: {success_count}, Failed: {failed_count}, Total elapsed: {total_time_str}")
+    return failed_count == 0
 
 # async/await 在 Python 3.5-3.6 是 soft keyword，3.7+ 变为 hard keyword。
 # 旧代码将其作为普通标识符使用时（如 from xxx import async），ast.parse() 会报 SyntaxError。
@@ -301,16 +304,19 @@ def main():
                         msg += f" - {error_msg}"
                     print(msg)
                 # 非 verbose 模式下，parse_single_file 已经打印了错误信息
+                return 0 if file_success else 1
             else:
                 raise ValueError(f"Error: {root_dir} is not a valid file path.")
         else:
             # 项目文件夹处理，验证是否为有效目录路径
             if os.path.isdir(root_dir):
-                parse_project(root_dir, output_path, verbose=verbose, parallel=parallel)
+                success = parse_project(root_dir, output_path, verbose=verbose, parallel=parallel)
+                return 0 if success else 1
             else:
                 raise ValueError(f"Error: {root_dir} is not a valid directory path.")
     except Exception as e:
         print(f"An error occurred: {e}")
+        return 1
 
 
 if __name__ == "__main__":
@@ -323,7 +329,7 @@ if __name__ == "__main__":
             # Start method already set, ignore
             pass
    
-    main()
+    raise SystemExit(main())
 
 
 # ./dist/builder --rootDir="/Users/ariel/code/language-maturity-benchmark/xast-python/benchmark-python/case" --singleFileParse=False --output="/Users/ariel/code/uast/UAST4Python/output"
