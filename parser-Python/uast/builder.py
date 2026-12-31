@@ -1,5 +1,6 @@
 import ast
 import argparse
+import json
 import os
 import re
 import sys
@@ -47,26 +48,33 @@ def _parse_file_worker(args):
     elapsed_time = time.time() - start_time
     return (filepath, elapsed_time, success, error_msg)
 
-def parse_project(dir, output_path, verbose=False, parallel=1):
+def iter_project_files(root_dir, exclude_dirs=()):
+    """Yield Python inputs using the same directory pruning for preview and parsing."""
+    excluded = {'.venv', 'vendor', 'node_modules', 'site-packages', *exclude_dirs}
+    for root, dirs, files in os.walk(root_dir):
+        dirs[:] = [name for name in dirs if name not in excluded]
+        for name in files:
+            if name.endswith('.py'):
+                yield os.path.join(root, name)
+
+
+def parse_project(dir, output_path, verbose=False, parallel=1, exclude_dirs=()):
     """ 解析project，主要用于 UAST 单独测试
     Args:
         dir: 根目录路径
         output_path: 输出结果路径
         verbose: 是否显示详细进度信息
         parallel: 并行处理数量，1 表示串行，>1 表示并行
+        exclude_dirs: 额外跳过的目录名
     """
     # 先收集所有需要处理的文件
     files_to_process = []
-    for root, dirs, files in os.walk(dir):
-        [dirs.remove(d) for d in ['.venv', 'vendor', 'node_modules', 'site-packages'] if d in dirs]
-        for file in files:
-            if file.endswith('.py'):
-                filepath = os.path.join(root, file)
-                relativepath = os.path.relpath(filepath, start=dir)
-                target_file = os.path.join(output_path, relativepath).replace(".py", ".json")
-                os.makedirs(os.path.dirname(target_file), exist_ok=True)
-                files_to_process.append((filepath, target_file))
-    
+    for filepath in iter_project_files(dir, exclude_dirs):
+        relativepath = os.path.relpath(filepath, start=dir)
+        target_file = os.path.join(output_path, relativepath).replace(".py", ".json")
+        os.makedirs(os.path.dirname(target_file), exist_ok=True)
+        files_to_process.append((filepath, target_file))
+
     total_files = len(files_to_process)
     
     if total_files == 0:
@@ -272,7 +280,27 @@ def main():
     parser.add_argument('-j', '--parallel', type=int, default=1,
                         help='Number of parallel workers for processing files (default: 1)')
     
+    parser.add_argument('--exclude-dir', action='append', default=[], metavar='NAME',
+                        help='Skip an exact directory name at any depth (repeatable, project mode)')
+    parser.add_argument('--list-files', action='store_true',
+                        help='Print selected project paths as JSON without parsing or writing files')
     args = parser.parse_args()
+    if args.singleFileParse and (args.list_files or args.exclude_dir):
+        parser.error('--list-files and --exclude-dir require project mode')
+    for name in args.exclude_dir:
+        if name in ('', '.', '..') or '/' in name or '\\' in name:
+            parser.error('--exclude-dir expects a directory name, not a path')
+    if args.list_files or args.exclude_dir:
+        if not args.rootDir or not os.path.isdir(args.rootDir):
+            parser.error('project selection requires a directory for --rootDir')
+        if args.list_files:
+            paths = (os.path.relpath(file, args.rootDir).replace(os.sep, '/')
+                     for file in iter_project_files(args.rootDir, args.exclude_dir))
+            print(json.dumps(sorted(paths)))
+            return
+        if not args.output:
+            parser.error('--output is required when parsing a project')
+
     root_dir = args.rootDir
     single_file_parse = args.singleFileParse
     output_path = args.output
@@ -306,7 +334,8 @@ def main():
         else:
             # 项目文件夹处理，验证是否为有效目录路径
             if os.path.isdir(root_dir):
-                parse_project(root_dir, output_path, verbose=verbose, parallel=parallel)
+                parse_project(root_dir, output_path, verbose=verbose, parallel=parallel,
+                              exclude_dirs=args.exclude_dir)
             else:
                 raise ValueError(f"Error: {root_dir} is not a valid directory path.")
     except Exception as e:
