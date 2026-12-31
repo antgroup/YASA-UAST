@@ -30,6 +30,12 @@ python3 -m uast.builder --rootDir /path/to/project --output ./output -j16 -v
 python3 -m uast.builder --rootDir /path/to/file.py --output ./output.json --singleFileParse True -v
 ```
 
+### 命令行退出状态
+
+处理成功（包括空项目）返回 0。路径无效、写入失败或文件解析失败时返回非零状态。项目模式会先处理完其余文件，保留成功的输出，再返回失败状态。
+
+运行 `python test/test_cli_status.py` 验证单文件和项目模式的退出状态。
+
 ### 打包为可执行文件（可选）
 
 使用命令行：
