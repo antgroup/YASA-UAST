@@ -1516,7 +1516,88 @@
                       "line": 29
                     }
                   },
-                  "supers": [],
+                  "supers": [
+                    {
+                      "_meta": {},
+                      "loc": {
+                        "end": {
+                          "column": 3,
+                          "line": 30
+                        },
+                        "sourcefile": "examples/interface_inheritance.go",
+                        "start": {
+                          "column": 2,
+                          "line": 30
+                        }
+                      },
+                      "name": "I",
+                      "type": "Identifier"
+                    },
+                    {
+                      "_meta": {},
+                      "computed": false,
+                      "loc": {
+                        "end": {
+                          "column": 14,
+                          "line": 31
+                        },
+                        "sourcefile": "examples/interface_inheritance.go",
+                        "start": {
+                          "column": 2,
+                          "line": 31
+                        }
+                      },
+                      "object": {
+                        "_meta": {},
+                        "loc": {
+                          "end": {
+                            "column": 5,
+                            "line": 31
+                          },
+                          "sourcefile": "examples/interface_inheritance.go",
+                          "start": {
+                            "column": 2,
+                            "line": 31
+                          }
+                        },
+                        "name": "fmt",
+                        "type": "Identifier"
+                      },
+                      "property": {
+                        "_meta": {},
+                        "loc": {
+                          "end": {
+                            "column": 14,
+                            "line": 31
+                          },
+                          "sourcefile": "examples/interface_inheritance.go",
+                          "start": {
+                            "column": 6,
+                            "line": 31
+                          }
+                        },
+                        "name": "Stringer",
+                        "type": "Identifier"
+                      },
+                      "type": "MemberAccess"
+                    },
+                    {
+                      "_meta": {},
+                      "loc": {
+                        "end": {
+                          "column": 7,
+                          "line": 33
+                        },
+                        "sourcefile": "examples/interface_inheritance.go",
+                        "start": {
+                          "column": 2,
+                          "line": 33
+                        }
+                      },
+                      "name": "error",
+                      "type": "Identifier"
+                    }
+                  ],
                   "type": "ClassDefinition"
                 },
                 {

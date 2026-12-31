@@ -335,7 +335,40 @@
                       "line": 13
                     }
                   },
-                  "supers": [],
+                  "supers": [
+                    {
+                      "_meta": {},
+                      "loc": {
+                        "end": {
+                          "column": 7,
+                          "line": 14
+                        },
+                        "sourcefile": "examples/interfaces.go",
+                        "start": {
+                          "column": 2,
+                          "line": 14
+                        }
+                      },
+                      "name": "Shape",
+                      "type": "Identifier"
+                    },
+                    {
+                      "_meta": {},
+                      "loc": {
+                        "end": {
+                          "column": 8,
+                          "line": 15
+                        },
+                        "sourcefile": "examples/interfaces.go",
+                        "start": {
+                          "column": 2,
+                          "line": 15
+                        }
+                      },
+                      "name": "Object",
+                      "type": "Identifier"
+                    }
+                  ],
                   "type": "ClassDefinition"
                 },
                 {
