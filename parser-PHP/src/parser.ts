@@ -137,6 +137,39 @@ function getOperator(node: SyntaxNode): string {
     return '=';
 }
 
+/** Keep explicit type syntax without resolving names or inferring missing types. */
+function declaredType(node: SyntaxNode | null, sourcefile?: string): UAST.Type {
+    if (!node) return UAST.dynamicType();
+
+    if (node.type === 'optional_type') {
+        const inner = node.namedChildren.find(child => child.type !== 'comment');
+        const type = declaredType(inner ?? null, sourcefile);
+        type._meta.nullable = true;
+        return appendNodeMeta(type, node, sourcefile);
+    }
+
+    if (node.type === 'named_type' || node.type === 'primitive_type' || node.type === 'bottom_type') {
+        const id = appendNodeMeta(UAST.identifier(node.text), node, sourcefile);
+        let type: UAST.Type;
+        if (node.type === 'named_type') {
+            type = UAST.scopedType(id, null);
+        } else if (node.text.toLowerCase() === 'void') {
+            type = UAST.voidType(id);
+        } else if (node.text.toLowerCase() === 'mixed') {
+            type = UAST.dynamicType(id);
+        } else {
+            type = UAST.primitiveType(id);
+        }
+        return appendNodeMeta(type, node, sourcefile);
+    }
+
+    // UAST has no union or intersection type. Preserve the entire spelling
+    // instead of choosing one arm, including for a PHP DNF type.
+    const type = UAST.dynamicType();
+    type._meta.phpDeclaredType = node.text;
+    return appendNodeMeta(type, node, sourcefile);
+}
+
 /** 处理函数参数（simple_parameter / variadic_parameter / property_promotion_parameter） */
 function createParameter(paramNode: SyntaxNode, opts: Record<string, any>): any {
     const sourcefile = opts?.sourcefile as string | undefined;
@@ -144,7 +177,8 @@ function createParameter(paramNode: SyntaxNode, opts: Record<string, any>): any 
     const id = nameNode ? visit(nameNode, opts) as UAST.Identifier : UAST.identifier('_');
     const defaultValueNode = paramNode.childForFieldName('default_value');
     const init = defaultValueNode ? visit(defaultValueNode, opts) as UAST.Expression : null;
-    const varDecl = UAST.variableDeclaration(id, init, false, UAST.dynamicType());
+    const varType = declaredType(paramNode.childForFieldName('type'), sourcefile);
+    const varDecl = UAST.variableDeclaration(id, init, false, varType);
     varDecl._meta.variadic = paramNode.type === 'variadic_parameter';
     // 引用参数：&$param → byref 标记
     if (paramNode.childForFieldName('reference_modifier')) {
@@ -185,7 +219,8 @@ function createFunctionLike(node: SyntaxNode, opts: Record<string, any>): any {
             modifiers.push(child.text);
         }
     }
-    const fdef = UAST.functionDefinition(id, parameters, UAST.dynamicType(), body, modifiers);
+    const returnType = declaredType(node.childForFieldName('return_type'), sourcefile);
+    const fdef = UAST.functionDefinition(id, parameters, returnType, body, modifiers);
     // __construct → 标记为构造函数，引擎 scope.ts / initializer.ts 依赖此标志定位 _CTOR_
     if (id?.name === '__construct') {
         fdef._meta.isConstructor = true;
@@ -1219,7 +1254,8 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             } else {
                 body = UAST.scopedStatement([]);
             }
-            const fdef = UAST.functionDefinition(null, parameters, UAST.dynamicType(), body, []);
+            const returnType = declaredType(node.childForFieldName('return_type'), sourcefile);
+            const fdef = UAST.functionDefinition(null, parameters, returnType, body, []);
             return appendNodeMeta(fdef, node, sourcefile);
         }
 
@@ -1281,7 +1317,8 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
                     const propValue = child.namedChildren.length > 1 ? child.namedChildren[1] : null;
                     const id = propName ? visit(propName, opts) as UAST.LVal : UAST.identifier('_');
                     const init = propValue ? visit(propValue, opts) as UAST.Expression : null;
-                    const decl = UAST.variableDeclaration(id, init, false, UAST.dynamicType());
+                    const varType = declaredType(node.childForFieldName('type'), sourcefile);
+                    const decl = UAST.variableDeclaration(id, init, false, varType);
                     decl._meta.visibility = visibility;
                     decl._meta.isStatic = isStatic;
                     decl._meta.readonly = isReadonly;
