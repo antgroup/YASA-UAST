@@ -63,6 +63,7 @@ export { default as traverseFast } from "./traverse/traverseFast";
 // utils
 export { default as shallowEqual } from "./utils/shallowEqual";
 export { default as prettyPrint } from "./utils/prettyPrint";
+export { default as findNodeAtPosition } from "./utils/findNodeAtPosition";
 
 // validators
 export { default as is } from "./validators/is";
