@@ -62,6 +62,52 @@ if (shouldRefresh()) {
 
 describe('benchmark for php', () => {
     const baseDir = path.join(__dirname, 'benchmark', 'base');
+
+    describe('syntax diagnostics', () => {
+        it('reports recovery ranges without changing the AST', () => {
+            const sourcefile = 'ranges.php';
+            const input = '<?php\n$名 = "😀"; $x = ;\r\nf(1;';
+            const reports: unknown[] = [];
+            const actual = parse(input, {
+                sourcefile,
+                onDiagnostics: (items: unknown[], truncated: boolean) => reports.push({ items, truncated }),
+            });
+            assert.deepStrictEqual(actual, parse(input, { sourcefile }));
+            assert.deepStrictEqual(reports, [{
+                items: [
+                    { kind: 'ERROR', sourcefile, start: { line: 2, column: 17 }, end: { line: 2, column: 18 } },
+                    { kind: 'MISSING', sourcefile, start: { line: 3, column: 4 }, end: { line: 3, column: 4 } },
+                ],
+                truncated: false,
+            }], 'expected both recovery ranges');
+        });
+
+        it('isolates consecutive parses and ignores syntax inside comments', () => {
+            const counts: number[] = [];
+            const opts = { onDiagnostics: (items: unknown[]) => counts.push(items.length) };
+            parse('<?php if (true) { f(1; }', opts);
+            parse('<?php /* f(1; */ f(1);', opts);
+            assert.deepStrictEqual(counts, [1, 0], 'expected separate reports');
+        });
+
+        it('signals truncation only when another recovery node exists', () => {
+            const reports: [number, boolean][] = [];
+            for (const count of [100, 101]) {
+                parse('<?php\n' + '$a = ;\n'.repeat(count), {
+                    onDiagnostics: (items: unknown[], truncated: boolean) => reports.push([items.length, truncated]),
+                });
+            }
+            assert.deepStrictEqual(reports, [[100, false], [100, true]], 'expected bounded reports');
+        });
+
+        it('propagates callback errors and remains usable', () => {
+            assert.throws(() => parse('<?php f(1;', {
+                onDiagnostics() { throw new Error('callback failed'); },
+            }), /callback failed/);
+            assert.strictEqual(parse('<?php f(1);').type, 'CompileUnit');
+        });
+    });
+
     const phpFiles = fastGlob.sync('*.php', { cwd: baseDir });
     const currentVersion = getCurrentVersion();
 
