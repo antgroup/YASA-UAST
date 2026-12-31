@@ -230,7 +230,95 @@
                     "column": 39
                   },
                   "sourcefile": "modern-php.php"
-                }
+                },
+                "decorators": [
+                  {
+                    "type": "CallExpression",
+                    "callee": {
+                      "type": "Identifier",
+                      "name": "Tag",
+                      "_meta": {
+                        "loc": {
+                          "start": {
+                            "line": 9,
+                            "column": 27
+                          },
+                          "end": {
+                            "line": 9,
+                            "column": 30
+                          },
+                          "sourcefile": "modern-php.php"
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 9,
+                          "column": 27
+                        },
+                        "end": {
+                          "line": 9,
+                          "column": 30
+                        },
+                        "sourcefile": "modern-php.php"
+                      }
+                    },
+                    "arguments": [
+                      {
+                        "type": "Literal",
+                        "value": "x",
+                        "literalType": "string",
+                        "_meta": {
+                          "loc": {
+                            "start": {
+                              "line": 9,
+                              "column": 31
+                            },
+                            "end": {
+                              "line": 9,
+                              "column": 34
+                            },
+                            "sourcefile": "modern-php.php"
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 9,
+                            "column": 31
+                          },
+                          "end": {
+                            "line": 9,
+                            "column": 34
+                          },
+                          "sourcefile": "modern-php.php"
+                        }
+                      }
+                    ],
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 9,
+                          "column": 27
+                        },
+                        "end": {
+                          "line": 9,
+                          "column": 35
+                        },
+                        "sourcefile": "modern-php.php"
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 9,
+                        "column": 27
+                      },
+                      "end": {
+                        "line": 9,
+                        "column": 35
+                      },
+                      "sourcefile": "modern-php.php"
+                    }
+                  }
+                ]
               },
               "loc": {
                 "start": {
@@ -442,7 +530,99 @@
                 "column": 6
               },
               "sourcefile": "modern-php.php"
-            }
+            },
+            "decorators": [
+              {
+                "type": "CallExpression",
+                "callee": {
+                  "type": "Identifier",
+                  "name": "Inject",
+                  "_meta": {
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 7
+                      },
+                      "end": {
+                        "line": 8,
+                        "column": 13
+                      },
+                      "sourcefile": "modern-php.php"
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 8,
+                      "column": 7
+                    },
+                    "end": {
+                      "line": 8,
+                      "column": 13
+                    },
+                    "sourcefile": "modern-php.php"
+                  }
+                },
+                "arguments": [
+                  {
+                    "type": "Literal",
+                    "value": "db",
+                    "literalType": "string",
+                    "_meta": {
+                      "loc": {
+                        "start": {
+                          "line": 8,
+                          "column": 20
+                        },
+                        "end": {
+                          "line": 8,
+                          "column": 24
+                        },
+                        "sourcefile": "modern-php.php"
+                      },
+                      "argumentName": "name"
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 8,
+                        "column": 20
+                      },
+                      "end": {
+                        "line": 8,
+                        "column": 24
+                      },
+                      "sourcefile": "modern-php.php"
+                    }
+                  }
+                ],
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 8,
+                      "column": 7
+                    },
+                    "end": {
+                      "line": 8,
+                      "column": 25
+                    },
+                    "sourcefile": "modern-php.php"
+                  }
+                },
+                "names": [
+                  "name"
+                ],
+                "loc": {
+                  "start": {
+                    "line": 8,
+                    "column": 7
+                  },
+                  "end": {
+                    "line": 8,
+                    "column": 25
+                  },
+                  "sourcefile": "modern-php.php"
+                }
+              }
+            ]
           },
           "loc": {
             "start": {
@@ -526,7 +706,95 @@
             "column": 2
           },
           "sourcefile": "modern-php.php"
-        }
+        },
+        "decorators": [
+          {
+            "type": "CallExpression",
+            "callee": {
+              "type": "Identifier",
+              "name": "Route",
+              "_meta": {
+                "loc": {
+                  "start": {
+                    "line": 3,
+                    "column": 3
+                  },
+                  "end": {
+                    "line": 3,
+                    "column": 8
+                  },
+                  "sourcefile": "modern-php.php"
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 3
+                },
+                "end": {
+                  "line": 3,
+                  "column": 8
+                },
+                "sourcefile": "modern-php.php"
+              }
+            },
+            "arguments": [
+              {
+                "type": "Literal",
+                "value": "/a",
+                "literalType": "string",
+                "_meta": {
+                  "loc": {
+                    "start": {
+                      "line": 3,
+                      "column": 9
+                    },
+                    "end": {
+                      "line": 3,
+                      "column": 13
+                    },
+                    "sourcefile": "modern-php.php"
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 3,
+                    "column": 9
+                  },
+                  "end": {
+                    "line": 3,
+                    "column": 13
+                  },
+                  "sourcefile": "modern-php.php"
+                }
+              }
+            ],
+            "_meta": {
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 3
+                },
+                "end": {
+                  "line": 3,
+                  "column": 14
+                },
+                "sourcefile": "modern-php.php"
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 3
+              },
+              "end": {
+                "line": 3,
+                "column": 14
+              },
+              "sourcefile": "modern-php.php"
+            }
+          }
+        ]
       },
       "loc": {
         "start": {
