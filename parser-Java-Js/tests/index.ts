@@ -88,6 +88,7 @@ describe('benchmark for javascript', () => {
     });
     return;
   }
+  require('./typescript-declaration-exports.test');
 
   // 正常测试流程
   for (const jsFile of jsFiles) {
