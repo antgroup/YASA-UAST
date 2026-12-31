@@ -294,23 +294,10 @@ export class ASTBuilder
         const md = ctx.memberDeclaration();
         if (md) {
             const res = this.visit(md) as UAST.Instruction | UAST.Instruction[];
-            const modifiersCtx = ctx.modifier();
-            if (Array.isArray(modifiersCtx)) {
-                modifiersCtx.forEach(modifier => {
-                    const modifierText = toText(modifier);
-                    if (Array.isArray(res)) {
-                        res.forEach(r => {
-                            r._meta.modifiers = r._meta.modifiers ?? [];
-                            (r._meta.modifiers as string[]).push(modifierText);
-                            r._meta['is' + getUpperCase(modifierText)] = true;
-                        })
-                    } else {
-                        const meta = res._meta;
-                        meta.modifiers = meta.modifiers || [];
-                        (meta.modifiers as string[]).push(modifierText);
-                        res._meta['is' + getUpperCase(modifierText)] = true;
-                    }
-                });
+            const members = Array.isArray(res) ? res : [res];
+            for (const modifier of ctx.modifier()) {
+                const name = toText(modifier);
+                for (const member of members) addMemberModifier(member, name);
             }
             return res;
         }
@@ -415,9 +402,19 @@ export class ASTBuilder
     //     ;
     public visitInterfaceBody(ctx: JP.InterfaceBodyContext): UAST.Instruction[] {
         return ctx.interfaceBodyDeclaration().flatMap(d => {
-            const result = this.visit(d.interfaceMemberDeclaration());
-            if (result === null){
-                return [];
+            const member = d.interfaceMemberDeclaration();
+            if (!member) return [];
+            const result = this.visit(member);
+            if (result === null) return [];
+
+            // For "public default <T> T get()", public belongs to the outer
+            // declaration and default to the method. Keep both in source order.
+            const method = member.interfaceMethodDeclaration() || member.genericInterfaceMethodDeclaration();
+            if (method && !Array.isArray(result) && result.type === 'FunctionDefinition') {
+                for (const modifier of [...d.modifier(), ...method.interfaceMethodModifier()]) {
+                    const name = toText(modifier);
+                    if (!name.startsWith('@')) addMemberModifier(result, name);
+                }
             }
             return Array.isArray(result) ? result : [result];
         }) as UAST.Instruction[];
@@ -2530,6 +2527,13 @@ function willExceedStackLimit(str) {
         return false
     }
     return str.split('+').length > 1000
+}
+
+function addMemberModifier(node: UAST.Node, name: string): void {
+    const meta = node._meta;
+    meta.modifiers = meta.modifiers ?? [];
+    (meta.modifiers as string[]).push(name);
+    meta['is' + getUpperCase(name)] = true;
 }
 
 function getUpperCase(str) {
