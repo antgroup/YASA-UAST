@@ -61,6 +61,7 @@ export * from "./traverse/traverse";
 export { default as traverseFast } from "./traverse/traverseFast";
 
 // utils
+export { default as formatType } from "./utils/formatType";
 export { default as shallowEqual } from "./utils/shallowEqual";
 export { default as prettyPrint } from "./utils/prettyPrint";
 
