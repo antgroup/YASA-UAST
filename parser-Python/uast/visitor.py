@@ -607,22 +607,25 @@ class UASTTransformer(ast.NodeTransformer):
 
     def visit_Assign(self, node):
         exprs = []
-        for index in range(len(node.targets)):
-            if isinstance(node.targets[index], ast.Tuple) and isinstance(node.value, ast.Tuple):  # a, b = 1, 2
-                if len(node.targets[index].elts) == len(node.value.elts):
-                    for i in range(len(node.targets[index].elts)):
-                        id = self.packPos(node.targets[index].elts[i], self.visit(node.targets[index].elts[i]))
-                        init = self.packPos(node.value.elts[i], self.visit(node.value.elts[i]))
-                        exprs.append(self._assignment(id, init))
-            else:  # a = b = 3
-                id = self.packPos(node.targets[index], self.visit(node.targets[index]))
+        for target in node.targets:
+            # Only split fixed-width pairs. A starred element can consume or
+            # produce any number of values, even when the AST lengths match.
+            if (isinstance(target, ast.Tuple) and isinstance(node.value, ast.Tuple)
+                    and target.elts and len(target.elts) == len(node.value.elts)
+                    and not any(isinstance(e, ast.Starred) for e in target.elts + node.value.elts)):
+                for left, right in zip(target.elts, node.value.elts):
+                    id = self.packPos(left, self.visit(left))
+                    init = self.packPos(right, self.visit(right))
+                    exprs.append(self._assignment(id, init))
+            else:
+                id = self.packPos(target, self.visit(target))
                 init = self.packPos(node.value, self.visit(node.value))
                 # 为链式赋值设置正确的位置
                 # 对于 a=b=c=3，每个赋值表达式的位置应该是：
                 # - 每个赋值表达式从当前target开始到value结束（语义上每个赋值都包含整个右侧表达式）
                 if len(node.targets) > 1:  # 链式赋值
                     # 每个赋值表达式的位置：从当前target开始到value结束
-                    start_pos = UNode.Position(node.targets[index].lineno, node.targets[index].col_offset + 1)
+                    start_pos = UNode.Position(target.lineno, target.col_offset + 1)
                     end_pos = UNode.Position(node.value.end_lineno, node.value.end_col_offset + 1)
                     assign_loc = UNode.SourceLocation(start_pos, end_pos, self.sourcefile)
                     assign_expr = self._assignment(id, init, loc=assign_loc)
