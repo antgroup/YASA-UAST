@@ -89,7 +89,9 @@ func (u *Builder) VisitValueSpec(node *ast.ValueSpec) UNode {
 			if v.Kind() == reflect.Struct {
 				// 检查是否有 Type 字段
 				if field := v.FieldByName("Type"); field.IsValid() {
-					typ = u.visit(field.Interface().(ast.Expr))
+					if declared, ok := field.Interface().(ast.Expr); ok {
+						typ = u.visitAsType(&declared)
+					}
 				}
 			}
 			//todo 暂时直接匹配
@@ -135,7 +137,7 @@ func (u *Builder) VisitValueSpec(node *ast.ValueSpec) UNode {
 			}
 		}
 		if node.Type != nil {
-			typ = u.visit(node.Type)
+			typ = u.visitAsType(&node.Type)
 			//if resolveType, ok := node.Type.(*ast.Ident); ok {
 			//	if typeSpec, okk := resolveType.Obj.Decl.(*ast.TypeSpec); okk {
 			//		typ = u.visit(typeSpec.Type)
@@ -206,8 +208,8 @@ func (u *Builder) VisitTypeSpec(node *ast.TypeSpec) UNode {
 			Supers: make([]Expression, 0),
 		}
 
-		switch unode := u.visit(node.Type).(type) {
-		case *Identifier:
+		switch unode := u.visitAsType(&node.Type).(type) {
+		case *Identifier, *ScopedType, *PointerType:
 			ret.Supers = append(ret.Supers, unode)
 			break
 		case *Sequence:
@@ -581,7 +583,7 @@ func (u *Builder) VisitStarExpr(node *ast.StarExpr) UNode {
 		return &PointerType{
 			Type:          "PointerType",
 			Id:            nil,
-			Element:       u.visit(node.X),
+			Element:       u.visitAsType(&node.X),
 			TypeArguments: nil,
 			Kind:          "pointer",
 		}
@@ -594,7 +596,7 @@ func (u *Builder) VisitStarExpr(node *ast.StarExpr) UNode {
 }
 
 func (u *Builder) VisitEllipsis(node *ast.Ellipsis) UNode {
-	return u.visit(node.Elt)
+	return u.visitAsType(&node.Elt)
 }
 
 func (u *Builder) VisitBlockStmt(node *ast.BlockStmt) UNode {
@@ -1262,6 +1264,18 @@ func (u *Builder) VisitExprStmt(node *ast.ExprStmt) UNode {
 
 // TYPE
 func (u *Builder) visitAsType(node *ast.Expr) Type {
+	// An index in a type position is an instantiation. In a value position
+	// (including the length in an array type), keep the usual index visitor.
+	switch n := ast.Unparen(*node).(type) {
+	case *ast.IndexExpr:
+		return u.instantiatedType(*node, n.X, []ast.Expr{n.Index})
+	case *ast.IndexListExpr:
+		return u.instantiatedType(*node, n.X, n.Indices)
+	case *ast.StarExpr:
+		var ptr Type
+		u.handleInBuildState(TypeState, func() { ptr = u.visit(*node) })
+		return ptr
+	}
 	return u.visit(*node)
 }
 
@@ -1291,7 +1305,7 @@ func (u *Builder) VisitArrayType(node *ast.ArrayType) Type {
 	return &ArrayType{
 		Type:    "ArrayType",
 		Id:      &Identifier{Type: "Identifier", Name: "ArrayType"},
-		Element: u.visit(node.Elt),
+		Element: u.visitAsType(&node.Elt),
 		Size:    u.visit(node.Len),
 	}
 }
@@ -1307,7 +1321,7 @@ func (u *Builder) VisitChanType(node *ast.ChanType) Type {
 		Type:      "ChanType",
 		Id:        &Identifier{Type: "Identifier", Name: "ChanType"},
 		Dir:       dir,
-		ValueType: u.visit(node.Value),
+		ValueType: u.visitAsType(&node.Value),
 	}
 }
 
@@ -1315,8 +1329,8 @@ func (u *Builder) VisitMapType(node *ast.MapType) UNode {
 	return &MapType{
 		Type:      "MapType",
 		Id:        &Identifier{Type: "Identifier", Name: "MapType"},
-		KeyType:   u.visit(node.Key),
-		ValueType: u.visit(node.Value),
+		KeyType:   u.visitAsType(&node.Key),
+		ValueType: u.visitAsType(&node.Value),
 	}
 }
 
