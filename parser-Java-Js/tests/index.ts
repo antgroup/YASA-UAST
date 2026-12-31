@@ -1,5 +1,4 @@
 import 'mocha';
-import './parser-language.test';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
@@ -73,6 +72,9 @@ function refreshUastJson() {
 // 检查是否是刷新模式
 function shouldRefresh(): boolean {
   return process.argv.includes('--refresh') || process.argv.includes('-r');
+}
+if (!shouldRefresh()) {
+  require('./parser-language.test');
 }
 
 // 主测试逻辑
