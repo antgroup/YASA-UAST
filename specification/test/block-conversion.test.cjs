@@ -1,0 +1,36 @@
+const assert = require('node:assert/strict')
+const test = require('node:test')
+const t = require('..')
+
+test('toBlock wraps a standalone expression in an expression statement', () => {
+  const value = t.identifier('value')
+  const block = t.toBlock(value)
+  assert.equal(block.type, 'ScopedStatement')
+  assert.equal(block.body.length, 1)
+  assert.equal(block.body[0].type, 'ExpressionStatement')
+  assert.equal(block.body[0].expression, value)
+})
+
+test('ensureBlock makes a function expression body return its value exactly once', () => {
+  const value = t.identifier('value')
+  const fn = t.functionDefinition(null, [], t.dynamicType(), value, [])
+  const block = t.ensureBlock(fn)
+  assert.equal(fn.body, block)
+  assert.equal(block.type, 'ScopedStatement')
+  assert.equal(block.body.length, 1)
+  assert.equal(block.body[0].type, 'ReturnStatement')
+  assert.equal(block.body[0].argument, value)
+  assert.equal(t.ensureBlock(fn), block)
+})
+
+test('ensureBlock wraps only the requested branch and keeps the original statement', () => {
+  const statement = t.returnStatement(t.literal(1, 'number'))
+  const fallback = t.returnStatement(t.literal(0, 'number'))
+  const branch = t.ifStatement(t.identifier('ok'), statement, fallback)
+  const block = t.ensureBlock(branch, 'consequent')
+  assert.equal(branch.consequent, block)
+  assert.equal(branch.alternative, fallback)
+  assert.equal(block.type, 'ScopedStatement')
+  assert.equal(block.body.length, 1)
+  assert.equal(block.body[0], statement)
+})
