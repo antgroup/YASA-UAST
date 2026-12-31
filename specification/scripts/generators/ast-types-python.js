@@ -59,6 +59,10 @@ const LEGACY_DEFAULTS = {
 };
 
 export default function generateAstTypes(dir) {
+  writeTo(dir, "asttype_generated.py", renderAstTypes());
+}
+
+export function renderAstTypes() {
   const lines = [];
   lines.push("from typing import Any, List, Optional, Union, Literal as TypingLiteral");
   lines.push("from dataclasses import dataclass, field");
@@ -178,7 +182,7 @@ export default function generateAstTypes(dir) {
   }
   appendAlias(lines, "Node", t.TYPES.filter(type => !t.FLIPPED_ALIAS_KEYS[type]).sort());
 
-  writeTo(dir, "asttype_generated.py", `${lines.join("\n")}\n`);
+  return `${lines.join("\n")}\n`;
 }
 
 function stringifyValidatorPython(validator) {
