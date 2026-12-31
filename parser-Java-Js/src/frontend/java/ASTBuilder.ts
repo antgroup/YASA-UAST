@@ -1475,11 +1475,13 @@ export class ASTBuilder
             const text = toText(ctx._prefix)
             if (text === '-') {
               const argExpr = this.visit(ctx.expression()[0]) as UAST.Expression;
-              if (argExpr.type === 'Literal') {
-                argExpr.value = String(-Number(argExpr.value))
+              if (argExpr.type === 'Literal' && argExpr.literalType === 'number') {
+                // Keep Java spelling (radix, separators, suffixes and precision) just like visitLiteral.
+                const value = String(argExpr.value)
+                argExpr.value = value.startsWith('-') ? value.slice(1) : '-' + value
                 return argExpr;
               } else {
-                return UAST.unaryExpression(toText(ctx._prefix) as '--', argExpr, false);
+                return UAST.unaryExpression('-', argExpr, false);
               }
             } else if (text === '+') {
               return this.visit(ctx.expression()[0]) as UAST.Expression
