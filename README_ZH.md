@@ -35,6 +35,17 @@ UAST（Unified Abstract Syntax Tree）是一种面向多语言程序分析的中
 ## parser-Python
 - UAST Python 语言的解析器，将 Python 语言代码解析为 UAST
 
+# 按模块运行测试
+
+仓库根目录的 `bash test.sh` 默认执行全部已有检查。使用 `--only` 限定安装、构建和测试范围，多选时重复该参数：
+
+```bash
+bash test.sh --only parser-Go
+bash test.sh --only parser-Java-Js --only parser-Python
+```
+
+可选模块为 `specification`、`parser-Java-Js`、`parser-Go` 和 `parser-Python`。Python 生成类型时依赖 `specification`，脚本会自动先构建它。模块按原顺序各执行一次，未选中的模块不计为跳过。运行 `bash test-module-selection.sh` 可单独验证调度逻辑。
+
 # 加入我们
 遇到问题欢迎提交issue！
 

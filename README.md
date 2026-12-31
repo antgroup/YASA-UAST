@@ -37,6 +37,21 @@ YASA-UAST is an intermediate representation structure for multi-language program
 ## parser-Python
 - Python language parser for UAST, parsing Python code into UAST.
 
+## Run selected tests
+
+From the repository root, `bash test.sh` runs all existing checks. Use `--only`
+once per module to limit installs, builds and tests to a subset:
+
+```bash
+bash test.sh --only parser-Go
+bash test.sh --only parser-Java-Js --only parser-Python
+```
+
+The available modules are `specification`, `parser-Java-Js`, `parser-Go` and
+`parser-Python`. Python also builds `specification` for type generation.
+Each selected module runs once in suite order. Unselected modules do not
+count as skips. Run `bash test-module-selection.sh` for isolated dispatch tests.
+
 ## Join Us
 Welcome to submit issues if you encounter any problems!
 

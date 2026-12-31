@@ -9,6 +9,39 @@ FAIL=0
 SKIP=0
 ERRORS=()
 
+usage() {
+    echo "Usage: bash test.sh [--only MODULE]..."
+    echo "Modules: specification, parser-Java-Js, parser-Go, parser-Python"
+    echo "Without --only, run all modules. parser-Python also builds specification."
+}
+
+# 先验证全部参数，避免在发现拼写错误之前安装依赖或运行部分测试。
+RUN_SPEC=false
+RUN_JAVA_JS=false
+RUN_GO=false
+RUN_PYTHON=false
+if [ "$#" -eq 0 ]; then
+    RUN_SPEC=true
+    RUN_JAVA_JS=true
+    RUN_GO=true
+    RUN_PYTHON=true
+fi
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --help|-h) usage; exit 0 ;;
+        --only)
+            case "${2-}" in
+                specification) RUN_SPEC=true ;;
+                parser-Java-Js) RUN_JAVA_JS=true ;;
+                parser-Go) RUN_GO=true ;;
+                parser-Python) RUN_PYTHON=true; RUN_SPEC=true ;;
+                *) echo "Unknown or missing module: ${2-}" >&2; usage >&2; exit 2 ;;
+            esac
+            shift 2 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+
 # 颜色
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -16,7 +49,11 @@ YELLOW='\033[0;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-TOTAL=9
+TOTAL=0
+if $RUN_SPEC; then ((TOTAL+=2)); fi
+if $RUN_JAVA_JS; then ((TOTAL+=3)); fi
+if $RUN_GO; then ((TOTAL+=1)); fi
+if $RUN_PYTHON; then ((TOTAL+=3)); fi
 STEP=0
 
 step() { ((STEP++)); echo -e "\n${CYAN}[$STEP/$TOTAL] $1${NC}"; }
@@ -27,6 +64,7 @@ skip() { echo -e "${YELLOW}  ⊘ $1 (skipped)${NC}"; ((SKIP++)); }
 # ═════════════════════════════════════════════
 #  specification
 # ═════════════════════════════════════════════
+if $RUN_SPEC; then
 step "specification: npm install"
 cd "$ROOT_DIR/specification"
 if [ -d node_modules ]; then
@@ -55,10 +93,12 @@ if [ "$BUILD_RC" -ne 0 ]; then
 else
     pass "specification build (gulp + tsc 0 errors)"
 fi
+fi
 
 # ═════════════════════════════════════════════
 #  parser-Java-Js
 # ═════════════════════════════════════════════
+if $RUN_JAVA_JS; then
 step "parser-Java-Js: npm install"
 cd "$ROOT_DIR/parser-Java-Js"
 if [ -d node_modules ]; then
@@ -95,10 +135,12 @@ if [ -n "$FAILING" ]; then
 else
     pass "parser-Java-Js tests: $PASSING"
 fi
+fi
 
 # ═════════════════════════════════════════════
 #  parser-Go
 # ═════════════════════════════════════════════
+if $RUN_GO; then
 step "parser-Go: go vet + go test"
 cd "$ROOT_DIR/parser-Go"
 if ! command -v go &>/dev/null; then
@@ -127,10 +169,12 @@ else
         pass "parser-Go: $GO_PASS package(s) passed"
     fi
 fi
+fi
 
 # ═════════════════════════════════════════════
 #  parser-Python
 # ═════════════════════════════════════════════
+if $RUN_PYTHON; then
 step "parser-Python: generate asttype from spec"
 cd "$ROOT_DIR/specification"
 GEN_PY_OUTPUT=$(node ./scripts/generate-python-asttype.mjs 2>&1) || true
@@ -226,6 +270,7 @@ else
         fail "parser-Python: regression test failed"
         echo "$REGRESSION_CHECK" | tail -10
     fi
+fi
 fi
 
 # ═════════════════════════════════════════════
