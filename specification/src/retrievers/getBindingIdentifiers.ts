@@ -1,7 +1,10 @@
 import {
   isIdentifier,
   isDeclaration,
+  isExportStatement,
   isFunctionDefinition,
+  isSequence,
+  isVariableDeclaration,
 } from "../validators/generated";
 import type * as t from "../ast-types/generated";
 
@@ -52,22 +55,24 @@ function getBindingIdentifiers(
       continue;
     }
 
-    // if (isExportDeclaration(id) && !isExportAllDeclaration(id)) {
-    //   if (isDeclaration(id.declaration)) {
-    //     search.push(id.declaration);
-    //   }
-    //   continue;
-    // }
+    // An export of an existing name does not introduce a local binding.
+    if (isExportStatement(id)) {
+      if (isDeclaration(id.argument)) search.push(id.argument);
+      continue;
+    }
 
-    if (outerOnly) {
-      if (isFunctionDefinition(id)) {
-        search.push(id.id);
-        continue;
+    // A catch parameter can group declarations in a Sequence. Do not
+    // treat every expression in a sequence as a binding position.
+    if (isSequence(id)) {
+      for (const item of id.expressions) {
+        if (isVariableDeclaration(item)) search.push(item);
       }
+      continue;
+    }
 
-      if (isFunctionDefinition(id)) {
-        continue;
-      }
+    if (outerOnly && isFunctionDefinition(id)) {
+      search.push(id.id);
+      continue;
     }
 
     if (keys) {
@@ -99,7 +104,7 @@ getBindingIdentifiers.keys = {
   TypeAlias: ["id"],
   OpaqueType: ["id"],
 
-  CatchClause: ["param"],
+  CatchClause: ["parameter", "param"],
   LabeledStatement: ["label"],
   UnaryExpression: ["argument"],
   AssignmentExpression: ["left"],
@@ -113,6 +118,7 @@ getBindingIdentifiers.keys = {
   ExportNamespaceSpecifier: ["exported"],
   ExportDefaultSpecifier: ["exported"],
 
+  FunctionDefinition: ["id", "parameters"],
   FunctionDeclaration: ["id", "params"],
   FunctionExpression: ["id", "params"],
   ArrowFunctionExpression: ["params"],
@@ -123,6 +129,7 @@ getBindingIdentifiers.keys = {
   ForInStatement: ["left"],
   ForOfStatement: ["left"],
 
+  ClassDefinition: ["id"],
   ClassDeclaration: ["id"],
   ClassExpression: ["id"],
 
@@ -135,6 +142,6 @@ getBindingIdentifiers.keys = {
   ArrayPattern: ["elements"],
   ObjectPattern: ["properties"],
 
-  VariableDeclaration: ["declarations"],
+  VariableDeclaration: ["id", "declarations"],
   VariableDeclarator: ["id"],
 };
