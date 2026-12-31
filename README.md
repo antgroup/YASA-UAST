@@ -23,6 +23,23 @@ This project is the YASA-UAST component of the YASA Project.
 
 YASA-UAST is an intermediate representation structure for multi-language program analysis. The UAST-Parser parses code from different programming languages into a unified abstract syntax format. Through UAST, source code in different languages can be converted into a standardized tree structure, enabling unified analysis and processing across multiple languages.
 
+## Run selected tests
+
+From the repository root, `bash test.sh` runs the original suite. Use `--only`
+once per module to limit installs, builds and tests to a subset:
+
+```bash
+bash test.sh --only parser-Go
+bash test.sh --only parser-PHP
+bash test.sh --only parser-Java-Js --only parser-Python
+```
+
+The default modules are `specification`, `parser-Java-Js`, `parser-Go` and
+`parser-Python`. Python also builds `specification` for type generation.
+Use `--only parser-PHP` to opt into the PHP build and tests.
+Each selected module runs once in suite order. Unselected modules do not
+count as skips. Run `bash test-module-selection.sh` for isolated dispatch tests.
+
 # YASA-UAST Components
 
 ## specification
