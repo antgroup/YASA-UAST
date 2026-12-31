@@ -751,7 +751,7 @@
           "type": "VariableDeclaration",
           "id": {
             "type": "Identifier",
-            "name": "__tmp16__",
+            "name": "__tmp21__",
             "_meta": {},
             "loc": {
               "start": {
@@ -1210,6 +1210,96 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
+                                "name": "__tmp4__",
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 64
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "init": {
+                                "type": "MemberAccess",
+                                "object": {
+                                  "type": "Identifier",
+                                  "name": "__tmp3__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 64
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "property": {
+                                  "type": "Identifier",
+                                  "name": "noWrap",
+                                  "_meta": {
+                                    "_extra": {
+                                      "start": 348,
+                                      "end": 354
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 22
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 28
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "computed": false,
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 64
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "cloned": false,
+                              "varType": {
+                                "type": "DynamicType",
+                                "id": null,
+                                "_meta": {}
+                              },
+                              "_meta": {},
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 15
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 64
+                                },
+                                "sourcefile": "tmp.js"
+                              }
+                            },
+                            {
+                              "type": "VariableDeclaration",
+                              "id": {
+                                "type": "Identifier",
                                 "name": "noWrap",
                                 "_meta": {
                                   "_extra": {
@@ -1232,10 +1322,11 @@
                               "init": {
                                 "type": "ConditionalExpression",
                                 "test": {
-                                  "type": "MemberAccess",
-                                  "object": {
+                                  "type": "BinaryExpression",
+                                  "operator": "===",
+                                  "left": {
                                     "type": "Identifier",
-                                    "name": "__tmp3__",
+                                    "name": "__tmp4__",
                                     "_meta": {},
                                     "loc": {
                                       "start": {
@@ -1249,28 +1340,40 @@
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 348,
-                                        "end": 354
+                                  "right": {
+                                    "type": "UnaryExpression",
+                                    "operator": "void",
+                                    "argument": {
+                                      "type": "Literal",
+                                      "value": 0,
+                                      "literalType": "number",
+                                      "_meta": {},
+                                      "loc": {
+                                        "start": {
+                                          "line": 16,
+                                          "column": 15
+                                        },
+                                        "end": {
+                                          "line": 16,
+                                          "column": 64
+                                        },
+                                        "sourcefile": "tmp.js"
                                       }
                                     },
+                                    "isSuffix": false,
+                                    "_meta": {},
                                     "loc": {
                                       "start": {
                                         "line": 16,
-                                        "column": 22
+                                        "column": 15
                                       },
                                       "end": {
                                         "line": 16,
-                                        "column": 28
+                                        "column": 64
                                       },
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "computed": false,
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -1285,59 +1388,6 @@
                                   }
                                 },
                                 "consequent": {
-                                  "type": "MemberAccess",
-                                  "object": {
-                                    "type": "Identifier",
-                                    "name": "__tmp3__",
-                                    "_meta": {},
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 15
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 64
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 348,
-                                        "end": 354
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 22
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 28
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "computed": false,
-                                  "_meta": {},
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 64
-                                    },
-                                    "sourcefile": "tmp.js"
-                                  }
-                                },
-                                "alternative": {
                                   "type": "Literal",
                                   "value": true,
                                   "literalType": "boolean",
@@ -1355,6 +1405,22 @@
                                     "end": {
                                       "line": 16,
                                       "column": 35
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "alternative": {
+                                  "type": "Identifier",
+                                  "name": "__tmp4__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 64
                                     },
                                     "sourcefile": "tmp.js"
                                   }
@@ -2533,7 +2599,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp4__",
+                                "name": "__tmp5__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -2613,7 +2679,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp4__",
+                                  "name": "__tmp5__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -2707,7 +2773,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp5__",
+                                "name": "__tmp6__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -2830,7 +2896,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp5__",
+                                  "name": "__tmp6__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -2902,6 +2968,96 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
+                                "name": "__tmp7__",
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "init": {
+                                "type": "MemberAccess",
+                                "object": {
+                                  "type": "Identifier",
+                                  "name": "__tmp6__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 71
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "property": {
+                                  "type": "Identifier",
+                                  "name": "noWrap",
+                                  "_meta": {
+                                    "_extra": {
+                                      "start": 711,
+                                      "end": 717
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 22
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 28
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "computed": false,
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "cloned": false,
+                              "varType": {
+                                "type": "DynamicType",
+                                "id": null,
+                                "_meta": {}
+                              },
+                              "_meta": {},
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 15
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 71
+                                },
+                                "sourcefile": "tmp.js"
+                              }
+                            },
+                            {
+                              "type": "VariableDeclaration",
+                              "id": {
+                                "type": "Identifier",
                                 "name": "noWrap",
                                 "_meta": {
                                   "_extra": {
@@ -2924,10 +3080,11 @@
                               "init": {
                                 "type": "ConditionalExpression",
                                 "test": {
-                                  "type": "MemberAccess",
-                                  "object": {
+                                  "type": "BinaryExpression",
+                                  "operator": "===",
+                                  "left": {
                                     "type": "Identifier",
-                                    "name": "__tmp5__",
+                                    "name": "__tmp7__",
                                     "_meta": {},
                                     "loc": {
                                       "start": {
@@ -2941,28 +3098,40 @@
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 711,
-                                        "end": 717
+                                  "right": {
+                                    "type": "UnaryExpression",
+                                    "operator": "void",
+                                    "argument": {
+                                      "type": "Literal",
+                                      "value": 0,
+                                      "literalType": "number",
+                                      "_meta": {},
+                                      "loc": {
+                                        "start": {
+                                          "line": 27,
+                                          "column": 15
+                                        },
+                                        "end": {
+                                          "line": 27,
+                                          "column": 71
+                                        },
+                                        "sourcefile": "tmp.js"
                                       }
                                     },
+                                    "isSuffix": false,
+                                    "_meta": {},
                                     "loc": {
                                       "start": {
                                         "line": 27,
-                                        "column": 22
+                                        "column": 15
                                       },
                                       "end": {
                                         "line": 27,
-                                        "column": 28
+                                        "column": 71
                                       },
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "computed": false,
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -2977,59 +3146,6 @@
                                   }
                                 },
                                 "consequent": {
-                                  "type": "MemberAccess",
-                                  "object": {
-                                    "type": "Identifier",
-                                    "name": "__tmp5__",
-                                    "_meta": {},
-                                    "loc": {
-                                      "start": {
-                                        "line": 27,
-                                        "column": 15
-                                      },
-                                      "end": {
-                                        "line": 27,
-                                        "column": 71
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 711,
-                                        "end": 717
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 27,
-                                        "column": 22
-                                      },
-                                      "end": {
-                                        "line": 27,
-                                        "column": 28
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "computed": false,
-                                  "_meta": {},
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 71
-                                    },
-                                    "sourcefile": "tmp.js"
-                                  }
-                                },
-                                "alternative": {
                                   "type": "Literal",
                                   "value": true,
                                   "literalType": "boolean",
@@ -3047,6 +3163,22 @@
                                     "end": {
                                       "line": 27,
                                       "column": 35
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "alternative": {
+                                  "type": "Identifier",
+                                  "name": "__tmp7__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 71
                                     },
                                     "sourcefile": "tmp.js"
                                   }
@@ -3108,7 +3240,7 @@
                               },
                               "init": {
                                 "type": "Identifier",
-                                "name": "__tmp5__",
+                                "name": "__tmp6__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -4225,7 +4357,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp6__",
+                                "name": "__tmp8__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -4305,7 +4437,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp6__",
+                                  "name": "__tmp8__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -4399,7 +4531,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp7__",
+                                "name": "__tmp9__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -4522,7 +4654,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp7__",
+                                  "name": "__tmp9__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -4594,6 +4726,96 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
+                                "name": "__tmp10__",
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 38,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 38,
+                                    "column": 64
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "init": {
+                                "type": "MemberAccess",
+                                "object": {
+                                  "type": "Identifier",
+                                  "name": "__tmp9__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 38,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 38,
+                                      "column": 64
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "property": {
+                                  "type": "Identifier",
+                                  "name": "noWrap",
+                                  "_meta": {
+                                    "_extra": {
+                                      "start": 1084,
+                                      "end": 1090
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 38,
+                                      "column": 22
+                                    },
+                                    "end": {
+                                      "line": 38,
+                                      "column": 28
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "computed": false,
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 38,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 38,
+                                    "column": 64
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "cloned": false,
+                              "varType": {
+                                "type": "DynamicType",
+                                "id": null,
+                                "_meta": {}
+                              },
+                              "_meta": {},
+                              "loc": {
+                                "start": {
+                                  "line": 38,
+                                  "column": 15
+                                },
+                                "end": {
+                                  "line": 38,
+                                  "column": 64
+                                },
+                                "sourcefile": "tmp.js"
+                              }
+                            },
+                            {
+                              "type": "VariableDeclaration",
+                              "id": {
+                                "type": "Identifier",
                                 "name": "noWrap",
                                 "_meta": {
                                   "_extra": {
@@ -4616,10 +4838,11 @@
                               "init": {
                                 "type": "ConditionalExpression",
                                 "test": {
-                                  "type": "MemberAccess",
-                                  "object": {
+                                  "type": "BinaryExpression",
+                                  "operator": "===",
+                                  "left": {
                                     "type": "Identifier",
-                                    "name": "__tmp7__",
+                                    "name": "__tmp10__",
                                     "_meta": {},
                                     "loc": {
                                       "start": {
@@ -4633,28 +4856,40 @@
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1084,
-                                        "end": 1090
+                                  "right": {
+                                    "type": "UnaryExpression",
+                                    "operator": "void",
+                                    "argument": {
+                                      "type": "Literal",
+                                      "value": 0,
+                                      "literalType": "number",
+                                      "_meta": {},
+                                      "loc": {
+                                        "start": {
+                                          "line": 38,
+                                          "column": 15
+                                        },
+                                        "end": {
+                                          "line": 38,
+                                          "column": 64
+                                        },
+                                        "sourcefile": "tmp.js"
                                       }
                                     },
+                                    "isSuffix": false,
+                                    "_meta": {},
                                     "loc": {
                                       "start": {
                                         "line": 38,
-                                        "column": 22
+                                        "column": 15
                                       },
                                       "end": {
                                         "line": 38,
-                                        "column": 28
+                                        "column": 64
                                       },
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "computed": false,
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -4669,59 +4904,6 @@
                                   }
                                 },
                                 "consequent": {
-                                  "type": "MemberAccess",
-                                  "object": {
-                                    "type": "Identifier",
-                                    "name": "__tmp7__",
-                                    "_meta": {},
-                                    "loc": {
-                                      "start": {
-                                        "line": 38,
-                                        "column": 15
-                                      },
-                                      "end": {
-                                        "line": 38,
-                                        "column": 64
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1084,
-                                        "end": 1090
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 38,
-                                        "column": 22
-                                      },
-                                      "end": {
-                                        "line": 38,
-                                        "column": 28
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "computed": false,
-                                  "_meta": {},
-                                  "loc": {
-                                    "start": {
-                                      "line": 38,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 38,
-                                      "column": 64
-                                    },
-                                    "sourcefile": "tmp.js"
-                                  }
-                                },
-                                "alternative": {
                                   "type": "Literal",
                                   "value": true,
                                   "literalType": "boolean",
@@ -4739,6 +4921,22 @@
                                     "end": {
                                       "line": 38,
                                       "column": 35
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "alternative": {
+                                  "type": "Identifier",
+                                  "name": "__tmp10__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 38,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 38,
+                                      "column": 64
                                     },
                                     "sourcefile": "tmp.js"
                                   }
@@ -4800,7 +4998,7 @@
                               },
                               "init": {
                                 "type": "Identifier",
-                                "name": "__tmp7__",
+                                "name": "__tmp9__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -5960,7 +6158,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp8__",
+                                "name": "__tmp11__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -6040,7 +6238,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp8__",
+                                  "name": "__tmp11__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -6134,7 +6332,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp9__",
+                                "name": "__tmp12__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -6257,7 +6455,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp9__",
+                                  "name": "__tmp12__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -6329,6 +6527,96 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
+                                "name": "__tmp13__",
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 49,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 49,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "init": {
+                                "type": "MemberAccess",
+                                "object": {
+                                  "type": "Identifier",
+                                  "name": "__tmp12__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 49,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 49,
+                                      "column": 71
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "property": {
+                                  "type": "Identifier",
+                                  "name": "noWrap",
+                                  "_meta": {
+                                    "_extra": {
+                                      "start": 1487,
+                                      "end": 1493
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 49,
+                                      "column": 22
+                                    },
+                                    "end": {
+                                      "line": 49,
+                                      "column": 28
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "computed": false,
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 49,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 49,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "cloned": false,
+                              "varType": {
+                                "type": "DynamicType",
+                                "id": null,
+                                "_meta": {}
+                              },
+                              "_meta": {},
+                              "loc": {
+                                "start": {
+                                  "line": 49,
+                                  "column": 15
+                                },
+                                "end": {
+                                  "line": 49,
+                                  "column": 71
+                                },
+                                "sourcefile": "tmp.js"
+                              }
+                            },
+                            {
+                              "type": "VariableDeclaration",
+                              "id": {
+                                "type": "Identifier",
                                 "name": "noWrap",
                                 "_meta": {
                                   "_extra": {
@@ -6351,10 +6639,11 @@
                               "init": {
                                 "type": "ConditionalExpression",
                                 "test": {
-                                  "type": "MemberAccess",
-                                  "object": {
+                                  "type": "BinaryExpression",
+                                  "operator": "===",
+                                  "left": {
                                     "type": "Identifier",
-                                    "name": "__tmp9__",
+                                    "name": "__tmp13__",
                                     "_meta": {},
                                     "loc": {
                                       "start": {
@@ -6368,28 +6657,40 @@
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1487,
-                                        "end": 1493
+                                  "right": {
+                                    "type": "UnaryExpression",
+                                    "operator": "void",
+                                    "argument": {
+                                      "type": "Literal",
+                                      "value": 0,
+                                      "literalType": "number",
+                                      "_meta": {},
+                                      "loc": {
+                                        "start": {
+                                          "line": 49,
+                                          "column": 15
+                                        },
+                                        "end": {
+                                          "line": 49,
+                                          "column": 71
+                                        },
+                                        "sourcefile": "tmp.js"
                                       }
                                     },
+                                    "isSuffix": false,
+                                    "_meta": {},
                                     "loc": {
                                       "start": {
                                         "line": 49,
-                                        "column": 22
+                                        "column": 15
                                       },
                                       "end": {
                                         "line": 49,
-                                        "column": 28
+                                        "column": 71
                                       },
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "computed": false,
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -6404,59 +6705,6 @@
                                   }
                                 },
                                 "consequent": {
-                                  "type": "MemberAccess",
-                                  "object": {
-                                    "type": "Identifier",
-                                    "name": "__tmp9__",
-                                    "_meta": {},
-                                    "loc": {
-                                      "start": {
-                                        "line": 49,
-                                        "column": 15
-                                      },
-                                      "end": {
-                                        "line": 49,
-                                        "column": 71
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1487,
-                                        "end": 1493
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 49,
-                                        "column": 22
-                                      },
-                                      "end": {
-                                        "line": 49,
-                                        "column": 28
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "computed": false,
-                                  "_meta": {},
-                                  "loc": {
-                                    "start": {
-                                      "line": 49,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 49,
-                                      "column": 71
-                                    },
-                                    "sourcefile": "tmp.js"
-                                  }
-                                },
-                                "alternative": {
                                   "type": "Literal",
                                   "value": true,
                                   "literalType": "boolean",
@@ -6474,6 +6722,22 @@
                                     "end": {
                                       "line": 49,
                                       "column": 35
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "alternative": {
+                                  "type": "Identifier",
+                                  "name": "__tmp13__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 49,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 49,
+                                      "column": 71
                                     },
                                     "sourcefile": "tmp.js"
                                   }
@@ -6535,7 +6799,7 @@
                               },
                               "init": {
                                 "type": "Identifier",
-                                "name": "__tmp9__",
+                                "name": "__tmp12__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -7652,7 +7916,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp10__",
+                                "name": "__tmp14__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -7732,7 +7996,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp10__",
+                                  "name": "__tmp14__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -7826,7 +8090,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp11__",
+                                "name": "__tmp15__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -7949,7 +8213,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp11__",
+                                  "name": "__tmp15__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -8021,6 +8285,96 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
+                                "name": "__tmp16__",
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 60,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 60,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "init": {
+                                "type": "MemberAccess",
+                                "object": {
+                                  "type": "Identifier",
+                                  "name": "__tmp15__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 60,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 60,
+                                      "column": 71
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "property": {
+                                  "type": "Identifier",
+                                  "name": "noWrap",
+                                  "_meta": {
+                                    "_extra": {
+                                      "start": 1859,
+                                      "end": 1865
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 60,
+                                      "column": 22
+                                    },
+                                    "end": {
+                                      "line": 60,
+                                      "column": 28
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "computed": false,
+                                "_meta": {},
+                                "loc": {
+                                  "start": {
+                                    "line": 60,
+                                    "column": 15
+                                  },
+                                  "end": {
+                                    "line": 60,
+                                    "column": 71
+                                  },
+                                  "sourcefile": "tmp.js"
+                                }
+                              },
+                              "cloned": false,
+                              "varType": {
+                                "type": "DynamicType",
+                                "id": null,
+                                "_meta": {}
+                              },
+                              "_meta": {},
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 15
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 71
+                                },
+                                "sourcefile": "tmp.js"
+                              }
+                            },
+                            {
+                              "type": "VariableDeclaration",
+                              "id": {
+                                "type": "Identifier",
                                 "name": "noWrap",
                                 "_meta": {
                                   "_extra": {
@@ -8043,10 +8397,11 @@
                               "init": {
                                 "type": "ConditionalExpression",
                                 "test": {
-                                  "type": "MemberAccess",
-                                  "object": {
+                                  "type": "BinaryExpression",
+                                  "operator": "===",
+                                  "left": {
                                     "type": "Identifier",
-                                    "name": "__tmp11__",
+                                    "name": "__tmp16__",
                                     "_meta": {},
                                     "loc": {
                                       "start": {
@@ -8060,28 +8415,40 @@
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1859,
-                                        "end": 1865
+                                  "right": {
+                                    "type": "UnaryExpression",
+                                    "operator": "void",
+                                    "argument": {
+                                      "type": "Literal",
+                                      "value": 0,
+                                      "literalType": "number",
+                                      "_meta": {},
+                                      "loc": {
+                                        "start": {
+                                          "line": 60,
+                                          "column": 15
+                                        },
+                                        "end": {
+                                          "line": 60,
+                                          "column": 71
+                                        },
+                                        "sourcefile": "tmp.js"
                                       }
                                     },
+                                    "isSuffix": false,
+                                    "_meta": {},
                                     "loc": {
                                       "start": {
                                         "line": 60,
-                                        "column": 22
+                                        "column": 15
                                       },
                                       "end": {
                                         "line": 60,
-                                        "column": 28
+                                        "column": 71
                                       },
                                       "sourcefile": "tmp.js"
                                     }
                                   },
-                                  "computed": false,
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -8096,59 +8463,6 @@
                                   }
                                 },
                                 "consequent": {
-                                  "type": "MemberAccess",
-                                  "object": {
-                                    "type": "Identifier",
-                                    "name": "__tmp11__",
-                                    "_meta": {},
-                                    "loc": {
-                                      "start": {
-                                        "line": 60,
-                                        "column": 15
-                                      },
-                                      "end": {
-                                        "line": 60,
-                                        "column": 71
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "property": {
-                                    "type": "Identifier",
-                                    "name": "noWrap",
-                                    "_meta": {
-                                      "_extra": {
-                                        "start": 1859,
-                                        "end": 1865
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 60,
-                                        "column": 22
-                                      },
-                                      "end": {
-                                        "line": 60,
-                                        "column": 28
-                                      },
-                                      "sourcefile": "tmp.js"
-                                    }
-                                  },
-                                  "computed": false,
-                                  "_meta": {},
-                                  "loc": {
-                                    "start": {
-                                      "line": 60,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 60,
-                                      "column": 71
-                                    },
-                                    "sourcefile": "tmp.js"
-                                  }
-                                },
-                                "alternative": {
                                   "type": "Literal",
                                   "value": true,
                                   "literalType": "boolean",
@@ -8166,6 +8480,22 @@
                                     "end": {
                                       "line": 60,
                                       "column": 35
+                                    },
+                                    "sourcefile": "tmp.js"
+                                  }
+                                },
+                                "alternative": {
+                                  "type": "Identifier",
+                                  "name": "__tmp16__",
+                                  "_meta": {},
+                                  "loc": {
+                                    "start": {
+                                      "line": 60,
+                                      "column": 15
+                                    },
+                                    "end": {
+                                      "line": 60,
+                                      "column": 71
                                     },
                                     "sourcefile": "tmp.js"
                                   }
@@ -8227,7 +8557,7 @@
                               },
                               "init": {
                                 "type": "Identifier",
-                                "name": "__tmp11__",
+                                "name": "__tmp15__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -9364,7 +9694,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp12__",
+                                "name": "__tmp17__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -9444,7 +9774,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp12__",
+                                  "name": "__tmp17__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -9538,7 +9868,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp13__",
+                                "name": "__tmp18__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -9661,7 +9991,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp13__",
+                                  "name": "__tmp18__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -9756,7 +10086,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp13__",
+                                  "name": "__tmp18__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -9851,7 +10181,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp13__",
+                                  "name": "__tmp18__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -10555,7 +10885,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp14__",
+                                "name": "__tmp19__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -10635,7 +10965,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp14__",
+                                  "name": "__tmp19__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -10729,7 +11059,7 @@
                               "type": "VariableDeclaration",
                               "id": {
                                 "type": "Identifier",
-                                "name": "__tmp15__",
+                                "name": "__tmp20__",
                                 "_meta": {},
                                 "loc": {
                                   "start": {
@@ -10852,7 +11182,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp15__",
+                                  "name": "__tmp20__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -10947,7 +11277,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp15__",
+                                  "name": "__tmp20__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -11042,7 +11372,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp15__",
+                                  "name": "__tmp20__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -11137,7 +11467,7 @@
                                 "type": "MemberAccess",
                                 "object": {
                                   "type": "Identifier",
-                                  "name": "__tmp15__",
+                                  "name": "__tmp20__",
                                   "_meta": {},
                                   "loc": {
                                     "start": {
@@ -12231,7 +12561,7 @@
           "type": "ExportStatement",
           "argument": {
             "type": "Identifier",
-            "name": "__tmp16__",
+            "name": "__tmp21__",
             "_meta": {},
             "loc": {
               "start": {

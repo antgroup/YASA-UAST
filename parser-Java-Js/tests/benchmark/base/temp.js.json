@@ -20428,6 +20428,162 @@
                 "type": "VariableDeclaration",
                 "id": {
                   "type": "Identifier",
+                  "name": "__tmp8__",
+                  "_meta": {},
+                  "loc": {
+                    "start": {
+                      "line": 284,
+                      "column": 3
+                    },
+                    "end": {
+                      "line": 291,
+                      "column": 4
+                    },
+                    "sourcefile": "temp.js"
+                  }
+                },
+                "init": {
+                  "type": "ConditionalExpression",
+                  "test": {
+                    "type": "BinaryExpression",
+                    "operator": "===",
+                    "left": {
+                      "type": "Identifier",
+                      "name": "__tmp7__",
+                      "_meta": {},
+                      "loc": {
+                        "start": {
+                          "line": 284,
+                          "column": 22
+                        },
+                        "end": {
+                          "line": 284,
+                          "column": 36
+                        },
+                        "sourcefile": "temp.js"
+                      }
+                    },
+                    "right": {
+                      "type": "UnaryExpression",
+                      "operator": "void",
+                      "argument": {
+                        "type": "Literal",
+                        "value": 0,
+                        "literalType": "number",
+                        "_meta": {},
+                        "loc": {
+                          "start": {
+                            "line": 284,
+                            "column": 3
+                          },
+                          "end": {
+                            "line": 291,
+                            "column": 4
+                          },
+                          "sourcefile": "temp.js"
+                        }
+                      },
+                      "isSuffix": false,
+                      "_meta": {},
+                      "loc": {
+                        "start": {
+                          "line": 284,
+                          "column": 3
+                        },
+                        "end": {
+                          "line": 291,
+                          "column": 4
+                        },
+                        "sourcefile": "temp.js"
+                      }
+                    },
+                    "_meta": {},
+                    "loc": {
+                      "start": {
+                        "line": 284,
+                        "column": 3
+                      },
+                      "end": {
+                        "line": 291,
+                        "column": 4
+                      },
+                      "sourcefile": "temp.js"
+                    }
+                  },
+                  "consequent": {
+                    "type": "ObjectExpression",
+                    "properties": [],
+                    "id": null,
+                    "_meta": {
+                      "_extra": {
+                        "start": 9412,
+                        "end": 9414
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 284,
+                        "column": 34
+                      },
+                      "end": {
+                        "line": 284,
+                        "column": 36
+                      },
+                      "sourcefile": "temp.js"
+                    }
+                  },
+                  "alternative": {
+                    "type": "Identifier",
+                    "name": "__tmp7__",
+                    "_meta": {},
+                    "loc": {
+                      "start": {
+                        "line": 284,
+                        "column": 22
+                      },
+                      "end": {
+                        "line": 284,
+                        "column": 36
+                      },
+                      "sourcefile": "temp.js"
+                    }
+                  },
+                  "_meta": {},
+                  "loc": {
+                    "start": {
+                      "line": 284,
+                      "column": 3
+                    },
+                    "end": {
+                      "line": 291,
+                      "column": 4
+                    },
+                    "sourcefile": "temp.js"
+                  }
+                },
+                "cloned": false,
+                "varType": {
+                  "type": "DynamicType",
+                  "id": null,
+                  "_meta": {}
+                },
+                "_meta": {},
+                "loc": {
+                  "start": {
+                    "line": 284,
+                    "column": 3
+                  },
+                  "end": {
+                    "line": 291,
+                    "column": 4
+                  },
+                  "sourcefile": "temp.js"
+                }
+              },
+              {
+                "type": "VariableDeclaration",
+                "id": {
+                  "type": "Identifier",
                   "name": "force",
                   "_meta": {
                     "_extra": {
@@ -20450,61 +20606,8 @@
                 "init": {
                   "type": "MemberAccess",
                   "object": {
-                    "type": "ConditionalExpression",
-                    "test": {
-                      "type": "Identifier",
-                      "name": "__tmp7__",
-                      "_meta": {},
-                      "loc": {
-                        "start": {
-                          "line": 284,
-                          "column": 22
-                        },
-                        "end": {
-                          "line": 284,
-                          "column": 36
-                        },
-                        "sourcefile": "temp.js"
-                      }
-                    },
-                    "consequent": {
-                      "type": "Identifier",
-                      "name": "__tmp7__",
-                      "_meta": {},
-                      "loc": {
-                        "start": {
-                          "line": 284,
-                          "column": 22
-                        },
-                        "end": {
-                          "line": 284,
-                          "column": 36
-                        },
-                        "sourcefile": "temp.js"
-                      }
-                    },
-                    "alternative": {
-                      "type": "ObjectExpression",
-                      "properties": [],
-                      "id": null,
-                      "_meta": {
-                        "_extra": {
-                          "start": 9412,
-                          "end": 9414
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 284,
-                          "column": 34
-                        },
-                        "end": {
-                          "line": 284,
-                          "column": 36
-                        },
-                        "sourcefile": "temp.js"
-                      }
-                    },
+                    "type": "Identifier",
+                    "name": "__tmp8__",
                     "_meta": {},
                     "loc": {
                       "start": {
