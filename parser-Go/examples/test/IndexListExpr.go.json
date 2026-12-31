@@ -327,19 +327,7 @@
                                     "ReceiveCls": "",
                                     "type": {
                                       "_meta": {},
-                                      "computed": true,
-                                      "loc": {
-                                        "end": {
-                                          "column": 19,
-                                          "line": 12
-                                        },
-                                        "sourcefile": "examples/test/IndexListExpr.go",
-                                        "start": {
-                                          "column": 10,
-                                          "line": 12
-                                        }
-                                      },
-                                      "object": {
+                                      "id": {
                                         "_meta": {},
                                         "loc": {
                                           "end": {
@@ -355,10 +343,23 @@
                                         "name": "Map",
                                         "type": "Identifier"
                                       },
-                                      "property": {
-                                        "_meta": {},
-                                        "expressions": [
-                                          {
+                                      "loc": {
+                                        "end": {
+                                          "column": 19,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/test/IndexListExpr.go",
+                                        "start": {
+                                          "column": 10,
+                                          "line": 12
+                                        }
+                                      },
+                                      "scope": null,
+                                      "type": "ScopedType",
+                                      "typeArguments": [
+                                        {
+                                          "_meta": {},
+                                          "id": {
                                             "_meta": {},
                                             "loc": {
                                               "end": {
@@ -374,7 +375,24 @@
                                             "name": "K",
                                             "type": "Identifier"
                                           },
-                                          {
+                                          "loc": {
+                                            "end": {
+                                              "column": 15,
+                                              "line": 12
+                                            },
+                                            "sourcefile": "examples/test/IndexListExpr.go",
+                                            "start": {
+                                              "column": 14,
+                                              "line": 12
+                                            }
+                                          },
+                                          "scope": null,
+                                          "type": "ScopedType",
+                                          "typeArguments": null
+                                        },
+                                        {
+                                          "_meta": {},
+                                          "id": {
                                             "_meta": {},
                                             "loc": {
                                               "end": {
@@ -389,12 +407,23 @@
                                             },
                                             "name": "V",
                                             "type": "Identifier"
-                                          }
-                                        ],
-                                        "loc": null,
-                                        "type": "Sequence"
-                                      },
-                                      "type": "MemberAccess"
+                                          },
+                                          "loc": {
+                                            "end": {
+                                              "column": 18,
+                                              "line": 12
+                                            },
+                                            "sourcefile": "examples/test/IndexListExpr.go",
+                                            "start": {
+                                              "column": 17,
+                                              "line": 12
+                                            }
+                                          },
+                                          "scope": null,
+                                          "type": "ScopedType",
+                                          "typeArguments": null
+                                        }
+                                      ]
                                     }
                                   },
                                   "loc": {
@@ -492,19 +521,7 @@
                                 "type": "VariableDeclaration",
                                 "varType": {
                                   "_meta": {},
-                                  "computed": true,
-                                  "loc": {
-                                    "end": {
-                                      "column": 19,
-                                      "line": 12
-                                    },
-                                    "sourcefile": "examples/test/IndexListExpr.go",
-                                    "start": {
-                                      "column": 10,
-                                      "line": 12
-                                    }
-                                  },
-                                  "object": {
+                                  "id": {
                                     "_meta": {},
                                     "loc": {
                                       "end": {
@@ -520,10 +537,23 @@
                                     "name": "Map",
                                     "type": "Identifier"
                                   },
-                                  "property": {
-                                    "_meta": {},
-                                    "expressions": [
-                                      {
+                                  "loc": {
+                                    "end": {
+                                      "column": 19,
+                                      "line": 12
+                                    },
+                                    "sourcefile": "examples/test/IndexListExpr.go",
+                                    "start": {
+                                      "column": 10,
+                                      "line": 12
+                                    }
+                                  },
+                                  "scope": null,
+                                  "type": "ScopedType",
+                                  "typeArguments": [
+                                    {
+                                      "_meta": {},
+                                      "id": {
                                         "_meta": {},
                                         "loc": {
                                           "end": {
@@ -539,7 +569,24 @@
                                         "name": "K",
                                         "type": "Identifier"
                                       },
-                                      {
+                                      "loc": {
+                                        "end": {
+                                          "column": 15,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/test/IndexListExpr.go",
+                                        "start": {
+                                          "column": 14,
+                                          "line": 12
+                                        }
+                                      },
+                                      "scope": null,
+                                      "type": "ScopedType",
+                                      "typeArguments": null
+                                    },
+                                    {
+                                      "_meta": {},
+                                      "id": {
                                         "_meta": {},
                                         "loc": {
                                           "end": {
@@ -554,12 +601,23 @@
                                         },
                                         "name": "V",
                                         "type": "Identifier"
-                                      }
-                                    ],
-                                    "loc": null,
-                                    "type": "Sequence"
-                                  },
-                                  "type": "MemberAccess"
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 18,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/test/IndexListExpr.go",
+                                        "start": {
+                                          "column": 17,
+                                          "line": 12
+                                        }
+                                      },
+                                      "scope": null,
+                                      "type": "ScopedType",
+                                      "typeArguments": null
+                                    }
+                                  ]
                                 },
                                 "variableParam": false
                               },
@@ -575,19 +633,7 @@
                                       "ReceiveCls": "",
                                       "type": {
                                         "_meta": {},
-                                        "computed": true,
-                                        "loc": {
-                                          "end": {
-                                            "column": 19,
-                                            "line": 12
-                                          },
-                                          "sourcefile": "examples/test/IndexListExpr.go",
-                                          "start": {
-                                            "column": 10,
-                                            "line": 12
-                                          }
-                                        },
-                                        "object": {
+                                        "id": {
                                           "_meta": {},
                                           "loc": {
                                             "end": {
@@ -603,10 +649,23 @@
                                           "name": "Map",
                                           "type": "Identifier"
                                         },
-                                        "property": {
-                                          "_meta": {},
-                                          "expressions": [
-                                            {
+                                        "loc": {
+                                          "end": {
+                                            "column": 19,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/test/IndexListExpr.go",
+                                          "start": {
+                                            "column": 10,
+                                            "line": 12
+                                          }
+                                        },
+                                        "scope": null,
+                                        "type": "ScopedType",
+                                        "typeArguments": [
+                                          {
+                                            "_meta": {},
+                                            "id": {
                                               "_meta": {},
                                               "loc": {
                                                 "end": {
@@ -622,7 +681,24 @@
                                               "name": "K",
                                               "type": "Identifier"
                                             },
-                                            {
+                                            "loc": {
+                                              "end": {
+                                                "column": 15,
+                                                "line": 12
+                                              },
+                                              "sourcefile": "examples/test/IndexListExpr.go",
+                                              "start": {
+                                                "column": 14,
+                                                "line": 12
+                                              }
+                                            },
+                                            "scope": null,
+                                            "type": "ScopedType",
+                                            "typeArguments": null
+                                          },
+                                          {
+                                            "_meta": {},
+                                            "id": {
                                               "_meta": {},
                                               "loc": {
                                                 "end": {
@@ -637,12 +713,23 @@
                                               },
                                               "name": "V",
                                               "type": "Identifier"
-                                            }
-                                          ],
-                                          "loc": null,
-                                          "type": "Sequence"
-                                        },
-                                        "type": "MemberAccess"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 18,
+                                                "line": 12
+                                              },
+                                              "sourcefile": "examples/test/IndexListExpr.go",
+                                              "start": {
+                                                "column": 17,
+                                                "line": 12
+                                              }
+                                            },
+                                            "scope": null,
+                                            "type": "ScopedType",
+                                            "typeArguments": null
+                                          }
+                                        ]
                                       }
                                     },
                                     "loc": {
@@ -783,19 +870,7 @@
                                   "ReceiveCls": "",
                                   "type": {
                                     "_meta": {},
-                                    "computed": true,
-                                    "loc": {
-                                      "end": {
-                                        "column": 19,
-                                        "line": 12
-                                      },
-                                      "sourcefile": "examples/test/IndexListExpr.go",
-                                      "start": {
-                                        "column": 10,
-                                        "line": 12
-                                      }
-                                    },
-                                    "object": {
+                                    "id": {
                                       "_meta": {},
                                       "loc": {
                                         "end": {
@@ -811,10 +886,23 @@
                                       "name": "Map",
                                       "type": "Identifier"
                                     },
-                                    "property": {
-                                      "_meta": {},
-                                      "expressions": [
-                                        {
+                                    "loc": {
+                                      "end": {
+                                        "column": 19,
+                                        "line": 12
+                                      },
+                                      "sourcefile": "examples/test/IndexListExpr.go",
+                                      "start": {
+                                        "column": 10,
+                                        "line": 12
+                                      }
+                                    },
+                                    "scope": null,
+                                    "type": "ScopedType",
+                                    "typeArguments": [
+                                      {
+                                        "_meta": {},
+                                        "id": {
                                           "_meta": {},
                                           "loc": {
                                             "end": {
@@ -830,7 +918,24 @@
                                           "name": "K",
                                           "type": "Identifier"
                                         },
-                                        {
+                                        "loc": {
+                                          "end": {
+                                            "column": 15,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/test/IndexListExpr.go",
+                                          "start": {
+                                            "column": 14,
+                                            "line": 12
+                                          }
+                                        },
+                                        "scope": null,
+                                        "type": "ScopedType",
+                                        "typeArguments": null
+                                      },
+                                      {
+                                        "_meta": {},
+                                        "id": {
                                           "_meta": {},
                                           "loc": {
                                             "end": {
@@ -845,12 +950,23 @@
                                           },
                                           "name": "V",
                                           "type": "Identifier"
-                                        }
-                                      ],
-                                      "loc": null,
-                                      "type": "Sequence"
-                                    },
-                                    "type": "MemberAccess"
+                                        },
+                                        "loc": {
+                                          "end": {
+                                            "column": 18,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/test/IndexListExpr.go",
+                                          "start": {
+                                            "column": 17,
+                                            "line": 12
+                                          }
+                                        },
+                                        "scope": null,
+                                        "type": "ScopedType",
+                                        "typeArguments": null
+                                      }
+                                    ]
                                   }
                                 },
                                 "loc": {
@@ -956,19 +1072,7 @@
                     "_meta": {},
                     "element": {
                       "_meta": {},
-                      "computed": true,
-                      "loc": {
-                        "end": {
-                          "column": 46,
-                          "line": 11
-                        },
-                        "sourcefile": "examples/test/IndexListExpr.go",
-                        "start": {
-                          "column": 37,
-                          "line": 11
-                        }
-                      },
-                      "object": {
+                      "id": {
                         "_meta": {},
                         "loc": {
                           "end": {
@@ -984,10 +1088,23 @@
                         "name": "Map",
                         "type": "Identifier"
                       },
-                      "property": {
-                        "_meta": {},
-                        "expressions": [
-                          {
+                      "loc": {
+                        "end": {
+                          "column": 46,
+                          "line": 11
+                        },
+                        "sourcefile": "examples/test/IndexListExpr.go",
+                        "start": {
+                          "column": 37,
+                          "line": 11
+                        }
+                      },
+                      "scope": null,
+                      "type": "ScopedType",
+                      "typeArguments": [
+                        {
+                          "_meta": {},
+                          "id": {
                             "_meta": {},
                             "loc": {
                               "end": {
@@ -1003,7 +1120,24 @@
                             "name": "K",
                             "type": "Identifier"
                           },
-                          {
+                          "loc": {
+                            "end": {
+                              "column": 42,
+                              "line": 11
+                            },
+                            "sourcefile": "examples/test/IndexListExpr.go",
+                            "start": {
+                              "column": 41,
+                              "line": 11
+                            }
+                          },
+                          "scope": null,
+                          "type": "ScopedType",
+                          "typeArguments": null
+                        },
+                        {
+                          "_meta": {},
+                          "id": {
                             "_meta": {},
                             "loc": {
                               "end": {
@@ -1018,12 +1152,23 @@
                             },
                             "name": "V",
                             "type": "Identifier"
-                          }
-                        ],
-                        "loc": null,
-                        "type": "Sequence"
-                      },
-                      "type": "MemberAccess"
+                          },
+                          "loc": {
+                            "end": {
+                              "column": 45,
+                              "line": 11
+                            },
+                            "sourcefile": "examples/test/IndexListExpr.go",
+                            "start": {
+                              "column": 44,
+                              "line": 11
+                            }
+                          },
+                          "scope": null,
+                          "type": "ScopedType",
+                          "typeArguments": null
+                        }
+                      ]
                     },
                     "id": null,
                     "kind": "pointer",
