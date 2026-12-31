@@ -122,18 +122,19 @@ class UASTTransformer(ast.NodeTransformer):
         )
 
     @staticmethod
-    def _is_dataclass_decorated(node):
-        """检查 ClassDef 是否有 @dataclass 装饰器"""
+    def _dataclass_init_option(node):
+        """返回 dataclass 是否生成构造函数，非 dataclass 返回 None。"""
         for decorator in node.decorator_list:
             if isinstance(decorator, ast.Name) and decorator.id == 'dataclass':
                 return True
             if isinstance(decorator, ast.Call):
                 func = decorator.func
-                if isinstance(func, ast.Name) and func.id == 'dataclass':
-                    return True
-                if isinstance(func, ast.Attribute) and func.attr == 'dataclass':
-                    return True
-        return False
+                if ((isinstance(func, ast.Name) and func.id == 'dataclass') or
+                        (isinstance(func, ast.Attribute) and func.attr == 'dataclass')):
+                    # 只识别显式的 init=False，不求值其他表达式。
+                    return not any(kw.arg == 'init' and isinstance(kw.value, ast.Constant)
+                                   and kw.value.value is False for kw in decorator.keywords)
+        return None
 
     def _range_stmt(self, key=None, value=None, right=None, body=None):
         return UNode.RangeStatement(
@@ -499,7 +500,8 @@ class UASTTransformer(ast.NodeTransformer):
                                         self.sourcefile)
         body = []
         body_loc = None
-        if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):  # 如果classDef中只有一句pass，默认加上一个__init__函数
+        dataclass_init = self._dataclass_init_option(node)
+        if dataclass_init is not False and len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
             fdef = self._function_def(
                 [],
                 None,
@@ -541,7 +543,7 @@ class UASTTransformer(ast.NodeTransformer):
 
             # @dataclass 类：合成 __init__，将字段声明映射为构造参数和 self.x = x 赋值
             has_init = any(isinstance(s, ast.FunctionDef) and s.name == '__init__' for s in node.body)
-            if not has_init and self._is_dataclass_decorated(node):
+            if not has_init and dataclass_init:
                 fields = [(s.target.id, s.annotation, s)
                           for s in node.body
                           if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name)]
