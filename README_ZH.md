@@ -41,6 +41,8 @@ UAST（Unified Abstract Syntax Tree）是一种面向多语言程序分析的中
 参与代码贡献，详见[CONTRIBUTION](https://www.yuque.com/u22090306/bebf6g/rgm1xmoa38wlfxzc)
 
 # 资源链接
+[Go 原生 CLI 多文件解析实战](parser-Go/docs/multi-file.md)
+
 [官方文档](https://www.yuque.com/u22090306/bebf6g)
 [社区活动](https://www.yuque.com/u22090306/bebf6g/fn1rauxwtp7z0l1u)
 
