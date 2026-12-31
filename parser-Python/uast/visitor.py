@@ -643,72 +643,35 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_Eq(self, node):
         return "=="
 
+    def _statement_block(self, statements):
+        body = []
+        for stmt in statements:
+            result = self.visit(stmt)
+            if isinstance(result, list):
+                body.extend(result)
+            else:
+                body.append(self.packPos(stmt, result))
+        loc = None
+        if statements:
+            first, last = statements[0], statements[-1]
+            loc = UNode.SourceLocation(
+                UNode.Position(first.lineno, first.col_offset + 1),
+                UNode.Position(last.end_lineno, last.end_col_offset + 1),
+                self.sourcefile,
+            )
+        return UNode.ScopedStatement(loc, UNode.Meta(), body)
+
     def visit_If(self, node):
         test = self.packPos(node.test, self.visit(node.test))
-        cons_body = []
-        max_col = 0
-        min_col = sys.maxsize
-        for stmt in node.body:
-            max_col = max(max_col, stmt.end_col_offset)
-            min_col = min(min_col, stmt.col_offset)
-            unode = self.visit(stmt)
-            if isinstance(unode, list):
-                cons_body.extend(unode)
-            else:
-                cons_body.append(self.packPos(stmt, unode))
-        cons_body_loc = None
-        if len(node.body) > 0:
-            cons_body_loc = UNode.SourceLocation(UNode.Position(node.body[0].lineno, min_col),
-                                                 UNode.Position(node.body[-1].end_lineno, max_col), self.sourcefile)
-        consequent = UNode.ScopedStatement(cons_body_loc, UNode.Meta(), cons_body)
-
-        alter_body = []
-        max_col = 0
-        min_col = sys.maxsize
-        for stmt in node.orelse:
-            max_col = max(max_col, stmt.end_col_offset)
-            min_col = min(min_col, stmt.col_offset)
-            unode = self.visit(stmt)
-            if isinstance(unode, list):
-                alter_body.extend(unode)
-            else:
-                alter_body.append(self.packPos(stmt, unode))
-        if len(node.orelse) > 0:
-            alter_body_loc = UNode.SourceLocation(UNode.Position(node.orelse[0].lineno, min_col),
-                                                  UNode.Position(node.orelse[-1].end_lineno, max_col), self.sourcefile)
-            alternative = UNode.ScopedStatement(alter_body_loc, UNode.Meta(), alter_body)
-        else:
-            alternative = None
+        consequent = self._statement_block(node.body)
+        alternative = self._statement_block(node.orelse) if node.orelse else None
         return self.packPos(node,
                             UNode.IfStatement(UNode.SourceLocation(), UNode.Meta(), test, consequent, alternative))
 
     def visit_While(self, node):
-        bodys = []
-        if node.body:
-            col_offsets = [body.col_offset for body in node.body]
-            end_col_offsets = [body.end_col_offset for body in node.body]
-            min_col = min(col_offsets)
-            max_col = max(end_col_offsets)
-            body_loc = UNode.SourceLocation(
-                UNode.Position(node.body[0].lineno, min_col),
-                UNode.Position(node.body[-1].end_lineno, max_col),
-                self.sourcefile
-            )
-            # 处理 body
-            for body in node.body:
-                bodys.append(self.packPos(body, self.visit(body)))
-        else:
-            body_loc = UNode.SourceLocation()
-
-        return self.packPos(
-            node,
-            UNode.WhileStatement(
-                UNode.SourceLocation(),
-                UNode.Meta(),
-                self.packPos(node.test, self.visit(node.test)),
-                UNode.ScopedStatement(body_loc, UNode.Meta(), bodys)
-            )
-        )
+        test = self.packPos(node.test, self.visit(node.test))
+        body = self._statement_block(node.body)
+        return self.packPos(node, UNode.WhileStatement(UNode.SourceLocation(), UNode.Meta(), test, body))
 
     def visit_Gt(self, node):
         return ">"
@@ -749,22 +712,7 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_For(self, node):
         right = self.packPos(node.iter, self.visit(node.iter))
         value = self.packPos(node.target, self.visit(node.target))
-        max_col = 0
-        min_col = sys.maxsize
-        range_body = []
-        for stmt in node.body:
-            max_col = max(max_col, stmt.end_col_offset)
-            min_col = min(min_col, stmt.col_offset)
-            unode = self.visit(stmt)
-            if isinstance(unode, list):
-                range_body.extend(unode)
-            else:
-                range_body.append(self.packPos(stmt, unode))
-        range_body_loc = None
-        if len(node.body) > 0:
-            range_body_loc = UNode.SourceLocation(UNode.Position(node.body[0].lineno, min_col),
-                                                  UNode.Position(node.body[-1].end_lineno, max_col), self.sourcefile)
-        body = UNode.ScopedStatement(range_body_loc, UNode.Meta(), range_body)
+        body = self._statement_block(node.body)
         return self.packPos(node, self._range_stmt(value=value, right=right, body=body))
 
     def visit_Mod(self, node):
@@ -1134,44 +1082,11 @@ class UASTTransformer(ast.NodeTransformer):
         return "-"
 
     def visit_Try(self, node):
-        body = []
-        for stmt in node.body:
-            unode = self.visit(stmt)
-            if isinstance(unode, list):
-                body.extend(unode)
-            else:
-                body.append(self.packPos(stmt, unode))
-
-        handler_list = []
-        max_col = 0
-        min_col = sys.maxsize
-        for handler in node.handlers:
-            max_col = max(max_col, handler.end_col_offset)
-            min_col = min(min_col, handler.col_offset)
-            handler_list.append(self.packPos(handler, self.visit(handler)))
-        handler_loc = None
-        if len(node.handlers) > 0:
-            handler_loc = UNode.SourceLocation(UNode.Position(node.handlers[0].lineno, min_col),
-                                               UNode.Position(node.handlers[-1].end_lineno, max_col), self.sourcefile)
-
-        final_body = []
-        max_col = 0
-        min_col = sys.maxsize
-        final_loc = None
-        for final in node.finalbody:
-            max_col = max(max_col, final.end_col_offset)
-            min_col = min(min_col, final.col_offset)
-            final_body.append(self.packPos(final, self.visit(final)))
-        if len(node.finalbody) > 0:
-            final_loc = UNode.SourceLocation(UNode.Position(node.finalbody[0].lineno, min_col),
-                                             UNode.Position(node.finalbody[-1].end_lineno, max_col), self.sourcefile)
-
+        body = self._statement_block(node.body)
+        handlers = [self.packPos(handler, self.visit(handler)) for handler in node.handlers]
+        finalizer = self._statement_block(node.finalbody)
         return self.packPos(node, UNode.TryStatement(UNode.SourceLocation(), UNode.Meta(),
-                                                     UNode.ScopedStatement(handler_loc,
-                                                                           UNode.Meta(), body),
-                                                     handler_list,
-                                                     UNode.ScopedStatement(final_loc,
-                                                                           UNode.Meta(), final_body)))
+                                                     body, handlers, finalizer))
 
     def visit_Call(self, node):
         arguments = []
@@ -1468,24 +1383,8 @@ class UASTTransformer(ast.NodeTransformer):
         return import_list
 
     def visit_match_case(self, node):
-        bodys = []
-        max_col = 0
-        min_col = sys.maxsize
-        for body in node.body:
-            max_col = max(max_col, body.end_col_offset)
-            min_col = min(min_col, body.col_offset)
-            bodys.append(self.packPos(body, self.visit(body)))
-        body_loc = None
-        if len(node.body) > 0:
-            body_loc = UNode.SourceLocation(UNode.Position(node.body[0].lineno, min_col),
-                                            UNode.Position(node.body[-1].end_lineno, max_col), self.sourcefile)
-        return self.packPos(
-            node,
-            self._case_clause(
-                self.packPos(node.pattern, self.visit(node.pattern)),
-                UNode.ScopedStatement(body_loc, UNode.Meta(), bodys),
-            ),
-        )
+        body = self._statement_block(node.body)
+        return self.packPos(node, self._case_clause(self.packPos(node.pattern, self.visit(node.pattern)), body))
 
     def visit_MatchClass(self, node):
         arguments = []
@@ -1533,29 +1432,13 @@ class UASTTransformer(ast.NodeTransformer):
         return self.packPos(node, self._unary(self.visit(node.op), self.packPos(node.operand, self.visit(node.operand))))
 
     def visit_ExceptHandler(self, node):
-        bodys = []
-        if node.body:
-            col_offsets = [body.col_offset for body in node.body]
-            end_col_offsets = [body.end_col_offset for body in node.body]
-            min_col = min(col_offsets)
-            max_col = max(end_col_offsets)
-            body_loc = UNode.SourceLocation(
-                UNode.Position(node.body[0].lineno, min_col),
-                UNode.Position(node.body[-1].end_lineno, max_col),
-                self.sourcefile
-            )
-            # 处理 body
-            for body in node.body:
-                bodys.append(self.packPos(body, self.visit(body)))
-        else:
-            body_loc = UNode.SourceLocation()
+        body = self._statement_block(node.body)
         type = None
         if node.type is not None and node.name is not None:
             type = self.packPos(node.type, self.visit(node.type))
         parameter = []
         parameter.append(self.packPos(node.type, self._var_decl(self._literal(node.name, "string"), type)))
-        return self.packPos(node, UNode.CatchClause(UNode.SourceLocation(), UNode.Meta(), parameter,
-                                                    UNode.ScopedStatement(body_loc, UNode.Meta(), bodys)))
+        return self.packPos(node, UNode.CatchClause(UNode.SourceLocation(), UNode.Meta(), parameter, body))
 
     def visit_FormattedValue(self, node):
         return self.packPos(node.value, self.visit(node.value))
