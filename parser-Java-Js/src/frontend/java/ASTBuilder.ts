@@ -1251,6 +1251,7 @@ export class ASTBuilder
         this.typesState.pop();
         if (ctx.ELLIPSIS()) {
             node._meta.rest = true;
+            node._meta.parameterKind = 'vararg';
         }
         return node;
     }

@@ -1,3 +1,4 @@
+import './variadic-parameters.test';
 import 'mocha';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
