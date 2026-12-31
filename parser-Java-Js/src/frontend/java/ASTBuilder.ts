@@ -352,7 +352,7 @@ export class ASTBuilder
     //     : modifier* identifier constructorBody=block
     //     ;
     public visitCompactConstructorDeclaration(ctx: JP.CompactConstructorDeclarationContext): UAST.Node {
-        return UAST.noop();
+        return this.visit(ctx.block()) as UAST.ScopedStatement;
     }
 
 
@@ -451,7 +451,8 @@ export class ASTBuilder
         const id = this.visit(ctx.identifier()) as UAST.Identifier;
         const supers = this.safeVisit(ctx.typeList()) || [];
         const body = this.visit(ctx.recordBody()) as UAST.Instruction[];
-        const defaultBody = this.visitRecordHeader(ctx.recordHeader());
+        const compact = ctx.recordBody().compactConstructorDeclaration()[0];
+        const defaultBody = this.visitRecordHeader(ctx.recordHeader(), compact);
         body.push(...defaultBody);
         return UAST.classDefinition(id, body, supers);
     }
@@ -462,7 +463,7 @@ export class ASTBuilder
     //     : recordComponent (',' recordComponent)*
     // recordComponent
     //     : typeType identifier
-    public visitRecordHeader(ctx: JP.RecordHeaderContext): UAST.Instruction[] {
+    public visitRecordHeader(ctx: JP.RecordHeaderContext, compact?: JP.CompactConstructorDeclarationContext): UAST.Instruction[] {
         const params = [];
         const body: UAST.Instruction[] = ctx.recordComponentList()?.recordComponent().map(c => {
             const type = this.visit(c.typeType()) as UAST.Type;
@@ -471,6 +472,11 @@ export class ASTBuilder
             const lhs = UAST.memberAccess(UAST.thisExpression(), id);
             return UAST.assignmentExpression(lhs, id, '=');
         }) || [];
+        // A compact constructor can validate or reassign the implicit parameters
+        // before the record components are assigned to their fields.
+        if (compact) {
+            body.unshift(this.visit(compact) as UAST.ScopedStatement);
+        }
         const fdef = UAST.functionDefinition(UAST.identifier('__CTOR__'), params, UAST.primitiveType(UAST.identifier('void')), UAST.scopedStatement(body), []);
         fdef._meta.isConstructor = true;
         return [fdef];
@@ -501,11 +507,6 @@ export class ASTBuilder
             } else {
                 body.push(subBody);
             }
-        })
-        //compactConstructorDeclaration
-        //     : modifier* identifier constructorBody=block
-        ctx.compactConstructorDeclaration().forEach(d => {
-            //TODO
         })
         return body;
     }
