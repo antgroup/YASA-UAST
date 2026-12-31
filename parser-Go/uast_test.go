@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"go/ast"
@@ -280,33 +281,77 @@ func isReceiveClsOnlyMeta(v interface{}) bool {
 	return ok && (rc == "" || rc == nil)
 }
 
-// TestRegenerateGolden 在 REGENERATE_GOLDEN=1 时用当前 builder 输出覆盖 examples/*.go.json（已规范化路径），便于跨机器一致。平时不跑。
+// TestRegenerateGolden only writes in mode 1. A selector is an exact path
+// relative to examples, so a typo never falls back to updating all snapshots.
 func TestRegenerateGolden(t *testing.T) {
-	if os.Getenv("REGENERATE_GOLDEN") != "1" {
-		t.Skip("set REGENERATE_GOLDEN=1 to regenerate golden files")
+	mode := os.Getenv("REGENERATE_GOLDEN")
+	if mode != "1" && mode != "preview" {
+		t.Skip("set REGENERATE_GOLDEN=preview or 1 to preview or update golden files")
+	}
+	selector, selected := os.LookupEnv("GOLDEN_FILE")
+	if selected && selector == "" {
+		t.Fatal("GOLDEN_FILE must not be empty")
 	}
 	dir := filepath.Join(testdataDir(t), "examples")
+	if err := refreshGolden(t, dir, selector, mode == "1"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func refreshGolden(t *testing.T, dir, selector string, write bool) error {
+	t.Helper()
+	matched, changed := 0, 0
 	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
-		if info.IsDir() || !strings.HasSuffix(info.Name(), ".go") {
+		if !info.Mode().IsRegular() || !strings.HasSuffix(info.Name(), ".go") {
 			return nil
 		}
-		result := buidUAST(path)
-		norm, err := normalizeJSONForGoldenCompare(result)
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
 			return err
 		}
-		bytes, err := json.MarshalIndent(norm, "", "  ")
+		name := filepath.ToSlash(rel)
+		if selector != "" && selector != name {
+			return nil
+		}
+		matched++
+		norm, err := normalizeJSONForGoldenCompare(buidUAST(path))
 		if err != nil {
 			return err
 		}
-		return ioutil.WriteFile(path+".json", bytes, 0644)
+		data, err := json.MarshalIndent(norm, "", "  ")
+		if err != nil {
+			return err
+		}
+		target := path + ".json"
+		current, err := os.ReadFile(target)
+		if err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		if bytes.Equal(current, data) {
+			return nil
+		}
+		changed++
+		action := "update"
+		if os.IsNotExist(err) {
+			action = "create"
+		}
+		t.Logf("%s %s.json", action, name)
+		if write {
+			return os.WriteFile(target, data, 0644)
+		}
+		return nil
 	})
 	if err != nil {
-		t.Fatal(err)
+		return err
 	}
+	if selector != "" && matched == 0 {
+		return fmt.Errorf("no example matches GOLDEN_FILE=%q", selector)
+	}
+	t.Logf("matched=%d changed=%d write=%t", matched, changed, write)
+	return nil
 }
 
 // 真正校验uast正确性的单测
