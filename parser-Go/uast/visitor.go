@@ -204,6 +204,7 @@ func (u *Builder) VisitTypeSpec(node *ast.TypeSpec) UNode {
 			Id:     u.visit(specName).(*Identifier),
 			Body:   make([]Instruction, 0),
 			Supers: make([]Expression, 0),
+			Meta:   Meta{TypeParameters: u.typeParameters(node.TypeParams)},
 		}
 
 		switch unode := u.visit(node.Type).(type) {
@@ -298,6 +299,7 @@ func (u *Builder) visitFunc(bodystmt *ast.BlockStmt, funcType *ast.FuncType, rec
 		Parameters: u.getFieldList(funcType.Params),
 		ReturnType: u.getVariableDeclarationType(returnVarDecls),
 		Body:       body,
+		Meta:       Meta{TypeParameters: u.typeParameters(funcType.TypeParams)},
 	}
 
 	if body == nil {
@@ -381,7 +383,6 @@ func (u *Builder) VisitFuncLit(node *ast.FuncLit) UNode {
 
 // VisitFuncDecl 如果有recv，则需要将生成的def添加进指定的ClassDefinition
 // 针对返回是具名的情况，需要进行额外处理，来应对default return的问题
-// todo 没有处理TypeParams
 func (u *Builder) VisitFuncDecl(node *ast.FuncDecl) UNode {
 	ret := u.visitFunc(node.Body, node.Type, node.Recv, node.Name)
 

@@ -43,7 +43,64 @@
                   "type": "PackageDeclaration"
                 },
                 {
-                  "_meta": {},
+                  "_meta": {
+                    "ReceiveCls": "",
+                    "typeParameters": [
+                      {
+                        "bounds": [
+                          {
+                            "_meta": {},
+                            "id": {
+                              "_meta": {},
+                              "loc": {
+                                "end": {
+                                  "column": 20,
+                                  "line": 3
+                                },
+                                "sourcefile": "examples/1_20_version.go",
+                                "start": {
+                                  "column": 10,
+                                  "line": 3
+                                }
+                              },
+                              "name": "comparable",
+                              "type": "Identifier"
+                            },
+                            "loc": {
+                              "end": {
+                                "column": 20,
+                                "line": 3
+                              },
+                              "sourcefile": "examples/1_20_version.go",
+                              "start": {
+                                "column": 10,
+                                "line": 3
+                              }
+                            },
+                            "scope": null,
+                            "type": "ScopedType",
+                            "typeArguments": null
+                          }
+                        ],
+                        "id": {
+                          "_meta": {},
+                          "loc": {
+                            "end": {
+                              "column": 9,
+                              "line": 3
+                            },
+                            "sourcefile": "examples/1_20_version.go",
+                            "start": {
+                              "column": 8,
+                              "line": 3
+                            }
+                          },
+                          "name": "T",
+                          "type": "Identifier"
+                        }
+                      }
+                    ]
+                  },
                   "body": [
                     {
                       "_meta": {},
@@ -231,7 +288,64 @@
                   "type": "ClassDefinition"
                 },
                 {
-                  "_meta": {},
+                  "_meta": {
+                    "ReceiveCls": "",
+                    "typeParameters": [
+                      {
+                        "bounds": [
+                          {
+                            "_meta": {},
+                            "id": {
+                              "_meta": {},
+                              "loc": {
+                                "end": {
+                                  "column": 22,
+                                  "line": 13
+                                },
+                                "sourcefile": "examples/1_20_version.go",
+                                "start": {
+                                  "column": 12,
+                                  "line": 13
+                                }
+                              },
+                              "name": "comparable",
+                              "type": "Identifier"
+                            },
+                            "loc": {
+                              "end": {
+                                "column": 22,
+                                "line": 13
+                              },
+                              "sourcefile": "examples/1_20_version.go",
+                              "start": {
+                                "column": 12,
+                                "line": 13
+                              }
+                            },
+                            "scope": null,
+                            "type": "ScopedType",
+                            "typeArguments": null
+                          }
+                        ],
+                        "id": {
+                          "_meta": {},
+                          "loc": {
+                            "end": {
+                              "column": 11,
+                              "line": 13
+                            },
+                            "sourcefile": "examples/1_20_version.go",
+                            "start": {
+                              "column": 10,
+                              "line": 13
+                            }
+                          },
+                          "name": "T",
+                          "type": "Identifier"
+                        }
+                      }
+                    ]
+                  },
                   "body": {
                     "_meta": {},
                     "body": [

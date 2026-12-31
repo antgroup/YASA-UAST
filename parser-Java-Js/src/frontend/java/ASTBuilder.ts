@@ -157,28 +157,33 @@ export class ASTBuilder
         return UAST.noop();
     }
 
-    //typeParameters java7
-    //     : '<' typeParameter (',' typeParameter)* '>'
-    //     ;
-    //unused typeParameters
-    public visitTypeParameters(ctx: JP.TypeParametersContext): UAST.Node {
-        return UAST.noop();
+    private withTypeParameters<T extends UAST.ClassDefinition | UAST.FunctionDefinition>(
+        owner: T, params: JP.TypeParametersContext | undefined,
+    ): T {
+        if (params) {
+            owner._meta.typeParameters = params.typeParameter().map(param => this.describeTypeParameter(param));
+        }
+        return owner;
     }
 
-    // typeParameter java7
-    //     : annotation* identifier (EXTENDS annotation* typeBound)?
-    //     ;
-    //unused typeParameter
-    public visitTypeParameter(ctx: JP.TypeParameterContext): UAST.Node {
-        return UAST.noop();
-    }
-
-    // typeBound java7
-    //     : typeType ('&' typeType)*
-    //     ;
-    //unused typeBound
-    public visitTypeBound(ctx: JP.TypeBoundContext): UAST.Node {
-        return UAST.noop();
+    private describeTypeParameter(ctx: JP.TypeParameterContext) {
+        const name = ctx.identifier();
+        const id = this.visit(name) as UAST.Identifier;
+        // The grammar puts annotations before the name and after 'extends'
+        // on the parameter. Later bounds own their annotations directly.
+        const [onParameter, onFirstBound] = _.partition(ctx.annotation(),
+            annotation => annotation.start.tokenIndex < name.start.tokenIndex);
+        const bounds = (ctx.typeBound()?.typeType() ?? []).map((type, index) => {
+            const bound = this.visit(type) as UAST.Type;
+            const annotations = index === 0 ? onFirstBound.concat(type.annotation()) : type.annotation();
+            if (annotations.length) bound._meta.annotations = annotations.map(a => this.visit(a));
+            return bound;
+        });
+        return {
+            id,
+            bounds,
+            ...(onParameter.length ? { annotations: onParameter.map(a => this.visit(a)) } : {}),
+        };
     }
 
     //importDeclaration
@@ -268,7 +273,7 @@ export class ASTBuilder
 
         const node = UAST.classDefinition(this.visit(ctx.identifier()) as UAST.Identifier, body, supers);
         this.qualifiedNamespaceState.pop();
-        return node;
+        return this.withTypeParameters(node, ctx.typeParameters());
     }
 
     //classBody
@@ -405,7 +410,7 @@ export class ASTBuilder
         const body = this.visitInterfaceBody(ctx.interfaceBody());
         // const scope = UAST.scopedStatement(body);
 
-        const classDef = UAST.classDefinition(id, body, supers);
+        const classDef = this.withTypeParameters(UAST.classDefinition(id, body, supers), ctx.typeParameters());
         classDef._meta.isInterface = true
         return classDef
     }
@@ -435,12 +440,14 @@ export class ASTBuilder
 
     // genericMethodDeclaration
     public visitGenericMethodDeclaration(ctx: JP.GenericMethodDeclarationContext): UAST.Instruction {
-        return this.visit(ctx.methodDeclaration()) as UAST.Instruction;
+        const method = this.visit(ctx.methodDeclaration()) as UAST.FunctionDefinition;
+        return this.withTypeParameters(method, ctx.typeParameters());
     }
 
     // genericConstructorDeclaration
     public visitGenericConstructorDeclaration(ctx: JP.GenericConstructorDeclarationContext): UAST.Instruction {
-        return this.visit(ctx.constructorDeclaration()) as UAST.Instruction;
+        const ctor = this.visit(ctx.constructorDeclaration()) as UAST.FunctionDefinition;
+        return this.withTypeParameters(ctor, ctx.typeParameters());
     }
 
     // recordDeclaration //Java17
@@ -448,6 +455,10 @@ export class ASTBuilder
     //       (IMPLEMENTS typeList)?
     //       recordBody
     public visitRecordDeclaration(ctx: JP.RecordDeclarationContext): UAST.Instruction {
+        return this.withTypeParameters(this.recordDefinition(ctx), ctx.typeParameters());
+    }
+
+    private recordDefinition(ctx: JP.RecordDeclarationContext): UAST.ClassDefinition {
         const id = this.visit(ctx.identifier()) as UAST.Identifier;
         const supers = this.safeVisit(ctx.typeList()) || [];
         const body = this.visit(ctx.recordBody()) as UAST.Instruction[];
@@ -2252,8 +2263,8 @@ export class ASTBuilder
     //     : interfaceMethodModifier* typeParameters interfaceCommonBodyDeclaration
     //     ;
     public visitGenericInterfaceMethodDeclaration(ctx: JP.GenericInterfaceMethodDeclarationContext): UAST.FunctionDefinition {
-        const commonBody = ctx.interfaceCommonBodyDeclaration();
-        return this.visit(commonBody) as UAST.FunctionDefinition;
+        const method = this.visit(ctx.interfaceCommonBodyDeclaration()) as UAST.FunctionDefinition;
+        return this.withTypeParameters(method, ctx.typeParameters());
     }
 
     // interfaceCommonBodyDeclaration java7
