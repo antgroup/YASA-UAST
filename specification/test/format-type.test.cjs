@@ -6,6 +6,20 @@ const id = t.identifier
 const int = t.primitiveType(id('int'))
 const text = t.primitiveType(id('string'))
 
+test('distinguishes missing literal values in a snapshot from zero, false and null', () => {
+  const size = { type: 'Literal', literalType: 'number' }
+  const array = { type: 'ArrayType', element: int, size }
+  assert.equal(t.formatType(array), '[?]int')
+  assert.equal(t.formatType({ ...array, size: t.literal(0, 'number') }), '[0]int')
+
+  const member = { type: 'MemberAccess', object: id('T'), computed: true }
+  const label = property => t.formatType({ ...member, property })
+  assert.equal(label({ type: 'Literal', literalType: 'string' }), 'T[?]')
+  assert.equal(label(t.literal(false, 'boolean')), 'T[false]')
+  assert.equal(label(t.literal(null, 'null')), 'T[null]')
+  assert.equal(label(t.literal('', 'string')), 'T[""]')
+})
+
 test('formats qualified names and nested arguments from the public builders', () => {
   const scope = t.scopedType(id('java.util'), null)
   const list = t.scopedType(id('List'), scope, [int])

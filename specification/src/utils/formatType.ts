@@ -74,6 +74,7 @@ export default function formatType(
         return `[${size}]${render(node.element)}`;
       }
       case "Literal":
+        if (node.value === undefined) return "?";
         return node.literalType === "string" ? JSON.stringify(node.value) : String(node.value);
       case "PointerType":
         return (node.kind === "reference" ? "&" : "*") + render(node.element);
