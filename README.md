@@ -43,6 +43,8 @@ Welcome to submit issues if you encounter any problems!
 For code contributions, please refer to [CONTRIBUTION](https://www.yuque.com/u22090306/bebf6g/rgm1xmoa38wlfxzc)
 
 ## Resource Links
+
+[Verify npm package contents before release](scripts/check-package.md)
 [Official Documentation](https://www.yuque.com/u22090306/bebf6g)
 
 [Community Activities](https://www.yuque.com/u22090306/bebf6g/fn1rauxwtp7z0l1u)
