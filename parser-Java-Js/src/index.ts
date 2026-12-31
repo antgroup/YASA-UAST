@@ -14,40 +14,30 @@ export enum LanguageType {
 
 export class Parser {
     private opts: Record<string, any>;
-    private cachedParser: any;
 
     constructor(opts: Record<string, any> | null) {
-        this.opts = opts || { language: LanguageType.LANG_JAVASCRIPT };
+        this.opts = opts ?? {};
     }
 
     parse(content: string, opts: any): UAST.Node {
-        const parser = this.prepareParser(content, opts);
-        //TODO sanitize check return value
-        return parser.parse(content, opts);
-    }
+        // A per-call path replaces the constructor's path for this parse only.
+        const file = opts?.filename != null || opts?.sourcefile != null ? opts : this.opts;
+        const filename = file.filename ?? file.sourcefile ?? '';
+        const sourcefile = file.sourcefile ?? file.filename;
 
-    private prepareParser(content: string, opts: Record<string, any>) {
-        let langType: LanguageType = opts?.language || this.opts?.language;
-        const filename = opts?.filename || this.opts?.filename;
-        if (!langType && filename) {
-            // find through extname of file
-            const ext = path.extname(filename);
-            if (['js', 'ts', 'mjs', 'cjs'].indexOf(ext) !== -1) {
-                langType = LanguageType.LANG_JAVASCRIPT;
-            } else if ('java'.indexOf(ext) !== -1) {
-                langType = LanguageType.LANG_JAVA;
-            } else {// default
-                langType = LanguageType.LANG_JAVASCRIPT;
-            }
-        }
+        // LANG_JAVASCRIPT is zero and must take precedence over inference.
+        const langType = opts?.language ?? this.opts.language ??
+            (path.extname(filename).toLowerCase() === '.java'
+                ? LanguageType.LANG_JAVA
+                : LanguageType.LANG_JAVASCRIPT);
 
         switch (langType) {
             case LanguageType.LANG_JAVASCRIPT:
-                return jsParser;
+                return jsParser.parse(content, { ...opts, sourcefile });
             case LanguageType.LANG_JAVA:
-                return javaParser;
+                return javaParser.parse(content, { ...opts, sourcefile: sourcefile ?? '' });
             default:
-                throw new Error(`Language type: ${langType} not supported`)
+                throw new Error(`Language type: ${langType} not supported`);
         }
     }
 }

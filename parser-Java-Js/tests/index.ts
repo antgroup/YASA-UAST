@@ -73,6 +73,9 @@ function refreshUastJson() {
 function shouldRefresh(): boolean {
   return process.argv.includes('--refresh') || process.argv.includes('-r');
 }
+if (!shouldRefresh()) {
+  require('./parser-language.test');
+}
 
 // 主测试逻辑
 describe('benchmark for javascript', () => {
