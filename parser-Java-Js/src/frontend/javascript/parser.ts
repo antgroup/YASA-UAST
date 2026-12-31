@@ -27,7 +27,9 @@ const visitor = (opts: any) => ({
         return UAST.identifier(node.name);
     },
     PrivateName(node: AST.PrivateName): ParseResult<UAST.Identifier> {
-        return UAST.identifier(node.id.name);
+        const id = UAST.identifier(`#${node.id.name}`);
+        id._meta.isPrivate = true;
+        return id;
     },
     RegExpLiteral(node: AST.RegExpLiteral): ParseResult<UAST.Literal> {
         return UAST.literal(node.pattern, 'string');
@@ -420,51 +422,16 @@ const visitor = (opts: any) => ({
         throw new Error('ClassBody should not be visited');
     },
     ClassMethod(node: AST.ClassMethod): ParseResult<UAST.FunctionDefinition> {
-        const res = _visitFunctionLike(node, opts);
-        if (node.kind === 'constructor') {
-            res._meta.isConstructor = true;
-        }
-        if (node.async) {
-            res._meta.async = true;
-        }
-        if (node.generator) {
-            res._meta.generator = true;
-        }
-        if (node.static) {
-            res._meta.static = true;
-        }
-        return res;
+        return _visitClassMethod(node, opts);
     },
     ClassPrivateMethod(node: AST.ClassPrivateMethod): ParseResult<UAST.FunctionDefinition> {
-        return _visitFunctionLike(node, opts);
+        return _visitClassMethod(node, opts);
     },
     ClassProperty(node: AST.ClassProperty): ParseResult<UAST.VariableDeclaration> {
-        if (node.typeAnnotation && node.typeAnnotation != null) {
-            if (node.typeAnnotation.type === "TSTypeAnnotation") {
-                const tsTypeAnnotation = node.typeAnnotation;
-                if (tsTypeAnnotation?.typeAnnotation?.type === "TSTypeReference") {
-                    if ("typeName" in node.typeAnnotation.typeAnnotation && node.typeAnnotation.typeAnnotation?.typeName?.type === "Identifier") {
-                        const type = node.typeAnnotation.typeAnnotation?.typeName
-                        return UAST.variableDeclaration(visit(node.key, opts) as Identifier, visit(node.value, opts) as Expression, false, UAST.scopedType(visit(type, opts) as Identifier, null));
-                    }
-                }
-            }
-        }
-        return UAST.variableDeclaration(visit(node.key, opts) as Identifier, visit(node.value, opts) as Expression, false, UAST.dynamicType());
+        return _visitClassProperty(node, opts);
     },
     ClassPrivateProperty(node: AST.ClassPrivateProperty): ParseResult<UAST.VariableDeclaration> {
-        if (node.typeAnnotation && node.typeAnnotation != null) {
-            if (node.typeAnnotation.type === "TSTypeAnnotation") {
-                const tsTypeAnnotation = node.typeAnnotation;
-                if (tsTypeAnnotation?.typeAnnotation?.type === "TSTypeReference") {
-                    if ("typeName" in node.typeAnnotation.typeAnnotation && node.typeAnnotation.typeAnnotation?.typeName?.type === "Identifier") {
-                        const type = node.typeAnnotation.typeAnnotation?.typeName
-                        return UAST.variableDeclaration(visit(node.key, opts) as Identifier, visit(node.value, opts) as Expression, false, UAST.scopedType(visit(type, opts) as Identifier, null));
-                    }
-                }
-            }
-        }
-        return UAST.variableDeclaration(visit(node.key, opts) as Identifier, visit(node.value, opts) as Expression, false, UAST.dynamicType());
+        return _visitClassProperty(node, opts);
     },
     StaticBlock(node: AST.StaticBlock): ParseResult<UAST.Statement> {
         return UAST.scopedStatement(node.body.map((stmt) => visit(stmt, opts) as Statement));
@@ -792,10 +759,42 @@ function _visitPatternLike(node: AST.PatternLike, initExpr: UAST.Expression, opt
     }
 }
 
+function _visitClassMethod(node: AST.ClassMethod | AST.ClassPrivateMethod, opts): UAST.FunctionDefinition {
+    const method = _visitFunctionLike(node, opts);
+    if (node.kind === 'constructor') method._meta.isConstructor = true;
+    if (node.async) method._meta.async = true;
+    if (node.generator) method._meta.generator = true;
+    if (node.static) method._meta.static = true;
+    return method;
+}
+
+function _visitClassProperty(node: AST.ClassProperty | AST.ClassPrivateProperty, opts): UAST.VariableDeclaration {
+    const key = visit(node.key, opts);
+    const value = visit(node.value, opts) as Expression;
+    const annotation = node.typeAnnotation;
+    const typeName = AST.isTSTypeAnnotation(annotation) && AST.isTSTypeReference(annotation.typeAnnotation)
+        ? annotation.typeAnnotation.typeName : null;
+    const type = AST.isIdentifier(typeName)
+        ? UAST.scopedType(visit(typeName, opts) as Identifier, null) : UAST.dynamicType();
+
+    // A public string key such as ['#value'] can coexist with #value.
+    // VariableDeclaration.id requires an LVal, so keep the public key's identity explicitly.
+    if (AST.isClassProperty(node) && AST.isStringLiteral(node.key) && node.key.value.startsWith('#')) {
+        const id = UAST.identifier(node.key.value);
+        id.loc = key.loc;
+        id._meta.isPrivate = false;
+        const field = UAST.variableDeclaration(id, value, false, type);
+        field._meta.computed = node.computed;
+        return field;
+    }
+    return UAST.variableDeclaration(key as UAST.LVal, value, false, type);
+}
+
 function _visitFunctionLike(node: AST.Function, opts): ParseResult<UAST.FunctionDefinition> {
     const attachBodyList = [];
-    // @ts-ignore
-    const id = visit(node.key || node.id) as Identifier | null;
+    const key = 'key' in node ? node.key : 'id' in node ? node.id : null;
+    // Private declarations and references share the complete #name location.
+    const id = visit(key, AST.isPrivateName(key) ? opts : undefined) as Expression | null;
     // for ArrowFunctionExpression
     let body = AST.isExpression(node.body) ? UAST.scopedStatement([UAST.returnStatement(visit(node.body, opts) as Expression)]) :
         visit(node.body, opts) as UAST.ScopedStatement;
