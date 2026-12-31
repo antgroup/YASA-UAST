@@ -967,14 +967,14 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_Import(self, node):
         import_list = []
         for name in node.names:
-            id = self.packPos(name, self.visit(name))
-            if isinstance(id, UNode.AssignmentExpression):
-                id = id.left
+            # import pkg.sub binds pkg, while import pkg.sub as alias binds alias.
+            binding = name.asname or name.name.partition('.')[0]
+            identifier = self.packPos(name, UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), binding))
             import_list.append(
                 self.packPos(
                     name,
                     self._var_decl(
-                        id,
+                        identifier,
                         self.packPos(name, self._import_expr(imported=self.packPos(name, self._literal(name.name, 'string')))),
                     ),
                 )
