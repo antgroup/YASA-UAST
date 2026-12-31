@@ -25,6 +25,13 @@ test('distinguishes an index from a named property', () => {
   assert.equal(t.prettyPrint(t.memberAccess(id, t.literal('a.b', 'string'), true)), 'items["a.b"]')
 })
 
+test('uses brackets for literal keys even when computed is false or omitted', () => {
+  assert.equal(t.prettyPrint(t.memberAccess(id, zero)), 'items[0]')
+  assert.equal(t.prettyPrint(t.memberAccess(id, t.literal('a.b', 'string'), false)), 'items["a.b"]')
+  const property = { type: 'Literal', literalType: 'STRING', value: '"primeNumbers"' }
+  assert.equal(t.prettyPrint({ type: 'MemberAccess', object: id, property }), 'items["primeNumbers"]')
+})
+
 test('prints one pair of brackets for a slice, including Go-style omitted bounds', () => {
   const slice = t.sliceExpression(t.noop(), t.literal('3', 'number'))
   assert.equal(t.prettyPrint(t.memberAccess(id, slice, false)), 'items[:3]')

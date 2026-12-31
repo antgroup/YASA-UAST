@@ -127,7 +127,7 @@ function _prettyPrint(indent, nodes, opts?){
         case 'MemberAccess':
             if (node.property?.type === 'SliceExpression') {
                 content += _prettyPrint(indent, [node.object, node.property]);
-            } else if (node.computed) {
+            } else if (node.computed || node.property?.type === 'Literal') {
                 content += _prettyPrint(indent, [node.object, '[', node.property, ']']);
             } else {
                 content += _prettyPrint(indent, [node.object, '.', node.property]);
