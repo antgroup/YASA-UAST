@@ -809,6 +809,7 @@ function _visitFunctionLike(node: AST.Function, opts): ParseResult<UAST.Function
 
             if (AST.isRestElement(param)) {
                 varDecl._meta.isRestElement = true;
+                varDecl._meta.parameterKind = 'vararg';
             }
             attachBodyList.push(..._visitPatternLike(param, varDecl.id, opts).expressions);
             varDecl.loc = param.loc;
