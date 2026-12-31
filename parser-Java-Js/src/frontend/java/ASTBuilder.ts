@@ -184,7 +184,6 @@ export class ASTBuilder
     //importDeclaration
     //     : IMPORT STATIC? qualifiedName ('.' '*')? ';'
     //     | ';'
-    // TODO static import
     public visitImportDeclaration(ctx: JP.ImportDeclarationContext): UAST.Instruction {
         if (!ctx.IMPORT()) {
             return UAST.noop();
@@ -196,6 +195,7 @@ export class ASTBuilder
             // for import all case
             // TODO avoid import sub package
             const importExpr = UAST.importExpression(literalBuild(qualifiedName, 'string'));
+            if (ctx.STATIC()) markStatic(importExpr);
             return UAST.spreadElement(importExpr);
         } else {
             // single import case
@@ -203,6 +203,7 @@ export class ASTBuilder
             const qualifiedClassNameId = identifierBuild(qualifiedName);
             const packageName = qualifiedNameList.join('.');
             const importExpr = UAST.importExpression(literalBuild(packageName, 'string'), classNameId, classNameId);
+            if (ctx.STATIC()) markStatic(importExpr);
             return UAST.variableDeclaration(classNameId, importExpr, false, UAST.scopedType(qualifiedClassNameId, null))
         }
     }
@@ -316,7 +317,9 @@ export class ASTBuilder
         }
         const block = ctx.block();
         if (block) {
-            return this.visit(block) as UAST.Instruction | UAST.Instruction[];
+            const initializer = this.visit(block) as UAST.Instruction;
+            if (ctx.STATIC()) markStatic(initializer);
+            return initializer;
         }
         return UAST.noop();
     }
@@ -2456,6 +2459,12 @@ export class ASTBuilder
         if (!hasLoc) node.loc = loc;
         return node.loc;
     }
+}
+
+// Mirror the modifier metadata already used for Java fields and methods.
+function markStatic(node: UAST.Node): void {
+    node._meta.isStatic = true;
+    node._meta.modifiers = ['static'];
 }
 
 // convert qualified name to MemberAccess
