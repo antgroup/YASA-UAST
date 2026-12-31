@@ -2,7 +2,6 @@ import 'mocha';
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
-import './import-equals.test';
 import * as path from 'path';
 import * as globby from 'fast-glob';
 
@@ -91,6 +90,8 @@ describe('benchmark for javascript', () => {
   }
 
   // 正常测试流程
+  require('./import-equals.test');
+
   for (const jsFile of jsFiles) {
     it(jsFile, () => {
       const fullPath = path.join(BASE_DIR, jsFile);
