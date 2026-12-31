@@ -1252,13 +1252,9 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
         case 'enum_case': {
             const nameNode = node.childForFieldName('name');
             const id = nameNode ? visit(nameNode, opts) as UAST.Identifier : UAST.identifier('_');
-            let init: UAST.Expression | null = null;
-            for (const child of node.namedChildren) {
-                if (child !== nameNode && child.type !== 'name') {
-                    init = visit(child, opts) as UAST.Expression;
-                    break;
-                }
-            }
+            // A constant value can itself be a name. Attributes and comments are siblings.
+            const valueNode = node.childForFieldName('value');
+            const init = valueNode ? visit(valueNode, opts) as UAST.Expression : null;
             const decl = UAST.variableDeclaration(id, init, false, UAST.dynamicType());
             decl._meta.enumCase = true;
             return appendNodeMeta(decl, node, sourcefile);
