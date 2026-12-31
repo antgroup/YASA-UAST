@@ -15,6 +15,26 @@ import { createTmpVariableDeclaration } from "../javascript/parser";
 
 const { literal: literalBuild, identifier: identifierBuild } = UAST;
 
+// ANTLR reports the start of the last token. UAST source slices need
+// the position just after that token, with one-based columns.
+function sourceLocation(ctx: ParserRuleContext, sourcefile: string): SourceLocation {
+    const start = { line: ctx.start.line, column: ctx.start.charPositionInLine + 1 };
+    const stop = ctx.stop;
+    // An empty grammar rule can stop at the token preceding its start.
+    if (!stop || stop.stopIndex < ctx.start.startIndex) {
+        return { start, end: { ...start }, sourcefile };
+    }
+    const text = stop.type === Token.EOF ? '' : stop.text ?? '';
+    const end = { line: stop.line, column: stop.charPositionInLine + 1 };
+    if (text.includes('\n')) {
+        const lines = text.split('\n');
+        end.line += lines.length - 1;
+        end.column = lines[lines.length - 1].length + 1;
+    } else {
+        end.column += text.length;
+    }
+    return { start, end, sourcefile };
+}
 
 abstract class ParseTreeVisitor<Result> extends AbstractParseTreeVisitor<Result> {
     public sourcefile: string
@@ -27,30 +47,10 @@ abstract class ParseTreeVisitor<Result> extends AbstractParseTreeVisitor<Result>
     public visit(tree: ParseTree): Result {
         if (!tree) return null;
         const node = super.visit(tree);
-        if (!Array.isArray(node)) {
-            // @ts-ignore
-            node.loc = {
-                // @ts-ignore
-                start: { line: tree._start.line, column: tree._start._charPositionInLine + 1 },
-                // @ts-ignore
-                end: { line: tree._stop?.line, column: tree._stop?._charPositionInLine + 1 },
-                sourcefile: this.sourcefile
-            };
-            this.adJustNodeLoc(node)
+        if (tree instanceof ParserRuleContext && node && !Array.isArray(node)) {
+            (node as UAST.Node).loc = sourceLocation(tree, this.sourcefile);
         }
         return node;
-    }
-
-    private adJustNodeLoc(node) {
-        switch (node.type) {
-            case 'VariableDeclaration':
-                if (node?.loc?.end?.column && node?.id?.name && !node.init) {
-                    node.loc.end.column = node.loc.end.column + node.id.name.length - 1
-                }
-                break
-            default:
-                break
-        }
     }
 }
 
@@ -2412,48 +2412,33 @@ export class ASTBuilder
         }
 
         if (!node.type) return;
-        const hasLoc = node.loc && node.loc.start && node.loc.end && node.loc.sourcefile;
-        const loc = { start: { line: 1, column: 1 }, end: { line: 1, column: 1 }, sourcefile: this.sourcefile };
-        let startLine = Number.MAX_SAFE_INTEGER;
-        let startColumn = Number.MAX_SAFE_INTEGER;
-        let endLine = 1;
-        let endColumn = 1;
+        const hasLoc = node.loc?.start && node.loc?.end;
+        let start: SourceLocation['start'];
+        let end: SourceLocation['end'];
         for (const prop in node) {
             const locs = this.completeLocInfo(node[prop], hasLoc ? node.loc : upperLoc);
-            if (!hasLoc) {
+            if (hasLoc || !locs) continue;
 
-                if (!locs) continue;
-                if (Array.isArray(locs)) {
-                    locs.forEach(loc => {
-                        if (loc) {
-                            startLine = Math.min(startLine, loc.start.line);
-                            startColumn = Math.min(startColumn, loc.start.column);
-                            endLine = Math.max(endLine, loc.end.line);
-                            endColumn = Math.max(endColumn, loc.end.column);
-                        }
-                    });
-                } else {
-                    const loc = locs;
-                    startLine = Math.min(startLine, loc.start.line);
-                    startColumn = Math.min(startColumn, loc.start.column);
-                    endLine = Math.max(endLine, loc.end.line);
-                    endColumn = Math.max(endColumn, loc.end.column);
+            // A column is meaningful only on its own line. A long earlier
+            // line must not extend a synthesized node beyond a closing brace.
+            for (const loc of Array.isArray(locs) ? locs : [locs]) {
+                if (!loc) continue;
+                const { start: a, end: b } = loc;
+                if (!start || a.line < start.line || (a.line === start.line && a.column < start.column)) {
+                    start = a;
                 }
-
+                if (!end || b.line > end.line || (b.line === end.line && b.column > end.column)) {
+                    end = b;
+                }
             }
         }
-        if (startLine === Number.MAX_SAFE_INTEGER && startColumn === Number.MAX_SAFE_INTEGER
-            && endLine === 1 && endColumn === 1) {
-            startLine = upperLoc?.start?.line ?? 1;
-            startColumn = upperLoc?.start?.column ?? 1;
-            endLine = upperLoc?.end?.line ?? 1;
-            endColumn = upperLoc?.end?.column ?? 1;
+        if (!hasLoc) {
+            node.loc = {
+                start: { ...(start ?? upperLoc?.start ?? { line: 1, column: 1 }) },
+                end: { ...(end ?? upperLoc?.end ?? { line: 1, column: 1 }) },
+                sourcefile: this.sourcefile
+            };
         }
-        loc.start.line = startLine;
-        loc.start.column = startColumn;
-        loc.end.line = endLine;
-        loc.end.column = endColumn;
-        if (!hasLoc) node.loc = loc;
         return node.loc;
     }
 }
@@ -2511,14 +2496,7 @@ function addLoc(target, name, descriptor) {
         const node = oldValue.apply(this, args);
         const ctx = args[0];
         if (ctx instanceof ParserRuleContext && node && !Array.isArray(node) && !node.loc) {
-            // @ts-ignore
-            node.loc = {
-                // @ts-ignore
-                start: { line: ctx._start.line, column: ctx._start._charPositionInLine + 1 },
-                // @ts-ignore
-                end: { line: ctx._stop.line, column: ctx._stop._charPositionInLine + 1 },
-                sourcefile: this.sourcefile
-            };
+            node.loc = sourceLocation(ctx, this.sourcefile);
         }
         return node;
     }
