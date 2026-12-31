@@ -1,6 +1,7 @@
+import argparse
 import json
-import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,14 +10,19 @@ sys.path.insert(0, str(ROOT))
 from uast.builder import parse_single_file
 
 
-ACTUAL_ROOT = Path("/tmp/yasa-uast-py-regression")
 SKIP_DIRS = {".venv", "vendor", "node_modules", "site-packages", "__pycache__"}
-# chatbot_backend 测试资产已移除，目前无 golden 回归用例。
-CASES = []
+GOLDEN_ROOT = Path(__file__).resolve().parent / "golden"
+CASES = [
+    {
+        "name": "types",
+        "source": GOLDEN_ROOT / "types" / "source",
+        "expected": GOLDEN_ROOT / "types" / "expected",
+    },
+]
 
 
 def normalize(path: Path, root: Path):
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     rel_src = path.relative_to(root).with_suffix(".py").as_posix()
 
     def walk(node):
@@ -39,22 +45,23 @@ def normalize(path: Path, root: Path):
 def collect_sources(root: Path):
     return sorted(
         path for path in root.rglob("*.py")
-        if all(part not in SKIP_DIRS for part in path.parts)
+        if all(part not in SKIP_DIRS for part in path.relative_to(root).parts)
     )
 
 
-def run_case(case):
+def run_case(case, actual_root, updates):
     src_root = case["source"]
     expected_root = case["expected"]
-    actual_root = ACTUAL_ROOT / case["name"]
-
-    if not expected_root.exists():
-        return [f"{case['name']}: missing expected outputs"]
-
     files = collect_sources(src_root)
-    expected_files = sorted(expected_root.rglob("*.json"))
+    if not files:
+        return [f"{case['name']}: no source files in {src_root}"]
+
+    targets = {src.relative_to(src_root).with_suffix(".json") for src in files}
     failures = []
-    changed = []
+    for expected in sorted(expected_root.rglob("*.json")):
+        rel = expected.relative_to(expected_root)
+        if rel not in targets:
+            failures.append(f"{case['name']}/{rel.as_posix()}: no matching source")
 
     for src in files:
         rel = src.relative_to(src_root)
@@ -66,42 +73,49 @@ def run_case(case):
         if not ok:
             failures.append(f"{case['name']}/{rel.as_posix()}: {err}")
             continue
-        if not expected.exists():
+        result = normalize(actual, actual_root)
+        if updates is not None:
+            updates.append((expected, result))
+        elif not expected.is_file():
             failures.append(f"{case['name']}/{rel.as_posix()}: missing expected json")
-            continue
-        if normalize(actual, actual_root) != normalize(expected, expected_root):
-            changed.append(f"{case['name']}/{rel.as_posix()}")
-
-    if len(expected_files) != len(files):
-        failures.append(
-            f"{case['name']}: expected file count mismatch: expected={len(expected_files)} actual_sources={len(files)}"
-        )
-
-    if changed:
-        failures.extend(changed[:10])
+        else:
+            try:
+                baseline = normalize(expected, expected_root)
+            except (ValueError, OSError) as exc:
+                failures.append(f"{case['name']}/{rel.as_posix()}: invalid expected json: {exc}")
+                continue
+            if result != baseline:
+                failures.append(f"{case['name']}/{rel.as_posix()}: output changed")
     return failures
 
 
-def main():
-    if ACTUAL_ROOT.exists():
-        shutil.rmtree(ACTUAL_ROOT)
-    ACTUAL_ROOT.mkdir(parents=True, exist_ok=True)
-
-    try:
-        failures = []
+def main(argv=None):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--update", action="store_true", help="write normalized expected JSON files")
+    args = parser.parse_args(argv)
+    failures = [] if CASES else ["no regression cases configured"]
+    updates = [] if args.update else None
+    with tempfile.TemporaryDirectory() as temp:
         for case in CASES:
-            failures.extend(run_case(case))
+            failures.extend(run_case(case, Path(temp) / case["name"], updates))
 
-        if failures:
-            print("python regression failed", file=sys.stderr)
-            for item in failures[:20]:
-                print(item, file=sys.stderr)
-            return 1
+    if failures:
+        print("python regression failed", file=sys.stderr)
+        for item in failures[:20]:
+            print(item, file=sys.stderr)
+        return 1
 
-        print(f"python regression OK ({len(CASES)} cases)")
-        return 0
-    finally:
-        shutil.rmtree(ACTUAL_ROOT, ignore_errors=True)
+    # Do not accept partial baselines if a later source failed to parse.
+    if updates is not None:
+        for path, result in updates:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("w", encoding="utf-8", newline="\n") as stream:
+                json.dump(result, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+        print(f"updated {len(updates)} expected files")
+    else:
+        print(f"python regression OK ({len(CASES)} {'case' if len(CASES) == 1 else 'cases'})")
+    return 0
 
 
 if __name__ == "__main__":
