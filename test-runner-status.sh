@@ -55,4 +55,26 @@ check after 1 'exit code 3'
 check vet 1 'parser-Go vet'
 check go 1 'module unavailable'
 check generate 1 'generation stopped'
+
+# Exercise Python checks without creating a real virtual environment.
+mkdir -p parser-Python/.venv313/bin
+printf '#!/usr/bin/env bash\nexit 0\n' > bin/python3.13
+cat > parser-Python/.venv313/bin/python3 <<'SH'
+#!/usr/bin/env bash
+case $1 in
+    -) cat >/dev/null; echo ok ;;
+    uast/builder.py)
+        while [[ $# -gt 0 && $1 != --output ]]; do shift; done
+        [[ $# -ge 2 ]] || exit 9
+        echo '{}' > "$2" || exit 9
+        if [[ $CASE == smoke ]]; then echo 'builder stopped'; exit 7; fi ;;
+    test/run_regression.py)
+        echo 'python regression OK (1 cases)'
+        if [[ $CASE == regression ]]; then echo 'teardown failed'; exit 8; fi ;;
+esac
+SH
+chmod +x bin/python3.13 parser-Python/.venv313/bin/python3
+check python 0 'parser-Python: smoke test OK'
+check smoke 1 'builder stopped'
+check regression 1 'teardown failed'
 exit "$failed"

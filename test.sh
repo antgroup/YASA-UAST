@@ -190,7 +190,9 @@ PYEOF
         fi
 
         # 用一个简单 Python 文件做 smoke test（解析不崩溃即可）
-        SMOKE_FILE=$(mktemp /tmp/uast_smoke_XXXXXX.py)
+        SMOKE_DIR=$(mktemp -d) || exit 1
+        SMOKE_FILE="$SMOKE_DIR/input.py"
+        SMOKE_OUTPUT="$SMOKE_DIR/output.json"
         cat > "$SMOKE_FILE" << 'PYEOF'
 import os
 class Foo:
@@ -200,26 +202,19 @@ def main():
     f = Foo()
     f.bar(42)
 PYEOF
-        PARSE_OUTPUT=$(PYTHONPATH=. $PYTHON uast/builder.py --singleFileParse --rootDir "$SMOKE_FILE" --output /tmp/uast_smoke_output.json 2>&1) || true
-        rm -f "$SMOKE_FILE"
-
-        if [ -f /tmp/uast_smoke_output.json ] && [ -s /tmp/uast_smoke_output.json ]; then
-            # 验证输出是合法 JSON
-            if $PYTHON -c "import json; json.load(open('/tmp/uast_smoke_output.json'))" 2>/dev/null; then
-                pass "parser-Python: smoke test OK"
-            else
-                fail "parser-Python: output is not valid JSON"
-            fi
+        if ! PARSE_OUTPUT=$(PYTHONPATH=. "$PYTHON" uast/builder.py --singleFileParse --rootDir "$SMOKE_FILE" --output "$SMOKE_OUTPUT" 2>&1); then
+            fail "parser-Python: parse error"
+            echo "$PARSE_OUTPUT" | tail -5
+        elif [ ! -s "$SMOKE_OUTPUT" ]; then
+            fail "parser-Python: no output generated"
+            echo "$PARSE_OUTPUT" | tail -5
+        elif "$PYTHON" -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$SMOKE_OUTPUT" 2>/dev/null; then
+            pass "parser-Python: smoke test OK"
         else
-            if echo "$PARSE_OUTPUT" | grep -q "Error\|Failed"; then
-                fail "parser-Python: parse error"
-                echo "$PARSE_OUTPUT" | tail -5
-            else
-                fail "parser-Python: no output generated"
-                echo "$PARSE_OUTPUT" | tail -5
-            fi
+            fail "parser-Python: output is not valid JSON"
         fi
-        rm -f /tmp/uast_smoke_output.json
+        rm -f -- "$SMOKE_FILE" "$SMOKE_OUTPUT"
+        rmdir -- "$SMOKE_DIR"
     fi
 fi
 
@@ -229,8 +224,7 @@ cd "$ROOT_DIR/parser-Python"
 if [ -z "${PYTHON}" ]; then
     skip "parser-Python regression test (need python3 >= 3.10, not found or too old)"
 else
-    REGRESSION_CHECK=$(PYTHONPATH=. $PYTHON test/run_regression.py 2>&1) || true
-    if echo "$REGRESSION_CHECK" | grep -q "python regression OK"; then
+    if REGRESSION_CHECK=$(PYTHONPATH=. "$PYTHON" test/run_regression.py 2>&1); then
         pass "parser-Python: regression test OK"
     else
         fail "parser-Python: regression test failed"
