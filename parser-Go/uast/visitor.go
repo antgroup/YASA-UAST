@@ -214,6 +214,9 @@ func (u *Builder) VisitTypeSpec(node *ast.TypeSpec) UNode {
 			ret.Body = append(ret.Body, unode.Expressions...)
 			if unode.Meta.IsInterface {
 				ret.Meta.IsInterface = true
+				if iface, ok := ast.Unparen(node.Type).(*ast.InterfaceType); ok {
+					ret.Supers = u.interfaceSupers(iface)
+				}
 			}
 			//break
 		case *MapType, *ArrayType, *ChanType:
@@ -1265,6 +1268,22 @@ func (u *Builder) visitAsType(node *ast.Expr) Type {
 	return u.visit(*node)
 }
 
+// interfaceSupers preserves named embeddings in source order. A type-set
+// union or an approximation (~T) is not a list of parent interfaces.
+func (u *Builder) interfaceSupers(node *ast.InterfaceType) []Expression {
+	supers := make([]Expression, 0)
+	for _, field := range node.Methods.List {
+		if len(field.Names) != 0 {
+			continue
+		}
+		switch ref := ast.Unparen(field.Type).(type) {
+		case *ast.Ident, *ast.SelectorExpr, *ast.IndexExpr, *ast.IndexListExpr:
+			supers = append(supers, u.visit(ref))
+		}
+	}
+	return supers
+}
+
 func (u *Builder) VisitInterfaceType(node *ast.InterfaceType) UNode {
 	ret := make([]Instruction, 0)
 	methodList := node.Methods.List
@@ -1272,7 +1291,7 @@ func (u *Builder) VisitInterfaceType(node *ast.InterfaceType) UNode {
 		return &DynamicType{Type: "DynamicType"}
 	}
 	for _, method := range methodList {
-		// TODO：接口嵌入接口未处理
+		// Named embeddings are collected in ClassDefinition.Supers.
 		if len(method.Names) <= 0 {
 			continue
 		}
