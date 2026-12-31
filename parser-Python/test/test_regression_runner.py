@@ -53,6 +53,26 @@ class RegressionRunnerTest(unittest.TestCase):
         self.assertEqual(self.run_cli("--update")[0], 1)
         self.assertTrue(orphan.exists())
 
+    def test_number_cannot_replace_boolean_in_baseline(self):
+        (self.source / "a.py").write_text("a = 1\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("--update")[0], 0)
+        expected = self.expected / "a.json"
+        data = json.loads(expected.read_bytes())
+        self.assertIs(data["_meta"]["isAsync"], False)
+        data["_meta"]["isAsync"] = 0
+        edited = json.dumps(data).encode()
+        expected.write_bytes(edited)
+        status, output = self.run_cli()
+        self.assertEqual(status, 1)
+        self.assertIn("a.py: output changed at /_meta/isAsync", output)
+        self.assertEqual(expected.read_bytes(), edited)
+
+    def test_json_pointer_and_comparison_rules(self):
+        self.assertIsNone(runner.first_difference({"b": 2, "a": 1}, {"a": 1.0, "b": 2}))
+        self.assertEqual(runner.first_difference([{"a/b~": True}], [{"a/b~": 1}]), "/0/a~1b~0")
+        self.assertEqual(runner.first_difference({}, {"new": None}), "/new")
+        self.assertEqual(runner.first_difference([0], [0, 1]), "/1")
+
     def test_parse_error_does_not_accept_other_changes(self):
         (self.source / "a.py").write_text("a = 1\n", encoding="utf-8")
         (self.source / "b.py").write_text("b = (\n", encoding="utf-8")

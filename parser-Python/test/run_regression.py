@@ -42,6 +42,30 @@ def normalize(path: Path, root: Path):
     return data
 
 
+def first_difference(expected, actual, path=""):
+    """Return the JSON Pointer of the first mismatch, or None if equal."""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        for key in sorted(expected.keys() | actual.keys()):
+            token = key.replace("~", "~0").replace("/", "~1")
+            child = f"{path}/{token}"
+            if key not in expected or key not in actual:
+                return child
+            diff = first_difference(expected[key], actual[key], child)
+            if diff is not None:
+                return diff
+    elif isinstance(expected, list) and isinstance(actual, list):
+        for i, (left, right) in enumerate(zip(expected, actual)):
+            diff = first_difference(left, right, f"{path}/{i}")
+            if diff is not None:
+                return diff
+        if len(expected) != len(actual):
+            return f"{path}/{min(len(expected), len(actual))}"
+    # Python considers False == 0 and True == 1, but JSON distinguishes them.
+    elif isinstance(expected, bool) != isinstance(actual, bool) or expected != actual:
+        return path
+    return None
+
+
 def collect_sources(root: Path):
     return sorted(
         path for path in root.rglob("*.py")
@@ -84,8 +108,9 @@ def run_case(case, actual_root, updates):
             except (ValueError, OSError) as exc:
                 failures.append(f"{case['name']}/{rel.as_posix()}: invalid expected json: {exc}")
                 continue
-            if result != baseline:
-                failures.append(f"{case['name']}/{rel.as_posix()}: output changed")
+            diff = first_difference(baseline, result)
+            if diff is not None:
+                failures.append(f"{case['name']}/{rel.as_posix()}: output changed at {diff or '<root>'}")
     return failures
 
 
