@@ -56,3 +56,18 @@ GitHub Actions 流水线会自动构建并发布以下文件：
 - uast4go-mac-arm64
 
 详细流程见：.github/workflows/release.yml
+
+### 预览和更新示例基准
+
+在 `parser-Go/` 下运行。先预览会新增或更新的文件，再按需写入：
+
+```sh
+REGENERATE_GOLDEN=preview go test -count=1 -v -run '^TestRegenerateGolden$'
+REGENERATE_GOLDEN=1 GOLDEN_FILE=test/IndexListExpr.go go test -count=1 -v -run '^TestRegenerateGolden$'
+git diff -- examples
+```
+
+`GOLDEN_FILE` 使用相对于 `examples/` 的完整源文件路径，目录分隔符为 `/`，不展开通配符。
+空值或未匹配的路径会报错。预览也支持指定路径。省略该变量时处理全部示例，
+只有 `REGENERATE_GOLDEN=1` 会写入，字节完全相同的文件保持不变。
+预览按实际生成字节比较，只报告计划变更。请用 `go test -count=1 ./...` 校验基准。
