@@ -8,4 +8,7 @@ type Meta struct {
 	ReceiveCls      string `json:"ReceiveCls"`
 	IsInterface     bool   `json:"isInterface,omitempty"`
 	IsDefaultImport bool   `json:"isDefaultImport,omitempty"`
+
+	// GoStructTag is decoded. A nil pointer distinguishes an absent tag from "".
+	GoStructTag *string `json:"goStructTag,omitempty"`
 }
