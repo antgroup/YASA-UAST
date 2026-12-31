@@ -16,7 +16,7 @@ YELLOW='\033[0;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-TOTAL=9
+TOTAL=11
 STEP=0
 
 step() { ((STEP++)); echo -e "\n${CYAN}[$STEP/$TOTAL] $1${NC}"; }
@@ -145,6 +145,7 @@ step "parser-Python: parse smoke test"
 cd "$ROOT_DIR/parser-Python"
 
 PYTHON=""
+PYTHON_SKIP_REASON=""
 # 找可用的 Python3（>= 3.10）：优先 python3.13 → python3.12 → … → python3，避免 CI/非交互 shell 里 python3 指向旧版
 for py in python3.13 python3.12 python3.11 python3.10 python3; do
     if command -v "$py" &>/dev/null && "$py" -c "import sys; exit(0 if sys.version_info >= (3,10) else 1)" 2>/dev/null; then
@@ -159,12 +160,14 @@ for py in python3.13 python3.12 python3.11 python3.10 python3; do
 done
 
 if [ -z "${PYTHON}" ]; then
-    skip "parser-Python (need python3 >= 3.10, not found or too old)"
+    PYTHON_SKIP_REASON="need python3 >= 3.10, not found or too old"
+    skip "parser-Python ($PYTHON_SKIP_REASON)"
 else
     # 检查 dataclasses_json 依赖
     DEP_CHECK=$(PYTHONPATH=. $PYTHON -c "import uast.builder" 2>&1) || true
     if echo "$DEP_CHECK" | grep -q "ModuleNotFoundError"; then
-        skip "parser-Python: missing deps (run: pip install -r requirements.txt)"
+        PYTHON_SKIP_REASON="missing deps (run: pip install -r requirements.txt)"
+        skip "parser-Python: $PYTHON_SKIP_REASON"
     else
         TYPE_CHECK=$(PYTHONPATH=. $PYTHON - <<'PYEOF'
 from pathlib import Path
@@ -227,6 +230,19 @@ else
         echo "$REGRESSION_CHECK" | tail -10
     fi
 fi
+
+# 只执行独立测试脚本，避免把 test_type_annotations.py 等解析样例当作测试。
+for script in test/test_compat_keywords.py test/test_decorators.py; do
+    step "parser-Python: $script"
+    if [ -n "$PYTHON_SKIP_REASON" ]; then
+        skip "parser-Python: $script ($PYTHON_SKIP_REASON)"
+    elif OUTPUT=$(PYTHONPATH=. PYTHONOPTIMIZE=0 "$PYTHON" "$script" 2>&1); then
+        pass "parser-Python: $script"
+    else
+        fail "parser-Python: $script"
+        printf '%s\n' "$OUTPUT"
+    fi
+done
 
 # ═════════════════════════════════════════════
 #  Summary
