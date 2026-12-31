@@ -1,4 +1,5 @@
 import 'mocha';
+const { assertSnapshot } = require('../../test-utils/snapshot.cjs');
 import * as assert from 'assert';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
@@ -119,12 +120,7 @@ describe('benchmark for javascript', () => {
       const actualStr = JSON.stringify(normalizedActual, null, 2);
       const expectedStr = JSON.stringify(normalizedExpected, null, 2);
 
-      // 断言
-      assert.strictEqual(
-        actualStr,
-        expectedStr,
-        `UAST mismatch in ${jsFile}\n\n👉 Run with --refresh to update baselines if changes are expected.`
-      );
+      assertSnapshot(jsFile, actualStr, expectedStr);
     });
   }
 });

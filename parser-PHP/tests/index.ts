@@ -1,5 +1,5 @@
 import 'mocha';
-import * as assert from 'assert';
+const { assertSnapshot } = require('../../test-utils/snapshot.cjs');
 import * as fs from 'fs';
 import * as path from 'path';
 // @ts-ignore
@@ -79,7 +79,7 @@ describe('benchmark for php', () => {
             const actualStr = JSON.stringify(normalizeAst(actual, phpFile, currentVersion), null, 2);
             const expectedStr = JSON.stringify(normalizeAst(expected, phpFile, currentVersion), null, 2);
 
-            assert.strictEqual(actualStr, expectedStr, `UAST mismatch in ${phpFile}`);
+            assertSnapshot(phpFile, actualStr, expectedStr);
         });
     }
 });
