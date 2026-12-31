@@ -483,6 +483,14 @@ func (u *Builder) getFieldListInStructType(node *ast.FieldList) []Instruction {
 			typ = u.packPos(u.visitAsType(&field.Type).(Type), field.Type)
 		})
 
+		// Keep the decoded Go string, including an explicitly empty tag.
+		var tag *string
+		if field.Tag != nil {
+			if value, err := strconv.Unquote(field.Tag.Value); err == nil {
+				tag = &value
+			}
+		}
+
 		if field.Names == nil {
 			//处理 Struct Embedding
 			varName := &Identifier{Type: "Identifier", Name: getDirectName(field.Type)}
@@ -496,6 +504,7 @@ func (u *Builder) getFieldListInStructType(node *ast.FieldList) []Instruction {
 				Id:      varName,
 				Cloned:  true,
 				VarType: typ,
+				Meta:    Meta{GoStructTag: tag},
 			}, field)
 			ret = append(ret, instruction1)
 			ret = append(ret, instruction2)
@@ -510,6 +519,7 @@ func (u *Builder) getFieldListInStructType(node *ast.FieldList) []Instruction {
 					Cloned:        true,
 					VarType:       typ,
 					VariableParam: false,
+					Meta:          Meta{GoStructTag: tag},
 				}, field))
 			}
 		}
