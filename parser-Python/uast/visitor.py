@@ -1067,25 +1067,30 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_Interactive(self, node):  # 运行于交互模式
         pass
 
-    def visit_comprehension(self, node):
-        right = self.packPos(node.iter, self.visit(node.iter))
-        value = self.packPos(node.target, self.visit(node.target))
+    def _comprehension(self, node, element):
+        name = self.createTmpVariableName()
+        declaration = self._var_decl(UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), name))
+        result = UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), name)
+        expressions = [declaration]
+        # Each clause guards everything to its right, including later iterables.
+        body = expressions
+        for generator in node.generators:
+            right = self.packPos(generator.iter, self.visit(generator.iter))
+            value = self.packPos(generator.target, self.visit(generator.target))
+            block = UNode.ScopedStatement(self.convertToLineColumn(generator), UNode.Meta(), [])
+            loop = self._range_stmt(value=value, right=right, body=block)
+            body.append(self.packPos(generator, loop))
+            body = block.body
+            for condition in generator.ifs:
+                test = self.packPos(condition, self.visit(condition))
+                block = UNode.ScopedStatement(self.convertToLineColumn(condition), UNode.Meta(), [])
+                guard = UNode.IfStatement(UNode.SourceLocation(), UNode.Meta(), test, block)
+                body.append(self.packPos(condition, guard))
+                body = block.body
 
-        range_body = []
-        max_col = 0
-        min_col = sys.maxsize
-        range_body_loc = None
-        if node.ifs is not None and len(node.ifs) > 0:
-            for ifs in node.ifs:
-                max_col = max(max_col, ifs.end_col_offset)
-                min_col = min(min_col, ifs.col_offset)
-                range_body.append(
-                    self.packPos(ifs, UNode.IfStatement(UNode.SourceLocation(), UNode.Meta(),
-                                                        self.packPos(ifs, self.visit(ifs)), [])))
-            range_body_loc = UNode.SourceLocation(UNode.Position(node.ifs[0].lineno, min_col),
-                                                  UNode.Position(node.ifs[-1].end_lineno, max_col), self.sourcefile)
-        body = UNode.ScopedStatement(range_body_loc, UNode.Meta(), range_body)
-        return self.packPos(node, self._range_stmt(value=value, right=right, body=body))
+        body.append(UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", result, element))
+        expressions.append(result)
+        return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), expressions))
 
     def visit_Continue(self, node):
         return self.packPos(node, UNode.ContinueStatement(UNode.SourceLocation(), UNode.Meta(), None))
@@ -1416,26 +1421,7 @@ class UASTTransformer(ast.NodeTransformer):
         return ">>"
 
     def visit_GeneratorExp(self, node):
-        ele = self.packPos(node.elt, self.visit(node.elt))
-        expressions = []
-        expressions.append(
-            self._var_decl(UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.createTmpVariableName()))
-        )
-        tmpVar = UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.getTmpVariableName())
-        for generator in node.generators:
-            range_stmt = self.packPos(generator, self.visit(generator))
-            if generator.ifs is not None and len(generator.ifs) > 0:
-                if len(range_stmt.body.body) > 0 and isinstance(range_stmt.body.body[0], UNode.IfStatement):
-                    range_stmt.body.body[0].consequent.append(
-                        UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                               ele))
-            else:
-                range_stmt.body.body.append(
-                    UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                           ele))
-            expressions.append(range_stmt)
-        expressions.append(tmpVar)
-        return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), expressions))
+        return self._comprehension(node, self.packPos(node.elt, self.visit(node.elt)))
 
     def visit_ImportFrom(self, node):
         import_path = ''
@@ -1583,30 +1569,10 @@ class UASTTransformer(ast.NodeTransformer):
         pass
 
     def visit_DictComp(self, node):
-        ele = []
-        ele.append(
-            UNode.ObjectProperty(UNode.SourceLocation(), UNode.Meta(), self.packPos(node.key, self.visit(node.key)),
-                                 self.packPos(node.value, self.visit(node.value))))
-        objectExpr = UNode.ObjectExpression(UNode.SourceLocation(), UNode.Meta(), ele)
-        expressions = []
-        expressions.append(
-            self._var_decl(UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.createTmpVariableName()))
-        )
-        tmpVar = UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.getTmpVariableName())
-        for generator in node.generators:
-            range_stmt = self.packPos(generator, self.visit(generator))
-            if generator.ifs is not None and len(generator.ifs) > 0:
-                if len(range_stmt.body.body) > 0 and isinstance(range_stmt.body.body[0], UNode.IfStatement):
-                    range_stmt.body.body[0].consequent.append(
-                        UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                               objectExpr))
-            else:
-                range_stmt.body.body.append(
-                    UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                           objectExpr))
-            expressions.append(range_stmt)
-        expressions.append(tmpVar)
-        return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), expressions))
+        key = self.packPos(node.key, self.visit(node.key))
+        value = self.packPos(node.value, self.visit(node.value))
+        prop = UNode.ObjectProperty(UNode.SourceLocation(), UNode.Meta(), key, value)
+        return self._comprehension(node, UNode.ObjectExpression(UNode.SourceLocation(), UNode.Meta(), [prop]))
 
     def visit_ExtSlice(self, node):
         pass
@@ -1615,26 +1581,7 @@ class UASTTransformer(ast.NodeTransformer):
         return "//"
 
     def visit_ListComp(self, node):
-        ele = self.packPos(node.elt, self.visit(node.elt))
-        expressions = []
-        expressions.append(
-            self._var_decl(UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.createTmpVariableName()))
-        )
-        tmpVar = UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.getTmpVariableName())
-        for generator in node.generators:
-            range_stmt = self.packPos(generator, self.visit(generator))
-            if generator.ifs is not None and len(generator.ifs) > 0:
-                if len(range_stmt.body.body) > 0 and isinstance(range_stmt.body.body[0], UNode.IfStatement):
-                    range_stmt.body.body[0].consequent.append(
-                        UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                               ele))
-            else:
-                range_stmt.body.body.append(
-                    UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                           ele))
-            expressions.append(range_stmt)
-        expressions.append(tmpVar)
-        return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), expressions))
+        return self._comprehension(node, self.packPos(node.elt, self.visit(node.elt)))
 
     def visit_GtE(self, node):
         return ">="
@@ -1673,26 +1620,7 @@ class UASTTransformer(ast.NodeTransformer):
         return "@"
 
     def visit_SetComp(self, node):
-        ele = self.packPos(node.elt, self.visit(node.elt))
-        expressions = []
-        expressions.append(
-            self._var_decl(UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.createTmpVariableName()))
-        )
-        tmpVar = UNode.Identifier(UNode.SourceLocation(), UNode.Meta(), self.getTmpVariableName())
-        for generator in node.generators:
-            range_stmt = self.packPos(generator, self.visit(generator))
-            if generator.ifs is not None and len(generator.ifs) > 0:
-                if len(range_stmt.body.body) > 0 and isinstance(range_stmt.body.body[0], UNode.IfStatement):
-                    range_stmt.body.body[0].consequent.append(
-                        UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                               ele))
-            else:
-                range_stmt.body.body.append(
-                    UNode.BinaryExpression(UNode.SourceLocation(), UNode.Meta(), "push", tmpVar,
-                                           ele))
-            expressions.append(range_stmt)
-        expressions.append(tmpVar)
-        return self.packPos(node, UNode.Sequence(UNode.SourceLocation(), UNode.Meta(), expressions))
+        return self._comprehension(node, self.packPos(node.elt, self.visit(node.elt)))
 
     def visit_TryStar(self, node):  # 暂未考虑异常组的影响
         return self.packPos(node, self.visit_Try(node))
