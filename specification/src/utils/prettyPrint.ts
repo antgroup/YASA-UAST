@@ -1,4 +1,6 @@
 function prepareList(args, isArgs, need2Cr?){
+    // Empty Go slices can be serialized as null instead of [].
+    if (args == null) return '';
     const crs = need2Cr?'\n\n': '\n';
     const split = isArgs? ',': crs;
     let argContent = '';
@@ -45,7 +47,7 @@ function _prettyPrint(indent, nodes, opts?){
     if (typeof node !== 'object'){
         return node;
     }
-    const annotations = node._meta.annotations;
+    const annotations = node._meta?.annotations;
     if (annotations){
         annotations.forEach(a=>{
             content += _prettyPrint(indent, ['@', a]);
@@ -115,11 +117,21 @@ function _prettyPrint(indent, nodes, opts?){
         case 'LabeledStatement':
             content +=  _prettyPrint(indent, [node.label,': \n', ...prepareBody(node.body)]);
             break;
-        case 'Literal':
-            content +=  _prettyPrint(indent,node.value);
+        case 'Literal': {
+            // Convert values to text before the empty-node check in _prettyPrint.
+            // Some parsers also store numeric tokens as strings.
+            const text = node.literalType === 'string' ? JSON.stringify(node.value) : String(node.value);
+            content += _prettyPrint(indent, text);
             break;
+        }
         case 'MemberAccess':
-            content +=  _prettyPrint(indent, [node.object, '.', node.property]);
+            if (node.property?.type === 'SliceExpression') {
+                content += _prettyPrint(indent, [node.object, node.property]);
+            } else if (node.computed) {
+                content += _prettyPrint(indent, [node.object, '[', node.property, ']']);
+            } else {
+                content += _prettyPrint(indent, [node.object, '.', node.property]);
+            }
             break;
         case 'NewExpression':
             content +=  _prettyPrint(indent, ['new ', node.callee, '(', prepareList(node.arguments,true), ')']);
@@ -146,9 +158,13 @@ function _prettyPrint(indent, nodes, opts?){
         case 'Sequence':
             content +=  _prettyPrint(indent, ['(', prepareList(node.expressions, true),')']);
             break;
-        case 'SliceExpression':
-            content +=  _prettyPrint(indent,[node.element, '[', node.start, ':', node.end,  node.step ? ':' + prettyPrint(node.step) : '']);
+        case 'SliceExpression': {
+            // Go uses Noop for omitted bounds. Other parsers may use null.
+            const bound = value => value?.type === 'Noop' ? null : value;
+            const step = bound(node.step);
+            content += _prettyPrint(indent, ['[', bound(node.start), ':', bound(node.end), step ? ':' : '', step, ']']);
             break;
+        }
         case 'SpreadElement':
             content +=  _prettyPrint(indent,  ['with(', node.argument, ')']);
             break;
@@ -168,7 +184,7 @@ function _prettyPrint(indent, nodes, opts?){
             content +=  _prettyPrint(indent,'this');
             break;
         case 'ThrowStatement':
-            content +=  _prettyPrint(indent, `throw ${prettyPrint(node.argument)}}`);
+            content += _prettyPrint(indent, node.argument ? ['throw ', node.argument] : 'throw');
             break;
         case `TryStatement`: {
             let res = _prettyPrint(indent, ['try \n', ...prepareBody(node.body)]);
