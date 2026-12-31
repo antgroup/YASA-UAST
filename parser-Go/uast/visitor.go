@@ -459,12 +459,16 @@ func (u *Builder) isInBuildState(state BuildState) bool {
 }
 
 func getDirectName(typ ast.Expr) string {
-	switch node := typ.(type) {
+	switch node := ast.Unparen(typ).(type) {
 	case *ast.Ident:
 		return node.Name
 	case *ast.SelectorExpr:
 		return node.Sel.Name
 	case *ast.StarExpr:
+		return getDirectName(node.X)
+	case *ast.IndexExpr:
+		return getDirectName(node.X)
+	case *ast.IndexListExpr:
 		return getDirectName(node.X)
 	default:
 		return ""
