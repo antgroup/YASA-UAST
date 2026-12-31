@@ -1460,20 +1460,67 @@ function sanitize(node: any) {
     Object.keys(node).forEach((key: string) => sanitize(node[key]));
 }
 
-export function parse(content: string, opts: Record<string, any> = {}): ParseResult<UAST.Node> {
+export interface SyntaxDiagnostic {
+    kind: 'ERROR' | 'MISSING';
+    sourcefile: string | undefined;
+    start: { line: number; column: number };
+    end: { line: number; column: number };
+}
+
+export interface ParseOptions extends Record<string, any> {
+    /**
+     * Called once per successful parse, with an empty list for clean input.
+     * Ranges use 1-based lines and UTF-16 columns, with an exclusive end.
+     * Only the first 100 recovery nodes are reported, in tree order.
+     */
+    onDiagnostics?: (items: SyntaxDiagnostic[], truncated: boolean) => void;
+}
+
+function collectDiagnostics(root: SyntaxNode, sourcefile?: string) {
+    const items: SyntaxDiagnostic[] = [];
+    if (!root.hasError) return { items, truncated: false };
+
+    // Missing punctuation can be anonymous. Walk all children of affected nodes.
+    const cursor = root.walk();
+    try {
+        while (true) {
+            const node = cursor.currentNode;
+            if (node.isError || node.isMissing) {
+                if (items.length === 100) return { items, truncated: true };
+                items.push({
+                    kind: node.isMissing ? 'MISSING' : 'ERROR',
+                    ...toSourceLocation(node, sourcefile),
+                });
+            }
+            if (node.hasError && cursor.gotoFirstChild()) continue;
+            while (!cursor.gotoNextSibling()) {
+                if (!cursor.gotoParent()) return { items, truncated: false };
+            }
+        }
+    } finally {
+        cursor.delete();
+    }
+}
+
+export function parse(content: string, opts: ParseOptions = {}): ParseResult<UAST.Node> {
     const parser = getParser();
     const tree = parser.parse(content);
     if (!tree) {
         throw new Error('Failed to parse PHP code');
     }
-    // 确保 opts 是可扩展的对象
-    if (typeof opts !== 'object' || opts === null) {
-        opts = { sourcefile: String(opts) };
-    }
-    if (!opts._anonClassDefs) opts._anonClassDefs = [];
     try {
-        const node = visit(tree.rootNode, opts);
+        if (typeof opts !== 'object' || opts === null) {
+            opts = { sourcefile: String(opts) };
+        }
+        if (!opts._anonClassDefs) opts._anonClassDefs = [];
+        const root = tree.rootNode;
+        const node = visit(root, opts);
         sanitize(node);
+        const { onDiagnostics, sourcefile } = opts;
+        if (typeof onDiagnostics === 'function') {
+            const { items, truncated } = collectDiagnostics(root, typeof sourcefile === 'string' ? sourcefile : undefined);
+            onDiagnostics(items, truncated);
+        }
         return node;
     } finally {
         tree.delete();
