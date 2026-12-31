@@ -1,11 +1,23 @@
 import {
   isIdentifier,
   isDeclaration,
+  isExportStatement,
   isFunctionDefinition,
+  isSequence,
+  isTupleExpression,
+  isVariableDeclaration,
 } from "../validators/generated";
 import type * as t from "../ast-types/generated";
 
 export { getBindingIdentifiers as default };
+
+// Only declaration targets bind names. A tuple used as a value does not.
+function addTupleBindings(tuple: t.TupleExpression, queue: t.Node[]) {
+  for (const item of tuple.elements) {
+    if (isIdentifier(item)) queue.push(item);
+    else if (isTupleExpression(item)) addTupleBindings(item, queue);
+  }
+}
 
 function getBindingIdentifiers(
   node: t.Node,
@@ -52,28 +64,31 @@ function getBindingIdentifiers(
       continue;
     }
 
-    // if (isExportDeclaration(id) && !isExportAllDeclaration(id)) {
-    //   if (isDeclaration(id.declaration)) {
-    //     search.push(id.declaration);
-    //   }
-    //   continue;
-    // }
+    // An export of an existing name does not introduce a local binding.
+    if (isExportStatement(id)) {
+      if (isDeclaration(id.argument)) search.push(id.argument);
+      continue;
+    }
 
-    if (outerOnly) {
-      if (isFunctionDefinition(id)) {
-        search.push(id.id);
-        continue;
-      }
+    // A catch parameter can group declarations in a Sequence. Do not
+    // treat every expression in a sequence as a binding position.
+    if (isSequence(id)) {
+      // Keep grouped declarations ahead of later siblings in the queue.
+      search = id.expressions.filter(item => isVariableDeclaration(item)).concat(search);
+      continue;
+    }
 
-      if (isFunctionDefinition(id)) {
-        continue;
-      }
+    if (outerOnly && isFunctionDefinition(id)) {
+      search.push(id.id);
+      continue;
     }
 
     if (keys) {
       for (let i = 0; i < keys.length; i++) {
         const key = keys[i];
-        if (id[key]) {
+        if (key === "id" && isVariableDeclaration(id) && isTupleExpression(id.id)) {
+          addTupleBindings(id.id, search);
+        } else if (id[key]) {
           search = search.concat(id[key]);
         }
       }
@@ -99,7 +114,7 @@ getBindingIdentifiers.keys = {
   TypeAlias: ["id"],
   OpaqueType: ["id"],
 
-  CatchClause: ["param"],
+  CatchClause: ["parameter", "param"],
   LabeledStatement: ["label"],
   UnaryExpression: ["argument"],
   AssignmentExpression: ["left"],
@@ -113,6 +128,7 @@ getBindingIdentifiers.keys = {
   ExportNamespaceSpecifier: ["exported"],
   ExportDefaultSpecifier: ["exported"],
 
+  FunctionDefinition: ["id", "parameters"],
   FunctionDeclaration: ["id", "params"],
   FunctionExpression: ["id", "params"],
   ArrowFunctionExpression: ["params"],
@@ -123,6 +139,7 @@ getBindingIdentifiers.keys = {
   ForInStatement: ["left"],
   ForOfStatement: ["left"],
 
+  ClassDefinition: ["id"],
   ClassDeclaration: ["id"],
   ClassExpression: ["id"],
 
@@ -135,6 +152,6 @@ getBindingIdentifiers.keys = {
   ArrayPattern: ["elements"],
   ObjectPattern: ["properties"],
 
-  VariableDeclaration: ["declarations"],
+  VariableDeclaration: ["id", "declarations"],
   VariableDeclarator: ["id"],
 };
