@@ -1,5 +1,7 @@
 # @ant-yasa/uast-spec
 
+[Compare node definitions across builds](scripts/compare-spec.md)
+
 > UAST specification is a Lodash-esque utility library for Unified-AST(UAST) nodes
 
 ## Install
