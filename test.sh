@@ -19,10 +19,64 @@ NC='\033[0m'
 TOTAL=9
 STEP=0
 
-step() { ((STEP++)); echo -e "\n${CYAN}[$STEP/$TOTAL] $1${NC}"; }
-pass() { echo -e "${GREEN}  ✓ $1${NC}"; ((PASS++)); }
-fail() { echo -e "${RED}  ✗ $1${NC}"; ((FAIL++)); ERRORS+=("$1"); }
-skip() { echo -e "${YELLOW}  ⊘ $1 (skipped)${NC}"; ((SKIP++)); }
+# 在调用目录写报告。EXIT 同时覆盖正常结束和检查中途退出的情况。
+write_report() {
+    local rc=$1
+    if ! (cd "$REPORT_DIR" && node - "$rc" "$((SECONDS - REPORT_START))" "${REPORT_ARGS[@]}" <<'NODE'
+const fs = require('fs')
+const [exitCode, durationSeconds, path, ...fields] = process.argv.slice(2)
+const checks = []
+const summary = { pass: 0, fail: 0, skip: 0 }
+for (let i = 0; i < fields.length; i += 3) {
+    const [step, status, message] = fields.slice(i, i + 3)
+    checks.push({ step, status, message })
+    summary[status]++
+}
+const report = { exitCode: Number(exitCode), durationSeconds: Number(durationSeconds), summary, checks }
+const { dirname, join } = require('path')
+try {
+    const dir = fs.mkdtempSync(join(dirname(path), '.test-report-'))
+    try {
+        const temp = join(dir, 'report.json')
+        fs.writeFileSync(temp, JSON.stringify(report, null, 2) + '\n')
+        fs.renameSync(temp, path)
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true })
+    }
+} catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+}
+NODE
+    ); then
+        printf 'Cannot write JSON test report: %s\n' "$TEST_REPORT_JSON" >&2
+        if [ "$rc" -eq 0 ]; then exit 1; fi
+    fi
+    exit "$rc"
+}
+
+if [ -n "${TEST_REPORT_JSON:-}" ]; then
+    REPORT_DIR=$PWD
+    REPORT_START=$SECONDS
+    REPORT_ARGS=("$TEST_REPORT_JSON")
+    trap 'write_report "$?"' EXIT
+fi
+
+step() {
+    STEP_NAME=$1
+    ((STEP++))
+    echo -e "\n${CYAN}[$STEP/$TOTAL] $1${NC}"
+}
+
+record() {
+    if [ -n "${TEST_REPORT_JSON:-}" ]; then
+        REPORT_ARGS+=("$STEP_NAME" "$1" "$2")
+    fi
+}
+
+pass() { record pass "$1"; echo -e "${GREEN}  ✓ $1${NC}"; ((PASS++)); }
+fail() { record fail "$1"; echo -e "${RED}  ✗ $1${NC}"; ((FAIL++)); ERRORS+=("$1"); }
+skip() { record skip "$1"; echo -e "${YELLOW}  ⊘ $1 (skipped)${NC}"; ((SKIP++)); }
 
 # ═════════════════════════════════════════════
 #  specification
