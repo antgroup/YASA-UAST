@@ -1765,18 +1765,26 @@ export class ASTBuilder
     // typeArguments java7
     //     : '<' typeArgument (',' typeArgument)* '>'
     // ;
-    //unused typeArguments
-    public visitTypeArguments(ctx: JP.TypeArgumentsContext): UAST.Node {
-        return UAST.noop();
+    public visitTypeArguments(ctx: JP.TypeArgumentsContext): UAST.Type[] {
+        return ctx.typeArgument().map(arg => this.visit(arg) as UAST.Type);
     }
 
     // typeArgument java7
     //     : typeType
     //     | annotation* '?' ((EXTENDS | SUPER) typeType)?
     //     ;
-    //unused typeArgument
-    public visitTypeArgument(ctx: JP.TypeArgumentContext): UAST.Node {
-        return UAST.noop();
+    public visitTypeArgument(ctx: JP.TypeArgumentContext): UAST.Type {
+        const type = ctx.typeType();
+        if (!ctx.QUESTION()) return this.visit(type) as UAST.Type;
+
+        // A wildcard occupies one argument slot even when it has no bound.
+        const wildcard = UAST.dynamicType();
+        wildcard._meta.isWildcard = true;
+        if (type) {
+            wildcard._meta.boundKind = ctx.EXTENDS() ? 'extends' : 'super';
+            wildcard._meta.bound = this.visit(type);
+        }
+        return wildcard;
     }
 
     //arrayInitializer
@@ -2154,7 +2162,10 @@ export class ASTBuilder
         packageList.forEach(n => qualifiedName += toText(n) + '.');
         const typeNameId = toText(ctx.typeIdentifier());
         qualifiedName += typeNameId;
-        return UAST.scopedType(UAST.identifier(qualifiedName), null);
+        // In Outer<A>.Inner only the qualifier has arguments.
+        const last = ctx.children?.[ctx.children.length - 1];
+        const args = last instanceof JP.TypeArgumentsContext ? this.visit(last) as UAST.Type[] : null;
+        return UAST.scopedType(UAST.identifier(qualifiedName), null, args);
     }
 
 
