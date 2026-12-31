@@ -74,6 +74,9 @@ export default function generateAstTypes(dir) {
   lines.push("    isAsync: bool = False");
   lines.push("    decorators: Optional[List['Identifier']] = field(default_factory=list)");
   lines.push("    parameterKind: Optional[str] = None");
+  lines.push("    typeParameters: Optional[List[dict]] = field(");
+  lines.push("        default=None, metadata=config(exclude=lambda value: value is None)");
+  lines.push("    )");
   lines.push("");
 
   lines.push("@dataclass_json");

@@ -491,6 +491,7 @@ class UASTTransformer(ast.NodeTransformer):
         for decorator in node.decorator_list:
             decorator_list.append(self.packPos(decorator, self.visit(decorator)))
         function_def._meta.decorators = decorator_list
+        self._attach_type_parameters(node, function_def)
         return function_def
 
     def visit_ClassDef(self, node):
@@ -603,6 +604,7 @@ class UASTTransformer(ast.NodeTransformer):
         for decorator in node.decorator_list:
             decorator_list.append(self.packPos(decorator, self.visit(decorator)))
         class_def._meta.decorators = decorator_list
+        self._attach_type_parameters(node, class_def)
         return class_def
 
     def visit_Assign(self, node):
@@ -1356,8 +1358,28 @@ class UASTTransformer(ast.NodeTransformer):
             ),
         )
 
-    def visit_ParamSpec(self, node):  # 不和ast node挂钩
-        pass
+    def _attach_type_parameters(self, node, declaration):
+        params = getattr(node, 'type_params', ())
+        if params:
+            declaration._meta.typeParameters = [self.visit(param) for param in params]
+
+    def _type_parameter(self, node):
+        # CPython provides a span for the whole parameter, not a separate
+        # token for its name. Keep that range on the parameter itself.
+        param = {
+            'id': self._type_identifier(node.name),
+            'loc': self.convertToLineColumn(node),
+            'kind': type(node).__name__,
+            'bounds': [],
+        }
+        # Python 3.13 defaults also include starred tuples and ParamSpec lists.
+        default = getattr(node, 'default_value', None)
+        if default is not None:
+            param['defaultText'] = ast.unparse(default)
+        return param
+
+    def visit_ParamSpec(self, node):
+        return self._type_parameter(node)
 
     def visit_IfExp(self, node):
         return self.packPos(node, UNode.ConditionalExpression(UNode.SourceLocation(), UNode.Meta(),
@@ -1368,7 +1390,9 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_TypeAlias(self, node):
         supers = []
         supers.append(self.packPos(node.value, self.visit(node.value)))
-        return self.packPos(node, self._class_def(self.packPos(node.name, self.visit(node.name)), None, supers))
+        alias = self._class_def(self.packPos(node.name, self.visit(node.name)), None, supers)
+        self._attach_type_parameters(node, alias)
+        return self.packPos(node, alias)
 
     def visit_YieldFrom(self, node):
         return self.packPos(node, UNode.YieldExpression(UNode.SourceLocation(), UNode.Meta(),
@@ -1697,11 +1721,39 @@ class UASTTransformer(ast.NodeTransformer):
     def visit_TryStar(self, node):  # 暂未考虑异常组的影响
         return self.packPos(node, self.visit_Try(node))
 
-    def visit_TypeVar(self, node):  # 用于类型声明
-        pass
+    def _parameter_bound(self, node):
+        # Unlike value expressions, qualified bounds need a chain of type
+        # nodes. Do not evaluate forward references or arbitrary expressions.
+        if isinstance(node, ast.Name) or (isinstance(node, ast.Constant) and node.value is None):
+            return self._parse_type_annotation(node)
+        if isinstance(node, ast.Attribute):
+            bound = self._scoped_type(self._type_identifier(node.attr), self._parameter_bound(node.value))
+        elif isinstance(node, ast.Subscript) and isinstance(node.value, (ast.Name, ast.Attribute)):
+            bound = self._parameter_bound(node.value)
+            args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            bound.typeArguments = [self._parameter_bound(arg) for arg in args]
+            bound.loc = self.convertToLineColumn(node)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            bound = self._dynamic_type(
+                id=self._type_identifier("Union"),
+                typeArguments=[self._parameter_bound(node.left), self._parameter_bound(node.right)],
+            )
+        else:
+            text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ast.unparse(node)
+            bound = self._dynamic_type(id=self._type_identifier(text))
+        return self.packPos(node, bound)
 
-    def visit_TypeVarTuple(self, node):  # 用于类型声明
-        pass
+    def visit_TypeVar(self, node):
+        param = self._type_parameter(node)
+        if isinstance(node.bound, ast.Tuple):
+            # A choice of constraints is different from a single upper bound.
+            param['constraints'] = [self._parameter_bound(t) for t in node.bound.elts]
+        elif node.bound is not None:
+            param['bounds'] = [self._parameter_bound(node.bound)]
+        return param
+
+    def visit_TypeVarTuple(self, node):
+        return self._type_parameter(node)
 
     def getTmpVariableName(self):
         return f"__tmp{self.tmpVarIndex}__"
