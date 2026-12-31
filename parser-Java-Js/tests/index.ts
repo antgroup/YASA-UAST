@@ -1,5 +1,6 @@
 import 'mocha';
 import * as assert from 'assert';
+import './parameter-properties.test';
 import { parse } from '../src/frontend/javascript/parser';
 import * as fs from 'fs';
 import * as path from 'path';

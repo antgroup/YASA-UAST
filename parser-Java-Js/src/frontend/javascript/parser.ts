@@ -470,16 +470,10 @@ const visitor = (opts: any) => ({
         return UAST.scopedStatement(node.body.map((stmt) => visit(stmt, opts) as Statement));
     },
     ClassDeclaration(node: AST.ClassDeclaration): ParseResult<UAST.ClassDefinition> {
-        const supers = node.superClass ? [visit(node.superClass, opts) as Expression] : [];
-        return UAST.classDefinition(visit(node.id, opts) as Identifier, node.body.body.map((n) => {
-            return visit(n, opts) as UAST.Statement;
-        }), supers);
+        return _visitClass(node, opts);
     },
     ClassExpression(node: AST.ClassExpression): ParseResult<UAST.ClassDefinition> {
-        const supers = node.superClass ? [visit(node.superClass, opts) as Expression] : [];
-        return UAST.classDefinition(visit(node.id, opts) as Identifier, node.body.body.map((n) => {
-            return visit(n, opts) as UAST.Statement;
-        }), supers);
+        return _visitClass(node, opts);
     },
     MetaProperty(node: AST.MetaProperty): ParseResult<UAST.ObjectProperty> {
         return UAST.objectProperty(visit(node.meta, opts) as Identifier, visit(node.property, opts) as Identifier);
@@ -694,6 +688,54 @@ const visitor = (opts: any) => ({
         return UAST.noop();
     }
 });
+
+function _visitClass(node: AST.ClassDeclaration | AST.ClassExpression, opts): UAST.ClassDefinition {
+    const supers = node.superClass ? [visit(node.superClass, opts) as Expression] : [];
+    const id = visit(node.id, opts) as Identifier;
+    const body = node.body.body.map(member => {
+        const result = visit(member, opts) as UAST.Statement;
+        if (AST.isClassMethod(member) && member.kind === 'constructor' && result.type === 'FunctionDefinition') {
+            addParameterProperties(member, result, !!node.superClass, opts);
+        }
+        return result;
+    });
+    return UAST.classDefinition(id, body, supers);
+}
+
+function addParameterProperties(
+    node: AST.ClassMethod, ctor: UAST.FunctionDefinition, derived: boolean, opts
+) {
+    const assignments: UAST.Instruction[] = [];
+    node.params.forEach((param, index) => {
+        if (!AST.isTSParameterProperty(param)) return;
+        const binding = AST.isAssignmentPattern(param.parameter) ? param.parameter.left : param.parameter;
+        if (!AST.isIdentifier(binding)) return;
+        const { name } = binding;
+        ctor.parameters[index]._meta.parameterProperty = {
+            name, accessibility: param.accessibility, readonly: param.readonly, override: param.override,
+        };
+        const target = UAST.memberAccess(UAST.thisExpression(), UAST.identifier(name), false);
+        const write = UAST.assignmentExpression(target, UAST.identifier(name), '=');
+        const statement = UAST.expressionStatement(write);
+        appendLocRec(statement, param, opts?.sourcefile);
+        assignments.push(statement);
+    });
+    if (!assignments.length || ctor.body.type !== 'ScopedStatement') return;
+
+    // _visitFunctionLike places parameter default bindings before the original block.
+    const outer = ctor.body.body;
+    const block = outer[outer.length - 1];
+    if (block?.type !== 'ScopedStatement') return;
+    let index = 0;
+    if (derived) {
+        const parentCall = block.body.findIndex(stmt => stmt.type === 'ExpressionStatement' &&
+            stmt.expression.type === 'CallExpression' && stmt.expression.callee.type === 'SuperExpression');
+        // A conditional super() has no single insertion point. Keep metadata only.
+        if (parentCall < 0) return;
+        index = parentCall + 1;
+    }
+    block.body.splice(index, 0, ...assignments);
+}
 
 function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
     const sequence = UAST.sequence([]);
