@@ -4,6 +4,8 @@
 
 ## Install
 
+In a local checkout, [try `findNodeAtPosition` on a saved UAST](examples/source-position.md).
+
 Using npm:
 
 ```sh
