@@ -1,5 +1,6 @@
 import 'mocha';
 import * as assert from 'assert';
+const { assertSnapshot } = require('../../test-utils/snapshot.cjs');
 import * as fs from 'fs';
 import * as path from 'path';
 // @ts-ignore
@@ -74,12 +75,18 @@ describe('benchmark for php', () => {
             const fullPath = path.join(baseDir, phpFile);
             const content = fs.readFileSync(fullPath, 'utf8');
             const actual = parse(content, { sourcefile: phpFile });
-            const expected = JSON.parse(fs.readFileSync(`${fullPath}.json`, 'utf8'));
+            const baselinePath = `${fullPath}.json`;
+            let expected;
+            try {
+                expected = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+            } catch (err) {
+                assert.fail(`Failed to read baseline ${baselinePath}: ${err}`);
+            }
 
             const actualStr = JSON.stringify(normalizeAst(actual, phpFile, currentVersion), null, 2);
             const expectedStr = JSON.stringify(normalizeAst(expected, phpFile, currentVersion), null, 2);
 
-            assert.strictEqual(actualStr, expectedStr, `UAST mismatch in ${phpFile}`);
+            assertSnapshot(phpFile, actualStr, expectedStr);
         });
     }
 });
