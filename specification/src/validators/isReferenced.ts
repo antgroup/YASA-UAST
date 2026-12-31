@@ -13,7 +13,10 @@ export default function isReferenced(
     // yes: NODE.child
     // no: parent.NODE
     case "MemberAccess":
-      return parent.object === node;
+      return (
+        parent.object === node ||
+        (parent.property === node && parent.computed === true)
+      );
     // no: let NODE = init;
     // yes: let id = NODE;
     case "VariableDeclaration":

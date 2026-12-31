@@ -25,7 +25,11 @@ export default function matchesPattern(
 
   let node;
   for (node = member; isMemberAccess(node); node = node.object) {
-    nodes.push(node.property);
+    // A dynamic key has no static name. Keep its slot so a partial match
+    // can still end before it, e.g. "obj.data" in obj.data[key].
+    nodes.push(
+      node.computed && !isLiteral(node.property) ? null : node.property,
+    );
   }
   nodes.push(node);
 
