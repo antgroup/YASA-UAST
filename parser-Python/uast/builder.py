@@ -145,7 +145,7 @@ def _try_compat_parse(file_content, filename):
     modified = _ASYNC_RESTORE.sub(lambda m: f'async{m.group(1)}{m.group(2)}', modified)
     if modified == file_content:
         raise SyntaxError("no async/await identifiers to replace")
-    return ast.parse(modified, filename=filename)
+    return ast.parse(modified, filename=filename), modified
 
 
 def parse_single_file(file, output_path, verbose=False):
@@ -164,7 +164,7 @@ def parse_single_file(file, output_path, verbose=False):
                 file_content = f.read()
                 file_ast = ast.parse(file_content, filename=file)
                 file_ast.sourcefile = file
-                uastnode = UASTTransformer().visit(file_ast)
+                uastnode = UASTTransformer(file_content).visit(file_ast)
                 compile_unit = UASTTransformer().packPos(
                     file_ast,
                     UNode.CompileUnit(
@@ -184,9 +184,9 @@ def parse_single_file(file, output_path, verbose=False):
             except SyntaxError as e:
                 # 兼容重试：旧版 Python 代码可能将 async/await 作为标识符
                 try:
-                    file_ast = _try_compat_parse(file_content, file)
+                    file_ast, file_content = _try_compat_parse(file_content, file)
                     file_ast.sourcefile = file
-                    uastnode = UASTTransformer().visit(file_ast)
+                    uastnode = UASTTransformer(file_content).visit(file_ast)
                     compile_unit = UASTTransformer().packPos(
                         file_ast,
                         UNode.CompileUnit(
