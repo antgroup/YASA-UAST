@@ -62,8 +62,14 @@ specification npm install
 specification npm run
 specification node ./scripts/generate-python-asttype.mjs
 EXPECTED
-grep -Fq '[5/5]' result
-grep -q 'SKIP: 2' result
+# Assert that the progress denominator matches every emitted step, including
+# any additional Python checks, without hard-coding the size of that suite.
+steps=$(grep -Ec '\[[0-9]+/[0-9]+\]' result)
+grep -Fq "[$steps/$steps]" result
+grep -Fq 'parser-Python (need python3' result
+grep -Fq 'parser-Python regression test (need python3' result
+skips=$(grep -c '(skipped)' result)
+grep -Fq "SKIP: $skips" result
 
 run 0 --only parser-PHP
 diff - "$CALLS" <<'EXPECTED'
