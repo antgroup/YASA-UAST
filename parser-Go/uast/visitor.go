@@ -1219,8 +1219,9 @@ func (u *Builder) visitCaseClause(node *ast.CaseClause, tagid *Identifier) *Case
 		stmts = append(stmts, u.visit(s))
 	}
 	return &CaseClause{
-		Type: "CaseClause",
-		Test: test,
+		ASTNode: ASTNode{Loc: u.convertToLineColumn(node)},
+		Type:    "CaseClause",
+		Test:    test,
 		Body: &ScopedStatement{
 			Type: "ScopedStatement",
 			Body: stmts,
