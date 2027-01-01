@@ -73,6 +73,32 @@ func (u *Builder) VisitImportSpec(node *ast.ImportSpec) UNode {
 }
 
 func (u *Builder) VisitValueSpec(node *ast.ValueSpec) UNode {
+	// Like a multi-result short declaration, a single initializer supplies
+	// all names together. Visit it once before introducing the new bindings.
+	if len(node.Names) > 1 && len(node.Values) == 1 {
+		init := u.visit(node.Values[0])
+		var typ UNode = &DynamicType{Type: "DynamicType"}
+		if node.Type != nil {
+			typ = u.visit(node.Type)
+		}
+		ids := make([]UNode, len(node.Names))
+		for i, name := range node.Names {
+			id := u.visit(name).(*Identifier)
+			id.Meta.Type = typ
+			ids[i] = id
+			if name.Name != "_" {
+				u.setVarInCurrentScope(name.Name)
+			}
+		}
+		return &VariableDeclaration{
+			Type:    "VariableDeclaration",
+			Id:      &TupleExpression{Type: "TupleExpression", Elements: ids},
+			Init:    init,
+			Cloned:  true,
+			VarType: typ,
+		}
+	}
+
 	exprs := make([]Instruction, 0)
 	for i, name := range node.Names {
 		var valexpr Expression

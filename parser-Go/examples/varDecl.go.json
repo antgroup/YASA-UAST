@@ -363,11 +363,11 @@
                     "body": [
                       {
                         "_meta": {},
-                        "expressions": [
-                          {
-                            "_meta": {},
-                            "cloned": false,
-                            "id": {
+                        "cloned": true,
+                        "id": {
+                          "_meta": {},
+                          "elements": [
+                            {
                               "_meta": {
                                 "ReceiveCls": "",
                                 "type": {
@@ -392,53 +392,7 @@
                               "name": "l",
                               "type": "Identifier"
                             },
-                            "init": {
-                              "_meta": {},
-                              "arguments": [],
-                              "callee": {
-                                "_meta": {},
-                                "loc": {
-                                  "end": {
-                                    "column": 21,
-                                    "line": 19
-                                  },
-                                  "sourcefile": "examples/varDecl.go",
-                                  "start": {
-                                    "column": 13,
-                                    "line": 19
-                                  }
-                                },
-                                "name": "multiRet",
-                                "type": "Identifier"
-                              },
-                              "loc": {
-                                "end": {
-                                  "column": 23,
-                                  "line": 19
-                                },
-                                "sourcefile": "examples/varDecl.go",
-                                "start": {
-                                  "column": 13,
-                                  "line": 19
-                                }
-                              },
-                              "type": "CallExpression"
-                            },
-                            "loc": null,
-                            "type": "VariableDeclaration",
-                            "varType": {
-                              "_meta": {},
-                              "id": null,
-                              "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
-                            },
-                            "variableParam": false
-                          },
-                          {
-                            "_meta": {},
-                            "cloned": false,
-                            "id": {
+                            {
                               "_meta": {
                                 "ReceiveCls": "",
                                 "type": {
@@ -462,20 +416,44 @@
                               },
                               "name": "m",
                               "type": "Identifier"
+                            }
+                          ],
+                          "loc": null,
+                          "modifiable": false,
+                          "type": "TupleExpression"
+                        },
+                        "init": {
+                          "_meta": {},
+                          "arguments": [],
+                          "callee": {
+                            "_meta": {},
+                            "loc": {
+                              "end": {
+                                "column": 21,
+                                "line": 19
+                              },
+                              "sourcefile": "examples/varDecl.go",
+                              "start": {
+                                "column": 13,
+                                "line": 19
+                              }
                             },
-                            "init": null,
-                            "loc": null,
-                            "type": "VariableDeclaration",
-                            "varType": {
-                              "_meta": {},
-                              "id": null,
-                              "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                            "name": "multiRet",
+                            "type": "Identifier"
+                          },
+                          "loc": {
+                            "end": {
+                              "column": 23,
+                              "line": 19
                             },
-                            "variableParam": false
-                          }
-                        ],
+                            "sourcefile": "examples/varDecl.go",
+                            "start": {
+                              "column": 13,
+                              "line": 19
+                            }
+                          },
+                          "type": "CallExpression"
+                        },
                         "loc": {
                           "end": {
                             "column": 23,
@@ -487,7 +465,15 @@
                             "line": 19
                           }
                         },
-                        "type": "Sequence"
+                        "type": "VariableDeclaration",
+                        "varType": {
+                          "_meta": {},
+                          "id": null,
+                          "loc": null,
+                          "type": "DynamicType",
+                          "typeArguments": null
+                        },
+                        "variableParam": false
                       },
                       {
                         "_meta": {},
