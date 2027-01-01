@@ -534,6 +534,17 @@ const visitor = (opts: any) => ({
                 if (UAST.isNoop(declNode)) {
                     return UAST.noop();
                 }
+                const variables = node.declaration.declarations;
+                const hasPattern = variables.some(({ id }) => AST.isObjectPattern(id) || AST.isArrayPattern(id));
+                if (!node.declaration.declare && hasPattern) {
+                    const bindings: AST.Identifier[] = [];
+                    for (const { id } of variables) collectBindings(id, bindings);
+                    const exports = bindings.map(binding => {
+                        const local = visit(binding, opts) as Identifier;
+                        return UAST.exportStatement(local, local);
+                    });
+                    return UAST.sequence([declNode, ...exports]);
+                }
                 const idNode = visit(node.declaration.declarations[0].id, opts) as Identifier;
                 if (UAST.isNoop(idNode)) {
                     return UAST.noop();
@@ -853,6 +864,23 @@ function _visitRangeStatement(node: AST.ForInStatement | AST.ForOfStatement, opt
         return UAST.rangeStatement(keyOrValue as Expression, null, right, body as Statement);
     } else {
         return UAST.rangeStatement(null, keyOrValue as Expression, right, body as Statement);
+    }
+}
+
+// Follow binding positions in source order without evaluating keys or defaults again.
+function collectBindings(node: AST.Node | null, bindings: AST.Identifier[]): void {
+    if (AST.isIdentifier(node)) {
+        bindings.push(node);
+    } else if (AST.isObjectPattern(node)) {
+        for (const prop of node.properties) {
+            collectBindings(AST.isRestElement(prop) ? prop.argument : prop.value, bindings);
+        }
+    } else if (AST.isArrayPattern(node)) {
+        for (const item of node.elements) collectBindings(item, bindings);
+    } else if (AST.isAssignmentPattern(node)) {
+        collectBindings(node.left, bindings);
+    } else if (AST.isRestElement(node)) {
+        collectBindings(node.argument, bindings);
     }
 }
 
