@@ -274,7 +274,8 @@ func (u *Builder) VisitSelectorExpr(node *ast.SelectorExpr) UNode {
 func (u *Builder) visitFunc(bodystmt *ast.BlockStmt, funcType *ast.FuncType, recvList *ast.FieldList, name *ast.Ident) UNode {
 	var body *ScopedStatement = nil
 	if bodystmt != nil {
-		body = u.visit(bodystmt).(*ScopedStatement)
+		body = u.visitBlock(bodystmt, recvList, funcType.Params, funcType.Results)
+		u.packPos(body, bodystmt)
 	} else {
 		body = &ScopedStatement{
 			Type: "ScopedStatement",
@@ -404,6 +405,8 @@ func (u *Builder) VisitSelectStmt(node *ast.SelectStmt) UNode {
 }
 
 func (u *Builder) VisitCommClause(node *ast.CommClause) UNode {
+	u.enterNewScope()
+	defer u.exitCurrentScope()
 	body := make([]Instruction, 0)
 	body = append(body, u.visit(node.Comm))
 	for _, stmt := range node.Body {
@@ -598,8 +601,24 @@ func (u *Builder) VisitEllipsis(node *ast.Ellipsis) UNode {
 }
 
 func (u *Builder) VisitBlockStmt(node *ast.BlockStmt) UNode {
-	u.enterNewScope()
+	return u.visitBlock(node)
+}
+
+// Short declarations in the outermost body share a scope with parameters,
+// named results and the receiver. Nested blocks start with an empty scope.
+func (u *Builder) visitBlock(node *ast.BlockStmt, bindings ...*ast.FieldList) *ScopedStatement {
+	scope := u.enterNewScope()
 	defer u.exitCurrentScope()
+	for _, fields := range bindings {
+		if fields == nil {
+			continue
+		}
+		for _, field := range fields.List {
+			for _, name := range field.Names {
+				scope[name.Name] = true
+			}
+		}
+	}
 	ret := &ScopedStatement{
 		Type: "ScopedStatement",
 		Body: make([]Instruction, 0),
@@ -620,6 +639,122 @@ func (u *Builder) VisitDeclStmt(node *ast.DeclStmt) UNode {
 	return &Sequence{Type: "Sequence", Expressions: u.visitGenDecl(node.Decl.(*ast.GenDecl))}
 }
 
+// A declaration can initialize several names. A single multi-valued RHS
+// cannot be attributed to one name, so only match one-to-one initializers.
+func initializerFor(id *ast.Ident) ast.Expr {
+	if id == nil || id.Obj == nil {
+		return nil
+	}
+	switch decl := id.Obj.Decl.(type) {
+	case *ast.AssignStmt:
+		if len(decl.Lhs) == len(decl.Rhs) {
+			for i, lhs := range decl.Lhs {
+				if name, ok := lhs.(*ast.Ident); ok && name.Obj == id.Obj {
+					return ast.Unparen(decl.Rhs[i])
+				}
+			}
+		}
+	case *ast.ValueSpec:
+		if len(decl.Names) == len(decl.Values) {
+			for i, name := range decl.Names {
+				if name.Obj == id.Obj {
+					return ast.Unparen(decl.Values[i])
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Only give a slice a fixed size when both bounds are known. The lower
+// bound defaults to zero. An omitted upper bound depends on the operand.
+func sliceSize(expr *ast.SliceExpr) Expression {
+	var bounds [2]int64
+	for i, bound := range []ast.Expr{expr.Low, expr.High} {
+		if i == 0 && bound == nil {
+			continue
+		}
+		n, ok := ast.Unparen(bound).(*ast.BasicLit)
+		if !ok || n.Kind != token.INT {
+			return &Noop{}
+		}
+		v, err := strconv.ParseInt(n.Value, 0, 64)
+		if err != nil {
+			return &Noop{}
+		}
+		bounds[i] = v
+	}
+	if bounds[1] < bounds[0] {
+		return &Noop{}
+	}
+	return &Literal{Type: "Literal", LiteralType: "INT", Value: strconv.FormatInt(bounds[1]-bounds[0], 10)}
+}
+
+// Slicing an array produces an unnamed slice. Slicing a named slice
+// preserves its name. Prefer the local type declaration over a package name.
+func (u *Builder) sliceResultType(lit *ast.CompositeLit, expr *ast.SliceExpr) Type {
+	array, _ := lit.Type.(*ast.ArrayType)
+	if name, ok := lit.Type.(*ast.Ident); ok {
+		spec := u.typeDecls[name.Name]
+		if name.Obj != nil {
+			spec, _ = name.Obj.Decl.(*ast.TypeSpec)
+		}
+		if spec != nil {
+			array, _ = ast.Unparen(spec.Type).(*ast.ArrayType)
+			if array != nil && array.Len == nil {
+				return u.visit(name)
+			}
+		}
+	}
+	if array == nil {
+		return u.visit(lit.Type)
+	}
+	typ := u.visit(array).(*ArrayType)
+	typ.Size = sliceSize(expr)
+	return typ
+}
+
+// Infer each new variable's type from its own RHS, never from a sibling.
+func (u *Builder) shortVarType(rhs ast.Expr, value UNode) Type {
+	switch r := ast.Unparen(rhs).(type) {
+	case *ast.Ident:
+		if r.Obj != nil {
+			if spec, ok := r.Obj.Decl.(*ast.ValueSpec); ok && spec.Type != nil {
+				return u.visitAsType(&spec.Type)
+			}
+			if lit, ok := initializerFor(r).(*ast.BasicLit); ok {
+				return &Identifier{Type: "Identifier", Name: strings.ToLower(lit.Kind.String())}
+			}
+		}
+	case *ast.FuncLit:
+		return u.visit(r.Type)
+	case *ast.SliceExpr:
+		id, _ := ast.Unparen(r.X).(*ast.Ident)
+		if lit, ok := initializerFor(id).(*ast.CompositeLit); ok {
+			return u.sliceResultType(lit, r)
+		}
+	}
+	switch v := value.(type) {
+	case *CallExpression:
+		name, ok := v.Callee.(*Identifier)
+		if !ok {
+			return v.Callee
+		}
+		if name.Name == "make" && len(v.Arguments) > 0 {
+			return v.Arguments[0]
+		}
+	case *Sequence:
+		if len(v.Expressions) > 0 {
+			if decl, ok := v.Expressions[0].(*VariableDeclaration); ok {
+				return decl.VarType
+			}
+		}
+	case *Literal:
+		return &Identifier{Type: "Identifier", Name: strings.ToLower(v.LiteralType)}
+	}
+	return &DynamicType{Type: "DynamicType"}
+}
+
 func (u *Builder) VisitAssignStmt(node *ast.AssignStmt) UNode {
 	leftValues := make([]UNode, 0)
 	rightValues := make([]UNode, 0)
@@ -627,99 +762,36 @@ func (u *Builder) VisitAssignStmt(node *ast.AssignStmt) UNode {
 		leftValues = append(leftValues, u.visit(l))
 	}
 	exprs := make([]Instruction, 0)
-	var varType Type
-	varType = &DynamicType{Type: "DynamicType"}
 	for _, r := range node.Rhs {
 		rightValues = append(rightValues, u.visit(r))
-		if id, isId := r.(*ast.Ident); isId {
-			if id.Obj != nil {
-				if valueSpec, isValueSpec := id.Obj.Decl.(*ast.ValueSpec); isValueSpec {
-					varType = u.visit(valueSpec.Type)
-				}
-				if assignment, isAssStmt := id.Obj.Decl.(*ast.AssignStmt); isAssStmt {
-					if lit, isBasicLit := assignment.Rhs[0].(*ast.BasicLit); isBasicLit {
-						varType = &Identifier{Type: "Identifier", Name: strings.ToLower(lit.Kind.String())}
-					}
-				}
-			}
-		}
-		if funcLit, isFuncLit := r.(*ast.FuncLit); isFuncLit {
-			varType = u.visit(funcLit.Type)
-		}
-
-		if sliceExpr, isSliceExpr := r.(*ast.SliceExpr); isSliceExpr {
-			if ident, isId := sliceExpr.X.(*ast.Ident); isId {
-				if ident.Obj != nil {
-					if assignment, isAssign := ident.Obj.Decl.(*ast.AssignStmt); isAssign {
-						if compositeLit, isComLit := assignment.Rhs[0].(*ast.CompositeLit); isComLit {
-							varType = u.visit(compositeLit.Type)
-							if arrayType, isArrTy := varType.(*ArrayType); isArrTy {
-								var highVal, lowVal int
-								if high, isBasicLit := sliceExpr.High.(*ast.BasicLit); isBasicLit {
-									var err error
-									highVal, err = strconv.Atoi(high.Value)
-									if err != nil {
-										panic(err)
-									}
-								}
-								if low, isBasicLit := sliceExpr.Low.(*ast.BasicLit); isBasicLit {
-									var err error
-									lowVal, err = strconv.Atoi(low.Value)
-									if err != nil {
-										panic(err)
-									}
-								}
-								size := highVal - lowVal
-								arrayType.Size = &Literal{
-									Type:        "Literal",
-									LiteralType: "INT",
-									Value:       strconv.Itoa(size),
-								}
-							}
-						}
-					}
-				}
-			}
-		}
 	}
 	leftLen := len(leftValues)
 	rightLen := len(rightValues)
 	// (左值) = (右值)。左值和右值长度相等
 	if leftLen == rightLen {
-		for i := 0; i < leftLen; i++ {
-			if node.Tok == token.DEFINE {
-				if v, isId := leftValues[i].(*Identifier); isId {
-					if !u.isDefinedInCurrentScope(v.Name) {
-						if callExpr, isCallExpr := rightValues[i].(*CallExpression); isCallExpr { //处理make的情况
-							if callName, isCallId := callExpr.Callee.(*Identifier); isCallId {
-								if callName.Name == "make" && len(callExpr.Arguments) > 0 {
-									varType = callExpr.Arguments[0]
-								}
-							} else {
-								varType = callExpr.Callee
-							}
-						} else if seq, isSeq := rightValues[i].(*Sequence); isSeq {
-							varType = seq.Expressions[0].(*VariableDeclaration).VarType
-						} else if literal, isLit := rightValues[i].(*Literal); isLit {
-							varType = &Identifier{Type: "Identifier", Name: strings.ToLower(literal.LiteralType)}
-						}
-						v.Meta = Meta{Type: varType}
-						exprs = append(exprs, &VariableDeclaration{
-							Type:    "VariableDeclaration",
-							Id:      v,
-							Init:    rightValues[i],
-							Cloned:  true,
-							VarType: varType,
-						})
-						continue
-					}
-				}
+		op := node.Tok
+		if op == token.DEFINE {
+			op = token.ASSIGN
+		}
+		for i, left := range leftValues {
+			id, ok := left.(*Identifier)
+			if node.Tok == token.DEFINE && ok && id.Name != "_" && !u.isDefinedInCurrentScope(id.Name) {
+				typ := u.shortVarType(node.Rhs[i], rightValues[i])
+				id.Meta.Type = typ
+				exprs = append(exprs, &VariableDeclaration{
+					Type:    "VariableDeclaration",
+					Id:      id,
+					Init:    rightValues[i],
+					Cloned:  true,
+					VarType: typ,
+				})
+				continue
 			}
 			exprs = append(exprs, &AssignmentExpression{
 				Type:     "AssignmentExpression",
-				Left:     leftValues[i],
+				Left:     left,
 				Right:    rightValues[i],
-				Operator: node.Tok.String(),
+				Operator: op.String(),
 				Cloned:   true,
 			})
 		}
@@ -745,6 +817,14 @@ func (u *Builder) VisitAssignStmt(node *ast.AssignStmt) UNode {
 		}
 	}
 
+	// Bind all names after the RHS, including names in a tuple declaration.
+	if node.Tok == token.DEFINE {
+		for _, lhs := range node.Lhs {
+			if id, ok := lhs.(*ast.Ident); ok && id.Name != "_" {
+				u.setVarInCurrentScope(id.Name)
+			}
+		}
+	}
 	if len(exprs) == 0 {
 		return &Noop{}
 	} else if len(exprs) == 1 {
@@ -770,6 +850,8 @@ func (u *Builder) VisitTypeAssertExpr(node *ast.TypeAssertExpr) UNode {
 }
 
 func (u *Builder) VisitForStmt(node *ast.ForStmt) UNode {
+	u.enterNewScope()
+	defer u.exitCurrentScope()
 	return &ForStatement{
 		Type:   "ForStatement",
 		Init:   u.visit(node.Init),
@@ -794,6 +876,8 @@ func (u *Builder) VisitParenExpr(node *ast.ParenExpr) UNode {
 }
 
 func (u *Builder) VisitIfStmt(node *ast.IfStmt) UNode {
+	u.enterNewScope()
+	defer u.exitCurrentScope()
 	ifstmt := &IfStatement{
 		Type:        "IfStatement",
 		Test:        u.visit(node.Cond),
@@ -1125,17 +1209,25 @@ func (u *Builder) VisitBinaryExpr(node *ast.BinaryExpr) UNode {
 }
 
 func (u *Builder) VisitTypeSwitchStmt(node *ast.TypeSwitchStmt) UNode {
+	u.enterNewScope()
+	defer u.exitCurrentScope()
 	disc := make([]Instruction, 0)
 	if node.Init != nil {
+		// The guard may use the same name as the initializer. It declares
+		// a distinct variable in each case, not a reassignment of the init.
+		u.enterNewScope()
 		disc = append(disc, u.visit(node.Init))
+		u.exitCurrentScope()
 	}
 	disc = append(disc, u.visit(node.Assign))
+	var guard *Identifier
 	if assign, ok := node.Assign.(*ast.AssignStmt); ok {
-		disc = append(disc, u.visit(assign.Lhs[0]).(*Identifier))
+		guard = u.visit(assign.Lhs[0]).(*Identifier)
+		disc = append(disc, guard)
 	}
 	cases := make([]*CaseClause, 0)
 	for _, c := range node.Body.List {
-		caseClause := u.visitCaseClause(c.(*ast.CaseClause), nil)
+		caseClause := u.visitCaseClause(c.(*ast.CaseClause), nil, guard)
 		cases = append(cases, caseClause)
 	}
 
@@ -1150,6 +1242,8 @@ func (u *Builder) VisitTypeSwitchStmt(node *ast.TypeSwitchStmt) UNode {
 }
 
 func (u *Builder) VisitSwitchStmt(node *ast.SwitchStmt) UNode {
+	u.enterNewScope()
+	defer u.exitCurrentScope()
 	disc := make([]Instruction, 0)
 	if node.Init != nil {
 		disc = append(disc, u.visit(node.Init))
@@ -1172,7 +1266,7 @@ func (u *Builder) VisitSwitchStmt(node *ast.SwitchStmt) UNode {
 	}
 	cases := make([]*CaseClause, 0)
 	for _, c := range node.Body.List {
-		caseClause := u.visitCaseClause(c.(*ast.CaseClause), tagid)
+		caseClause := u.visitCaseClause(c.(*ast.CaseClause), tagid, nil)
 		cases = append(cases, caseClause)
 	}
 
@@ -1186,7 +1280,13 @@ func (u *Builder) VisitSwitchStmt(node *ast.SwitchStmt) UNode {
 	}
 }
 
-func (u *Builder) visitCaseClause(node *ast.CaseClause, tagid *Identifier) *CaseClause {
+func (u *Builder) visitCaseClause(node *ast.CaseClause, tagid, guard *Identifier) *CaseClause {
+	scope := u.enterNewScope()
+	defer u.exitCurrentScope()
+	// A type switch declares its guard variable in each case's implicit block.
+	if guard != nil {
+		scope[guard.Name] = true
+	}
 	exprs := make([]Instruction, 0)
 	for _, expr := range node.List {
 		e := u.visit(expr)

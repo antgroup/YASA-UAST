@@ -246,7 +246,7 @@ func (u *Builder) setVarInCurrentScope(varName string) {
 }
 
 func (u *Builder) exitCurrentScope() {
-	utils.RemoveLastElement(u.varScope)
+	u.varScope, _ = utils.RemoveLastElement(u.varScope)
 }
 
 func (u *Builder) getTmpVariableName() string {
