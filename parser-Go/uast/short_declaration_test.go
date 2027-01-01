@@ -124,6 +124,10 @@ func f(x int) {
     strs, nums := []string{"s"}, []int{4, 5}
     first, other := strs[:1], nums[1:2]
     tail, prefix := nums[1:], nums[:x]
+    wrapped, val := ([]int{2,3}), ((4))
+    var msg = ("text")
+    part2, num, str := ((wrapped))[(0):(0x1)], val, msg
+    _, _, _ = part2, num, str
     _, _, _, _, _, _, _, _, _, _, _ = s, y, a, b, c, d, part, first, other, tail, prefix
 }`
 	fset := token.NewFileSet()
@@ -134,7 +138,7 @@ func f(x int) {
 	b := NewUASTBuilder("p", nil, fset)
 	fn := b.visit(file.Decls[2]).(*FunctionDefinition)
 	want := map[string]string{
-		"named": "S", "unnamed": "[]int",
+		"named": "S", "unnamed": "[]int", "part2": "[]int", "num": "int", "str": "string",
 		"s": "string", "y": "int", "a": "int", "b": "string", "c": "string", "d": "int",
 		"part": "[]int", "first": "[]string", "other": "[]int", "tail": "[]int", "prefix": "[]int",
 	}
@@ -182,6 +186,8 @@ func f() {
     var orig Box[int]
     var ptr *Box[string]
     a, b := orig, ptr
+    c, d := ((orig)), (ptr)
+    _, _ = c, d
     _, _ = a, b
 }`
 	fset := token.NewFileSet()
@@ -197,7 +203,7 @@ func f() {
 			declarations[decl.Id.(*Identifier).Name] = decl
 		}
 	}
-	for name, source := range map[string]string{"a": "orig", "b": "ptr"} {
+	for name, source := range map[string]string{"a": "orig", "b": "ptr", "c": "orig", "d": "ptr"} {
 		dst, srcDecl := declarations[name], declarations[source]
 		if dst == nil || srcDecl == nil {
 			t.Fatalf("missing declaration for %s or %s", name, source)

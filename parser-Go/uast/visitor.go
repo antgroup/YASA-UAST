@@ -650,7 +650,7 @@ func initializerFor(id *ast.Ident) ast.Expr {
 		if len(decl.Lhs) == len(decl.Rhs) {
 			for i, lhs := range decl.Lhs {
 				if name, ok := lhs.(*ast.Ident); ok && name.Obj == id.Obj {
-					return decl.Rhs[i]
+					return ast.Unparen(decl.Rhs[i])
 				}
 			}
 		}
@@ -658,7 +658,7 @@ func initializerFor(id *ast.Ident) ast.Expr {
 		if len(decl.Names) == len(decl.Values) {
 			for i, name := range decl.Names {
 				if name.Obj == id.Obj {
-					return decl.Values[i]
+					return ast.Unparen(decl.Values[i])
 				}
 			}
 		}
@@ -674,7 +674,7 @@ func sliceSize(expr *ast.SliceExpr) Expression {
 		if i == 0 && bound == nil {
 			continue
 		}
-		n, ok := bound.(*ast.BasicLit)
+		n, ok := ast.Unparen(bound).(*ast.BasicLit)
 		if !ok || n.Kind != token.INT {
 			return &Noop{}
 		}
@@ -700,7 +700,7 @@ func (u *Builder) sliceResultType(lit *ast.CompositeLit, expr *ast.SliceExpr) Ty
 			spec, _ = name.Obj.Decl.(*ast.TypeSpec)
 		}
 		if spec != nil {
-			array, _ = spec.Type.(*ast.ArrayType)
+			array, _ = ast.Unparen(spec.Type).(*ast.ArrayType)
 			if array != nil && array.Len == nil {
 				return u.visit(name)
 			}
@@ -716,7 +716,7 @@ func (u *Builder) sliceResultType(lit *ast.CompositeLit, expr *ast.SliceExpr) Ty
 
 // Infer each new variable's type from its own RHS, never from a sibling.
 func (u *Builder) shortVarType(rhs ast.Expr, value UNode) Type {
-	switch r := rhs.(type) {
+	switch r := ast.Unparen(rhs).(type) {
 	case *ast.Ident:
 		if r.Obj != nil {
 			if spec, ok := r.Obj.Decl.(*ast.ValueSpec); ok && spec.Type != nil {
@@ -729,7 +729,7 @@ func (u *Builder) shortVarType(rhs ast.Expr, value UNode) Type {
 	case *ast.FuncLit:
 		return u.visit(r.Type)
 	case *ast.SliceExpr:
-		id, _ := r.X.(*ast.Ident)
+		id, _ := ast.Unparen(r.X).(*ast.Ident)
 		if lit, ok := initializerFor(id).(*ast.CompositeLit); ok {
 			return u.sliceResultType(lit, r)
 		}
