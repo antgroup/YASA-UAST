@@ -16,9 +16,12 @@ const visitor = (opts: any) => ({
         return visit(node.program, opts);
     },
     Program(node: AST.Program): ParseResult<UAST.Node> {
-        const body = node.body.map((stmt: AST.Statement) => {
-            return visit(stmt, opts) as Statement
-        })
+        const body = node.body.flatMap((stmt) => {
+            const result = visit(stmt, opts) as Statement;
+            // Keep default function declarations at module level for hoisting.
+            return AST.isExportDefaultDeclaration(stmt) && UAST.isSequence(result)
+                ? result.expressions : [result];
+        });
         // @ts-ignore
         const source = node.loc?.filename || '';
         return UAST.compileUnit(body, 'javascript', null, source, version);
@@ -602,6 +605,12 @@ const visitor = (opts: any) => ({
         if (UAST.isNoop(declNode)) {
             return UAST.noop();
         }
+        if (AST.isFunctionDeclaration(node.declaration) && node.declaration.id) {
+            // Reserve the former export temporary's slot so later destructuring keeps its names.
+            getUid();
+            const local = visit(node.declaration.id, opts) as Identifier;
+            return UAST.sequence([declNode, UAST.exportStatement(local, UAST.identifier('default'))]);
+        }
         const importVal = createTmpVariableDeclaration(declNode);
 
         const scope = UAST.scopedStatement([]);
@@ -1093,20 +1102,27 @@ function sanitize(node: any) {
     })
 }
 
-let getUid: () => number;
+let getUid: () => number | string;
 
 export function parse(content: string, opts?: Record<string, any>): ParseResult<UAST.Node> {
-    //init engine state
-    getUid = (() => {
-        let id = 0;
-        return () => id++;
-    })();
     let ast: AST.File;
     try {
         ast = tryBabelCore(content, opts);
     } catch (e) {
         ast = tryBabelParse(content, opts);
     }
+    // A hoisted default function can also be referenced before its declaration.
+    const defaultNames = new Set<string>();
+    for (const stmt of ast.program.body) {
+        if (AST.isExportDefaultDeclaration(stmt) && AST.isFunctionDeclaration(stmt.declaration) && stmt.declaration.id) {
+            defaultNames.add(stmt.declaration.id.name);
+        }
+    }
+    let next = 0;
+    getUid = () => {
+        const id = next++;
+        return defaultNames.has(`__tmp${id}__`) ? `@default${id}` : id;
+    };
     const node = visit(ast, opts);
     fix_column(node);
     sanitize(node);
