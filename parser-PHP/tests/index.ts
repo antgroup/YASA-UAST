@@ -84,4 +84,41 @@ describe('benchmark for php', () => {
     }
 });
 
+describe('PHP short echo tags', () => {
+    before(async () => {
+        await init();
+    });
+
+    function calls(source: string) {
+        const { body } = parse(source, { sourcefile: 'template.php' }) as any;
+        return body.filter((stmt: any) => stmt.type !== 'Noop').map((stmt: any) => stmt.expression);
+    }
+
+    it('wraps the operand once and preserves its location after comments', () => {
+        const outputs = calls('<?= /*c*/ ready() ?>');
+        assert.strictEqual(outputs.length, 1);
+        const [short] = outputs;
+        const [long] = calls('<?php echo ready(); ?>');
+        const [plain] = calls('<?php ready(); ?>');
+        assert.strictEqual(short.callee.name, 'echo', 'missing short echo');
+        assert.strictEqual(long.callee.name, 'echo');
+        assert.strictEqual(plain.callee.name, 'ready');
+        assert.deepStrictEqual(short.arguments.map((arg: any) => arg.callee.name), ['ready']);
+        assert.deepStrictEqual(short.arguments[0].loc, {
+            start: { line: 1, column: 11 }, end: { line: 1, column: 18 }, sourcefile: 'template.php',
+        });
+        assert.strictEqual(short.loc.start.column, 1);
+        assert.strictEqual(long.loc.start.column, 7);
+    });
+
+    it('limits each tag to the first expression across HTML and PHP segments', () => {
+        const result = calls('a<?=first(); nextCall(); ?>b<?=second()?><?php last(); ?>');
+        assert.deepStrictEqual(result.map((call: any) => call.callee.name),
+            ['echo', 'nextCall', 'echo', 'last'], 'unexpected output calls');
+        assert.strictEqual(result[0].arguments[0].callee.name, 'first');
+        assert.strictEqual(result[2].arguments[0].callee.name, 'second');
+        assert.strictEqual(result[2].loc.start.column, 29);
+    });
+});
+
 } // end else (not refresh)

@@ -90,6 +90,14 @@ function mapBinaryOperator(operator: string | undefined): string {
     return mapping[lower] || lower;
 }
 
+function shortEchoTag(statement: SyntaxNode): SyntaxNode | null {
+    let prev = statement.previousNamedSibling;
+    while (prev?.type === 'comment') prev = prev.previousNamedSibling;
+    // Reopening tags after a closing tag belong to the preceding HTML segment.
+    if (prev?.type === 'text_interpolation') prev = prev.lastNamedChild;
+    return prev?.type === 'php_tag' && prev.text === '<?=' ? prev : null;
+}
+
 function mapAssignOperator(operator: string): string {
     const mapping: Record<string, string> = {
         '.=': '+=',
@@ -302,6 +310,15 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
             // throw_expression 等节点返回的是语句而非表达式，直接返回
             if (UAST.isNode(result) && result.type.endsWith('Statement')) {
                 return appendNodeMeta(result, node, sourcefile);
+            }
+            const tag = shortEchoTag(node);
+            if (tag && UAST.isExpression(result)) {
+                const echo = UAST.callExpression(UAST.identifier('echo'), [result]);
+                const stmt = UAST.expressionStatement(echo);
+                const loc = { ...toSourceLocation(node, sourcefile), start: toSourceLocation(tag).start };
+                echo.loc = echo._meta.loc = loc;
+                stmt.loc = stmt._meta.loc = loc;
+                return stmt;
             }
             const exprStmt = UAST.expressionStatement(result as UAST.Expression);
             return appendNodeMeta(exprStmt, node, sourcefile);
