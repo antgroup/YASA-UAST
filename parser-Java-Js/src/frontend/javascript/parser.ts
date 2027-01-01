@@ -6,6 +6,39 @@ import * as UAST from '@ant-yasa/uast-spec';
 import { Expression, Identifier, Instruction, Statement, version } from '@ant-yasa/uast-spec';
 
 
+const runtimeNamespaces = Symbol('runtimeNamespaces');
+
+// Do not replace an existing runtime binding or approximate declaration merging.
+function standaloneNamespaces(program: AST.Program): Set<AST.TSModuleDeclaration> {
+    if (!program.body.some(stmt => AST.isTSModuleDeclaration(stmt) ||
+        (AST.isExportNamedDeclaration(stmt) && AST.isTSModuleDeclaration(stmt.declaration)))) {
+        return new Set();
+    }
+    const candidates = new Map<string, AST.TSModuleDeclaration>();
+    const occupied = new Set<string>();
+    for (const stmt of program.body) {
+        const decl = AST.isExportNamedDeclaration(stmt) || AST.isExportDefaultDeclaration(stmt)
+            ? stmt.declaration : stmt;
+        if (AST.isTSModuleDeclaration(decl) && AST.isIdentifier(decl.id)) {
+            const name = decl.id.name;
+            if (decl.declare || decl.global || decl.kind !== 'namespace' || candidates.has(name)) occupied.add(name);
+            else candidates.set(name, decl);
+        } else if (AST.isTSEnumDeclaration(decl) || AST.isTSDeclareFunction(decl) || AST.isTSInterfaceDeclaration(decl)) {
+            if (decl.id) occupied.add(decl.id.name);
+        } else {
+            for (const name of Object.keys(AST.getOuterBindingIdentifiers(stmt))) occupied.add(name);
+        }
+    }
+    // A var in a top-level block also binds in the module, unlike a function-local var.
+    AST.traverse(program, (node, parents) => {
+        if (!AST.isVariableDeclaration(node, { kind: 'var' })) return;
+        if (parents.some(({ node }) => AST.isFunction(node) || AST.isClass(node) || AST.isTSModuleDeclaration(node))) return;
+        for (const name of Object.keys(AST.getBindingIdentifiers(node))) occupied.add(name);
+    });
+    for (const name of occupied) candidates.delete(name);
+    return new Set(candidates.values());
+}
+
 const visitor = (opts: any) => ({
 
     EmptyStatement(node: AST.EmptyStatement): ParseResult<UAST.Node> {
@@ -16,9 +49,9 @@ const visitor = (opts: any) => ({
         return visit(node.program, opts);
     },
     Program(node: AST.Program): ParseResult<UAST.Node> {
-        const body = node.body.map((stmt: AST.Statement) => {
-            return visit(stmt, opts) as Statement
-        })
+        const namespaces = standaloneNamespaces(node);
+        const context = namespaces.size ? { ...opts, [runtimeNamespaces]: namespaces } : opts;
+        const body = node.body.map(stmt => visit(stmt, context) as Statement);
         // @ts-ignore
         const source = node.loc?.filename || '';
         return UAST.compileUnit(body, 'javascript', null, source, version);
@@ -528,7 +561,8 @@ const visitor = (opts: any) => ({
                 if (UAST.isNoop(idNode)) {
                     return UAST.noop();
                 }
-                return UAST.sequence([declNode, UAST.exportStatement(declNode as Expression, idNode)]);
+                const value = AST.isTSModuleDeclaration(node.declaration) ? idNode : declNode as Expression;
+                return UAST.sequence([declNode, UAST.exportStatement(value, idNode)]);
             } else if ('declarations' in node.declaration) {
                 const declNode = visit(node.declaration, opts) as Statement;
                 if (UAST.isNoop(declNode)) {
@@ -673,7 +707,43 @@ const visitor = (opts: any) => ({
         return visit(node.expression, opts) as UAST.Literal;
     },
     TSModuleDeclaration(node: AST.TSModuleDeclaration): ParseResult<UAST.Instruction> {
-        return UAST.noop();
+        if (!opts?.[runtimeNamespaces]?.has(node) || !AST.isTSModuleBlock(node.body) ||
+            /\.d\.[cm]?ts$/i.test(opts.sourcefile || opts.filename || '')) return UAST.noop();
+
+        const declarations: AST.FunctionDeclaration[] = [];
+        const members: UAST.ObjectProperty[] = [];
+        for (const statement of node.body.body) {
+            const exported = AST.isExportNamedDeclaration(statement);
+            const decl = exported ? statement.declaration : statement;
+            if (AST.isEmptyStatement(decl) || AST.isTSTypeAliasDeclaration(decl) || AST.isTSInterfaceDeclaration(decl)) continue;
+            if (!AST.isFunctionDeclaration(decl) || !decl.id || decl.declare) return UAST.noop();
+            declarations.push(decl);
+            if (exported) {
+                const id = visit(decl.id, opts) as Identifier;
+                members.push(UAST.objectProperty(id, id));
+            }
+        }
+        if (!members.length) return UAST.noop();
+
+        // Visiting previously opaque bodies must not shift later temporary names.
+        const outerUid = getUid;
+        let next = 0;
+        getUid = () => `@ns${node.start}_${next++}`;
+        let functions: UAST.FunctionDefinition[];
+        try {
+            functions = declarations.map(decl => visit(decl, opts) as UAST.FunctionDefinition);
+        } catch {
+            // An unsupported body should not prevent parsing the rest of the file.
+            return UAST.noop();
+        } finally {
+            getUid = outerUid;
+        }
+
+        // Give local functions a shared scope and expose only the exported bindings.
+        const body = UAST.scopedStatement([...functions, UAST.returnStatement(UAST.objectExpression(members))]);
+        const factory = UAST.functionDefinition(null, [], UAST.dynamicType(), body, []);
+        return UAST.variableDeclaration(visit(node.id, opts) as Identifier,
+            UAST.callExpression(factory, []), false, UAST.dynamicType());
     },
     TSParameterProperty(node: AST.TSParameterProperty): ParseResult<UAST.Node> {
         return visit(node.parameter, opts);
@@ -1093,7 +1163,7 @@ function sanitize(node: any) {
     })
 }
 
-let getUid: () => number;
+let getUid: () => number | string;
 
 export function parse(content: string, opts?: Record<string, any>): ParseResult<UAST.Node> {
     //init engine state
