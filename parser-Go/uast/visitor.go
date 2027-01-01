@@ -1038,6 +1038,21 @@ func (u *Builder) VisitCompositeLit(node *ast.CompositeLit) UNode {
 	}
 }
 
+// A single bracketed operand may be a type argument or a runtime index.
+// Keep the existing generic lowering when syntax and file-local resolution
+// cannot distinguish the two (for example, pkg.F[other.T]).
+func isValueOperand(expr ast.Expr) bool {
+	switch x := ast.Unparen(expr).(type) {
+	case *ast.Ident:
+		return x.Obj != nil && (x.Obj.Kind == ast.Var || x.Obj.Kind == ast.Con)
+	case *ast.SelectorExpr:
+		return isValueOperand(x.X)
+	case *ast.BasicLit, *ast.BinaryExpr, *ast.UnaryExpr, *ast.CallExpr, *ast.TypeAssertExpr, *ast.CompositeLit, *ast.SliceExpr:
+		return true
+	}
+	return false
+}
+
 func (u *Builder) VisitCallExpr(node *ast.CallExpr) UNode {
 	if callee, ok := node.Fun.(*ast.Ident); ok {
 		if callee.Name == "new" && len(node.Args) > 0 {
@@ -1064,11 +1079,17 @@ func (u *Builder) VisitCallExpr(node *ast.CallExpr) UNode {
 	}
 	//todo 这里忽略了泛型参数 my_model.List[ruleModel.Rule](ruleModel.Rule{}, ds)
 	if call, ok := node.Fun.(*ast.IndexExpr); ok {
-		return &CallExpression{
-			Type:      "CallExpression",
-			Callee:    u.visit(call.X),
-			Arguments: args,
+		callee := u.visit(call.X)
+		if isValueOperand(call.Index) || isValueOperand(call.X) {
+			// Keep a selector such as state.i together as the computed key.
+			callee = u.packPos(&MemberAccess{
+				Type:     "MemberAccess",
+				Object:   callee,
+				Property: u.visit(call.Index),
+				Computed: true,
+			}, call)
 		}
+		return &CallExpression{Type: "CallExpression", Callee: callee, Arguments: args}
 	}
 	if call, ok := node.Fun.(*ast.IndexListExpr); ok {
 		return &CallExpression{
