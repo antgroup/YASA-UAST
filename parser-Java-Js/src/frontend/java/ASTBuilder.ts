@@ -1238,18 +1238,14 @@ export class ASTBuilder
     //     : variableModifier* typeType annotation* '...' variableDeclaratorId
     public visitLastFormalParameter(ctx: JP.LastFormalParameterContext): UAST.Instruction {
         const leftType = this.visit(ctx.typeType()) as UAST.Type;
-        if (ctx.children?.length === 3 && ctx.children[1].text === '...') {
-            if (!leftType._meta) {
-                leftType._meta = {}
-            }
-            leftType._meta.varargs = true
-        }
         this.typesState.push(leftType);
         const varId = this.visit(ctx.variableDeclaratorId()) as UAST.Identifier;
         const type = this.typesState.pop();
         const node = UAST.variableDeclaration(varId, null, false, type);
         this.typesState.pop();
         if (ctx.ELLIPSIS()) {
+            node.varType._meta = node.varType._meta || {};
+            node.varType._meta.varargs = true;
             node._meta.rest = true;
         }
         return node;
