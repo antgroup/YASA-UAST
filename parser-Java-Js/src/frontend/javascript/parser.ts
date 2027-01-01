@@ -542,6 +542,17 @@ const visitor = (opts: any) => ({
             }
             throw new Error('ExportNamedDeclaration: declaration should have id or declarations');
         }
+        // An explicitly empty export list can still load its source module.
+        const specifiers = node.exportKind === 'type'
+            ? []
+            : node.specifiers.filter(s => !AST.isExportSpecifier(s) || s.exportKind !== 'type');
+        if (specifiers.length === 0 && (node.exportKind === 'type' || node.specifiers.length > 0)) {
+            if (node.source) {
+                // Reserve the skipped module's temporary so later bindings keep their names.
+                getUid();
+            }
+            return UAST.sequence([]);
+        }
 
         // export ... from 'xx'
         if (node.source) {
@@ -550,7 +561,7 @@ const visitor = (opts: any) => ({
             const sequence = UAST.sequence([]);
             const scopeList = sequence.expressions;
             scopeList.push(importVal);
-            node.specifiers.map((specifier) => {
+            specifiers.map((specifier) => {
                 if (AST.isExportSpecifier(specifier)) {
                     const exportId = visit(specifier.exported, opts) as Identifier
                     // 跳过 Noop 标识符，避免 validate 错误
@@ -565,7 +576,7 @@ const visitor = (opts: any) => ({
             return sequence
         } else {
             const seqList: UAST.ExportStatement[] = [];
-            node.specifiers.map((specifier) => {
+            specifiers.map((specifier) => {
                 if (AST.isExportSpecifier(specifier)) {
                     const localNode = visit(specifier.local, opts) as Identifier;
                     const exportedNode = visit(specifier.exported, opts) as Identifier;
