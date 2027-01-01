@@ -720,7 +720,7 @@ func (u *Builder) shortVarType(rhs ast.Expr, value UNode) Type {
 	case *ast.Ident:
 		if r.Obj != nil {
 			if spec, ok := r.Obj.Decl.(*ast.ValueSpec); ok && spec.Type != nil {
-				return u.visit(spec.Type)
+				return u.visitAsType(&spec.Type)
 			}
 			if lit, ok := initializerFor(r).(*ast.BasicLit); ok {
 				return &Identifier{Type: "Identifier", Name: strings.ToLower(lit.Kind.String())}

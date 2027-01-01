@@ -174,3 +174,36 @@ func f(x int) {
 		t.Errorf("missing declarations %v", want)
 	}
 }
+
+func TestShortDeclarationPreservesExplicitType(t *testing.T) {
+	const src = `package p
+type Box[T any] struct { Item T }
+func f() {
+    var orig Box[int]
+    var ptr *Box[string]
+    a, b := orig, ptr
+    _, _ = a, b
+}`
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "sample.go", src, parser.DeclarationErrors)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := NewUASTBuilder("p", nil, fset)
+	fn := b.visit(file.Decls[1]).(*FunctionDefinition)
+	declarations := make(map[string]*VariableDeclaration)
+	for _, stmt := range fn.Body.(*ScopedStatement).Body {
+		if decl, ok := stmt.(*VariableDeclaration); ok {
+			declarations[decl.Id.(*Identifier).Name] = decl
+		}
+	}
+	for name, source := range map[string]string{"a": "orig", "b": "ptr"} {
+		dst, srcDecl := declarations[name], declarations[source]
+		if dst == nil || srcDecl == nil {
+			t.Fatalf("missing declaration for %s or %s", name, source)
+		}
+		if !reflect.DeepEqual(dst.VarType, srcDecl.VarType) || !reflect.DeepEqual(dst.Id.(*Identifier).Meta.Type, srcDecl.VarType) {
+			t.Errorf("%s: got %T, want the declared type of %s (%T)", name, dst.VarType, source, srcDecl.VarType)
+		}
+	}
+}
