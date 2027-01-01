@@ -200,13 +200,21 @@ func preparePackage(moduleName string, rootDir string, fset *token.FileSet) (map
 			return err
 		}
 
-		// We're only interested in directories
-		if !info.IsDir() || !ContainsGoFiles(path) || strings.Contains(path, "/vendor") {
+		if !info.IsDir() {
 			return nil
 		}
 
-		// Skip the .git folder and any other dot folders
-		if strings.HasPrefix(info.Name(), ".") {
+		// A hidden subtree can contain packages even when this directory has no Go files.
+		hidden := strings.HasPrefix(info.Name(), ".")
+		if path != rootDir && hidden {
+			return filepath.SkipDir
+		}
+		if !ContainsGoFiles(path) || strings.Contains(path, "/vendor") {
+			return nil
+		}
+
+		// Preserve the existing handling of the explicitly supplied root.
+		if path == rootDir && hidden {
 			return filepath.SkipDir
 		}
 
