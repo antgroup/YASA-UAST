@@ -1348,15 +1348,18 @@ function visit(node: SyntaxNode | null | undefined, opts: Record<string, any>): 
                     const importExpr = UAST.importExpression(from, alias);
                     imports.push(appendNodeMeta(importExpr, child, sourcefile));
                 } else if (child.type === 'namespace_use_group') {
-                    for (const groupChild of child.namedChildren) {
-                        if (groupChild.type === 'namespace_use_group_clause') {
-                            const gcName = groupChild.namedChildren[0];
-                            const from = UAST.literal(gcName ? gcName.text : '', 'string');
-                            const gcAlias = groupChild.namedChildren.length > 1 ? groupChild.namedChildren[1] : null;
-                            const alias = gcAlias ? visit(gcAlias, opts) as UAST.Identifier : undefined;
-                            const importExpr = UAST.importExpression(from, alias);
-                            imports.push(appendNodeMeta(importExpr, groupChild, sourcefile));
-                        }
+                    const prefix = node.namedChildren.find((c) => c.type === 'namespace_name');
+                    if (!prefix) continue;
+                    for (const clause of child.namedChildren) {
+                        if (clause.type !== 'namespace_use_clause') continue;
+                        const aliasChild = clause.childForFieldName('alias');
+                        const name = clause.namedChildren.find((c) =>
+                            (c.type === 'name' || c.type === 'qualified_name') && c.id !== aliasChild?.id
+                        );
+                        if (!name?.text) continue;
+                        const from = UAST.literal(prefix.text + '\\' + name.text, 'string');
+                        const alias = aliasChild ? visit(aliasChild, opts) as UAST.Identifier : undefined;
+                        imports.push(appendNodeMeta(UAST.importExpression(from, alias), clause, sourcefile));
                     }
                 }
             }
