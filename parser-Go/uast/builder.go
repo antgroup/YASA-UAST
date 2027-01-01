@@ -277,7 +277,14 @@ func (u *Builder) packPos(unode UNode, node ast.Node) UNode {
 }
 
 func (u *Builder) recursiveActionInUNode(unode UNode, action func(node UNode)) {
-	action(unode)
+	u.walkUNode(unode, func(n UNode) bool { action(n); return true })
+}
+
+// Returning false skips the children of this node, not its siblings.
+func (u *Builder) walkUNode(unode UNode, visit func(UNode) bool) {
+	if !visit(unode) {
+		return
+	}
 	v := reflect.ValueOf(unode)
 	v = reflect.Indirect(v)
 	// Iterate through all fields of the struct value
@@ -292,14 +299,14 @@ func (u *Builder) recursiveActionInUNode(unode UNode, action func(node UNode)) {
 					if elem.Kind() == reflect.Interface || (elem.Kind() == reflect.Ptr && elem.Elem().Kind() == reflect.Struct) {
 						// Check if the element can be an UNode (i.e., implements the UNode interface)
 						if elem.Type().Implements(reflect.TypeOf((*UNode)(nil)).Elem()) && !elem.IsNil() {
-							u.recursiveActionInUNode(elem.Interface().(UNode), action)
+							u.walkUNode(elem.Interface().(UNode), visit)
 						}
 					}
 				}
 			} else if field.Kind() == reflect.Interface || (field.Kind() == reflect.Ptr && field.Elem().Kind() == reflect.Struct) {
 				// Check if the field can be an UNode (i.e., implements the UNode interface)
 				if field.Type().Implements(reflect.TypeOf((*UNode)(nil)).Elem()) && !field.IsNil() {
-					u.recursiveActionInUNode(field.Interface().(UNode), action)
+					u.walkUNode(field.Interface().(UNode), visit)
 				}
 			}
 		}

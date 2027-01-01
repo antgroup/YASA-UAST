@@ -314,8 +314,11 @@ func (u *Builder) visitFunc(bodystmt *ast.BlockStmt, funcType *ast.FuncType, rec
 		body.Body = append(retInstruction, body.Body...)
 
 		// 返回语句增加默认返回变量名
-		u.recursiveActionInUNode(body, func(node UNode) {
+		u.walkUNode(body, func(node UNode) bool {
 			switch v := node.(type) {
+			case *FunctionDefinition:
+				// Nested functions have already handled their own named results.
+				return false
 			case *ReturnStatement:
 				// 只有裸返回才需要增加默认返回变量名
 				if _, ok := v.Argument.(*Noop); !ok {
@@ -334,6 +337,7 @@ func (u *Builder) visitFunc(bodystmt *ast.BlockStmt, funcType *ast.FuncType, rec
 					}
 				}
 			}
+			return true
 		})
 	}
 
