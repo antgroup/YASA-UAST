@@ -6,6 +6,50 @@ import * as UAST from '@ant-yasa/uast-spec';
 import { Expression, Identifier, Instruction, Statement, version } from '@ant-yasa/uast-spec';
 
 
+function isTypeOnlyNamespace(node: AST.TSModuleDeclaration): boolean {
+    if (AST.isTSModuleDeclaration(node.body)) return isTypeOnlyNamespace(node.body);
+    return AST.isTSModuleBlock(node.body) && node.body.body.every(member => {
+        const decl = AST.isExportNamedDeclaration(member) ? member.declaration : member;
+        return AST.isTSTypeAliasDeclaration(decl) || AST.isTSInterfaceDeclaration(decl) ||
+            (AST.isTSModuleDeclaration(decl) && isTypeOnlyNamespace(decl));
+    });
+}
+
+// A type alias or interface can share its name with a runtime binding.
+function isTypeOnlyBinding(name: string, program: AST.Program): boolean {
+    let typeOnly = false;
+    for (const stmt of program.body) {
+        if (AST.isTSTypeAliasDeclaration(stmt) || AST.isTSInterfaceDeclaration(stmt)) {
+            if (stmt.id.name === name) typeOnly = true;
+        } else if (AST.isImportDeclaration(stmt)) {
+            for (const spec of stmt.specifiers) {
+                if (spec.local.name !== name) continue;
+                if (stmt.importKind !== 'type' && !(AST.isImportSpecifier(spec) && spec.importKind === 'type')) return false;
+                typeOnly = true;
+            }
+        } else if (AST.isTSImportEqualsDeclaration(stmt) && stmt.id.name === name) {
+            if (stmt.importKind !== 'type') return false;
+            typeOnly = true;
+        } else if (AST.isTSModuleDeclaration(stmt) && AST.isIdentifier(stmt.id, { name })) {
+            if (!isTypeOnlyNamespace(stmt)) return false;
+            typeOnly = true;
+        } else if (AST.isTSEnumDeclaration(stmt) || AST.isTSDeclareFunction(stmt)) {
+            if (AST.isIdentifier(stmt.id, { name })) return false;
+        } else if (AST.isDeclaration(stmt) && Object.prototype.hasOwnProperty.call(AST.getBindingIdentifiers(stmt, false, true), name)) {
+            return false;
+        }
+    }
+    if (!typeOnly) return false;
+
+    // A var inside a top-level block or loop also binds in the module.
+    AST.traverse(program, (child, parents) => {
+        if (!AST.isVariableDeclaration(child, { kind: 'var' })) return;
+        if (parents.some(({ node }) => AST.isFunction(node) || AST.isClass(node) || AST.isTSModuleDeclaration(node))) return;
+        if (Object.prototype.hasOwnProperty.call(AST.getBindingIdentifiers(child), name)) typeOnly = false;
+    });
+    return typeOnly;
+}
+
 const visitor = (opts: any) => ({
 
     EmptyStatement(node: AST.EmptyStatement): ParseResult<UAST.Node> {
@@ -16,9 +60,21 @@ const visitor = (opts: any) => ({
         return visit(node.program, opts);
     },
     Program(node: AST.Program): ParseResult<UAST.Node> {
-        const body = node.body.map((stmt: AST.Statement) => {
-            return visit(stmt, opts) as Statement
-        })
+        const body: Statement[] = [];
+        let exportEquals: AST.TSExportAssignment | undefined;
+        for (const stmt of node.body) {
+            if (AST.isTSExportAssignment(stmt)) {
+                exportEquals = stmt;
+            } else {
+                body.push(visit(stmt, opts) as Statement);
+            }
+        }
+        // TypeScript emits the CommonJS assignment after the module's other statements.
+        if (exportEquals) {
+            const rhs = exportEquals.expression;
+            const typeOnly = AST.isIdentifier(rhs) && isTypeOnlyBinding(rhs.name, node);
+            body.push(visit(exportEquals, { ...opts, typeOnly }) as Statement);
+        }
         // @ts-ignore
         const source = node.loc?.filename || '';
         return UAST.compileUnit(body, 'javascript', null, source, version);
@@ -668,6 +724,20 @@ const visitor = (opts: any) => ({
             return UAST.variableDeclaration(id, importExpression, false, UAST.dynamicType());
         }
         return UAST.noop();
+    },
+    TSExportAssignment(node: AST.TSExportAssignment): ParseResult<Statement> {
+        if (/\.d\.[cm]?ts$/i.test(opts.sourcefile || opts.filename || '') || opts.typeOnly) {
+            return UAST.noop();
+        }
+
+        const target = UAST.memberAccess(UAST.identifier('module'), UAST.identifier('exports'), false);
+        try {
+            const value = visit(node.expression, opts) as Expression;
+            return UAST.expressionStatement(UAST.assignmentExpression(target, value, '=', false));
+        } catch {
+            // An unsupported RHS used to be opaque. Keep the rest of the module parseable.
+            return UAST.noop();
+        }
     },
     TSExternalModuleReference(node: AST.TSExternalModuleReference): ParseResult<UAST.Literal> {
         return visit(node.expression, opts) as UAST.Literal;
