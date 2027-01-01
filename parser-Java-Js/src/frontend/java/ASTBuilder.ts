@@ -1371,12 +1371,13 @@ export class ASTBuilder
                     if (exprListCtx) {
                         args = this.visit(exprListCtx) as UAST.Expression[]
                     }
-                    if (!classBodyCtx) {
-                        return UAST.newExpression(UAST.memberAccess(object, this.visit(prop) as UAST.Identifier), args);
-                    } else {
-                        // TODO  new Foo.new Bar(){ //... }
-                        return UAST.newExpression(UAST.memberAccess(object, this.visit(prop) as UAST.Identifier), args);
+                    const callee = UAST.memberAccess(object, this.visit(prop) as UAST.Identifier);
+                    // Keep the existing qualified creation shape unless there is an instance block.
+                    if (!classBodyCtx?.classBodyDeclaration().some(m => m.block() && !m.STATIC())
+                        || this.hasRecoveryNode(classBodyCtx)) {
+                        return UAST.newExpression(callee, args);
                     }
+                    return this.createInstance(callee, args, classBodyCtx);
                 } else {
                     throw new Error(`type ${toText(ctx)} is not supported`);
                 }
@@ -1635,6 +1636,54 @@ export class ASTBuilder
         return UAST.scopedType(this.visit(ctx.identifier()) as UAST.Identifier, scopeType);
     }
 
+    // Qualified creations used to skip the body. Do not visit incomplete rules
+    // left by ANTLR recovery; the parser will still report the original errors.
+    private hasRecoveryNode(node: ParseTree): boolean {
+        return node instanceof ErrorNode || (node instanceof ParserRuleContext &&
+            (!!node.exception || !!node.children?.some(child => this.hasRecoveryNode(child))));
+    }
+
+    private readonly initializerReceivers = new WeakMap<JP.ClassBodyDeclarationContext, string>();
+
+    private createInstance(callee: UAST.Expression, args: UAST.Expression[], body?: JP.ClassBodyContext): UAST.Expression {
+        const creation = UAST.newExpression(callee, args);
+        if (!body) return creation;
+
+        const tmp = createTmpVariableDeclaration(creation);
+        const receiver = tmp.id as UAST.Identifier;
+        const members = body.classBodyDeclaration();
+        const hasInitializer = members.some(member => member.block() && !member.STATIC());
+        if (hasInitializer) {
+            // A block-local name must not shadow the synthetic receiver used for this.
+            const text = body.text;
+            while (text.includes(receiver.name)) receiver.name += '_';
+        }
+        const seq = UAST.sequence([tmp]);
+        const initializers: UAST.Instruction[] = [];
+        for (const member of members) {
+            if (member.STATIC()) continue;
+            const field = member.memberDeclaration()?.fieldDeclaration();
+            if (hasInitializer && field && member.modifier().some(m => m.classOrInterfaceModifier()?.STATIC())) continue;
+            if (hasInitializer && (member.block() || field)) {
+                this.initializerReceivers.set(member, receiver.name);
+            }
+            const result = this.visit(member);
+            for (const decl of Array.isArray(result) ? result : [result]) {
+                if (decl.type === 'ScopedStatement') {
+                    initializers.push(decl);
+                } else if (decl.type === 'FunctionDefinition' || decl.type === 'VariableDeclaration') {
+                    const target = UAST.memberAccess(receiver, decl.id);
+                    const assignment = UAST.assignmentExpression(target, decl, '=');
+                    // A block can call a method declared later in the anonymous class.
+                    if (hasInitializer && decl.type === 'FunctionDefinition') seq.expressions.push(assignment);
+                    else initializers.push(assignment);
+                }
+            }
+        }
+        seq.expressions.push(...initializers, receiver);
+        return seq;
+    }
+
     //creator
     //     : nonWildcardTypeArguments createdName classCreatorRest
     //     | createdName (arrayCreatorRest | classCreatorRest)
@@ -1659,27 +1708,7 @@ export class ASTBuilder
             if (exprListCtx) {
                 args = this.visit(exprListCtx) as UAST.Expression[]
             }
-            if (!classBodyCtx) {
-                return UAST.newExpression(callee, args);
-            } else {
-                //new anonymous interface implementation
-                // e.g. new Runnable() {...}
-                const seq = UAST.sequence([]);
-                const seqList = seq.expressions;
-                const tmpVarDecl = createTmpVariableDeclaration(UAST.newExpression(callee, args));
-                seqList.push(tmpVarDecl);
-                const body = this.visit(classBodyCtx) as UAST.Instruction[];
-                for (const decl of body) {
-                    // TODO block?
-                    if (decl.type === 'FunctionDefinition' || decl.type === 'VariableDeclaration') {
-                        seqList.push(UAST.assignmentExpression(UAST.memberAccess(tmpVarDecl.id, decl.id), decl, '='));
-                    }
-                }
-                seqList.push(tmpVarDecl.id);
-                // const cdef = UAST.classDefinition(UAST.identifier(ids), body, []);
-                // return UAST.newExpression(cdef, args);
-                return seq;
-            }
+            return this.createInstance(callee, args, classBodyCtx);
         } else {
             // array init
             // e.g. int[] a = new int(){1,2,3,4,5}
@@ -2042,6 +2071,14 @@ export class ASTBuilder
             return this.visit(expr) as UAST.Expression;
         }
         if (ctx.THIS()) {
+            // Lambdas inherit this, but a nested class member starts a new receiver scope.
+            for (let parent = ctx.parent; parent; parent = parent.parent) {
+                if (parent instanceof JP.ClassBodyDeclarationContext) {
+                    const receiver = this.initializerReceivers.get(parent);
+                    if (receiver) return UAST.identifier(receiver);
+                    break;
+                }
+            }
             return UAST.thisExpression();
         }
         if (ctx.SUPER()) {
