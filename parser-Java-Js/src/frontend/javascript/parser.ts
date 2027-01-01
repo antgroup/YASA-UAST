@@ -334,10 +334,11 @@ const visitor = (opts: any) => ({
     },
     AssignmentExpression(node: AST.AssignmentExpression): ParseResult<UAST.Expression | UAST.Statement> {
         if (AST.isObjectPattern(node.left) || AST.isArrayPattern(node.left)) {
-            const varDecl = createTmpVariableDeclaration(visit(node.right, opts) as Expression);
+            const varDecl = createAssignmentTemp(visit(node.right, opts) as Expression);
             varDecl.loc = node.right.loc;
-            const seq = _visitPatternLike(node.left, varDecl.id, opts);
+            const seq = _visitPatternLike(node.left, varDecl.id, opts, true);
             seq.expressions.unshift(varDecl);
+            seq.expressions.push(varDecl.id);
             return seq;
         }
 
@@ -695,7 +696,14 @@ const visitor = (opts: any) => ({
     }
 });
 
-function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
+function createAssignmentTemp(init: UAST.Expression, cloned = false): UAST.VariableDeclaration {
+    const id = createTmpIdentifier();
+    // A target named __tmp0__ must not overwrite the cached assignment result.
+    id.name += '@';
+    return UAST.variableDeclaration(id, init, cloned, UAST.dynamicType());
+}
+
+function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression, opts, assign = false): ParseResult<UAST.Sequence> {
     const sequence = UAST.sequence([]);
     const exprList = sequence.expressions;
 
@@ -706,16 +714,17 @@ function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression,
             const { key, value } = objProperty;
             const memberAccess = UAST.memberAccess(initExpr, visit(key, opts) as UAST.Identifier);
             consumedKey.push(visit(key, opts) as UAST.Identifier);
-            if (AST.isIdentifier(value)) {
-                const varDecl = UAST.variableDeclaration(visit(value, opts) as UAST.Identifier, memberAccess, false, UAST.dynamicType());
-                exprList.push(varDecl);
-            } else if (AST.isPatternLike(value)) { // process pattern like
-                exprList.push(..._visitPatternLike(value, memberAccess, opts).expressions)
+            if (AST.isPatternLike(value)) {
+                exprList.push(..._visitPatternLike(value, memberAccess, opts, assign).expressions);
             } else {
                 throw new Error(`unexpected type ${value.type}`);
             }
         } else { // rest element
-            const varDecl = UAST.variableDeclaration(visit(objProperty.argument, opts) as UAST.Identifier, initExpr, true, UAST.dynamicType());
+            // Do not shift temporary numbers in subsequent declarations.
+            const restId = assign
+                ? UAST.identifier('__tmp@rest' + objProperty.start)
+                : visit(objProperty.argument, opts) as UAST.Identifier;
+            const varDecl = UAST.variableDeclaration(restId, initExpr, true, UAST.dynamicType());
             const varId = varDecl.id;
             exprList.push(varDecl);
             consumedKey.forEach((k) => {
@@ -733,14 +742,14 @@ function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression,
 // const [a,b,c] = [a1, b1, c1];
 // transformed to:
 // const {1:a, 2:b, 3:c} = [a1, b1, c1];
-function _visitArrayPattern(node: AST.ArrayPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
+function _visitArrayPattern(node: AST.ArrayPattern, initExpr: UAST.Expression, opts, assign = false): ParseResult<UAST.Sequence> {
     const exprList = [];
     const consumed = [];
     for (let i = 0; i < node.elements.length; i++) {
         const ele = node.elements[i];
         if (ele) {
             if (AST.isRestElement(ele)) {
-                const varDecl = createTmpVariableDeclaration(initExpr, true);
+                const varDecl = assign ? createAssignmentTemp(initExpr, true) : createTmpVariableDeclaration(initExpr, true);
                 exprList.push(varDecl);
                 const varId = varDecl.id;
                 for (const c of consumed) {
@@ -752,7 +761,7 @@ function _visitArrayPattern(node: AST.ArrayPattern, initExpr: UAST.Expression, o
                 exprList.push(assignmentExpression);
             } else {
                 const memberAccess = UAST.memberAccess(initExpr, UAST.identifier(String(i)));
-                const seq = _visitPatternLike(ele as AST.PatternLike, memberAccess, opts);
+                const seq = _visitPatternLike(ele as AST.PatternLike, memberAccess, opts, assign);
                 exprList.push(seq);
                 consumed.push(UAST.identifier(String(i)));
             }
@@ -761,26 +770,29 @@ function _visitArrayPattern(node: AST.ArrayPattern, initExpr: UAST.Expression, o
     return _flatSequence(exprList);
 }
 
-function _visitAssignmentPattern(node: AST.AssignmentPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
+function _visitAssignmentPattern(node: AST.AssignmentPattern, initExpr: UAST.Expression, opts, assign = false): ParseResult<UAST.Sequence> {
     const condExpr = UAST.conditionalExpression(initExpr, initExpr, visit(node.right, opts) as UAST.Expression);
-    return _visitPatternLike(node.left as AST.PatternLike, condExpr, opts);
+    return _visitPatternLike(node.left as AST.PatternLike, condExpr, opts, assign);
 }
 
-function _visitPatternLike(node: AST.PatternLike, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
+function _visitPatternLike(node: AST.PatternLike, initExpr: UAST.Expression, opts, assign = false): ParseResult<UAST.Sequence> {
     if (AST.isIdentifier(node)) {
-        return UAST.sequence([UAST.variableDeclaration(visit(node, opts) as UAST.Identifier, initExpr, false, UAST.dynamicType())]);
+        const id = visit(node, opts) as UAST.Identifier;
+        return UAST.sequence([assign
+            ? UAST.assignmentExpression(id, initExpr, '=')
+            : UAST.variableDeclaration(id, initExpr, false, UAST.dynamicType())]);
     }
 
     if (AST.isObjectPattern(node)) {
-        return _visitObjectPattern(node, initExpr, opts);
+        return _visitObjectPattern(node, initExpr, opts, assign);
     }
 
     if (AST.isArrayPattern(node)) {
-        return _visitArrayPattern(node, initExpr, opts);
+        return _visitArrayPattern(node, initExpr, opts, assign);
     }
 
     if (AST.isAssignmentPattern(node)) {
-        return _visitAssignmentPattern(node, initExpr, opts);
+        return _visitAssignmentPattern(node, initExpr, opts, assign);
     }
 
     if (AST.isMemberExpression(node)) {
