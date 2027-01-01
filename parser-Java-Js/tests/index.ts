@@ -128,3 +128,45 @@ describe('benchmark for javascript', () => {
     });
   }
 });
+
+describe('TypeScript named exports', () => {
+  if (shouldRefresh()) return;
+
+  function statements(source: string) {
+    const ast: any = parse(source, { sourcefile: 'entry.ts' });
+    return ast.body.flatMap((node: any) => node.type === 'Sequence' ? node.expressions : [node]);
+  }
+
+  it('omits a type export but keeps the same name as a value', () => {
+    const nodes = statements('type User = string; const User = 1; export type { User as T }; export { User };');
+    const exports = nodes.filter((n: any) => n.type === 'ExportStatement');
+    assert.deepStrictEqual(exports.map((n: any) => n.alias.name), ['User']);
+  });
+
+  it('keeps value aliases in a mixed local list', () => {
+    const nodes = statements('type T = number; const type = 1; export { type T, type as value };');
+    const exports = nodes.filter((n: any) => n.type === 'ExportStatement');
+    assert.deepStrictEqual(exports.map((n: any) => [n.argument.name, n.alias.name]), [['type', 'value']]);
+  });
+
+  it('skips a type re-export without shifting the next temporary', () => {
+    const nodes = statements('export type { T as U } from "./types"; export { run } from "./lib";');
+    assert.strictEqual(nodes.length, 3);
+    assert.strictEqual(nodes[0].id.name, '__tmp1__');
+    assert.strictEqual(nodes[0].init.from.value, './lib');
+    assert.strictEqual(nodes[2].alias.name, 'run');
+  });
+
+  it('keeps only value bindings in a mixed re-export', () => {
+    const nodes = statements('export { type A as B, run as go, type C } from "./lib";');
+    assert.strictEqual(nodes.length, 3);
+    assert.strictEqual(nodes[1].id.name, 'go');
+    assert.strictEqual(nodes[1].init.property.name, 'run');
+    assert.strictEqual(nodes[2].alias.name, 'go');
+  });
+
+  it('preserves side effects beside an all-type list', () => {
+    const nodes = statements('export { type T } from "./types"; import "./effect"; export {} from "./empty";');
+    assert.deepStrictEqual(nodes.map((n: any) => n.init?.from?.value), ['./effect', './empty']);
+  });
+});
