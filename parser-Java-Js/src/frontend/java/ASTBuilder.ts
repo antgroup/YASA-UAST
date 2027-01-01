@@ -2072,7 +2072,10 @@ export class ASTBuilder
         let litType;
         if (ctx.integerLiteral() || ctx.floatLiteral()) {
             litType = 'number';
-        } else if (ctx.CHAR_LITERAL() || ctx.STRING_LITERAL() || ctx.TEXT_BLOCK()) {
+        } else if (ctx.TEXT_BLOCK()) {
+            litType = 'string';
+            lit = textBlockValue(lit);
+        } else if (ctx.CHAR_LITERAL() || ctx.STRING_LITERAL()) {
             litType = 'string';
             lit = lit.slice(1, -1);
         } else if (ctx.BOOL_LITERAL()) {
@@ -2494,6 +2497,49 @@ function typeToIdentifier(type: UAST.Type): UAST.Identifier {
         }
     }
     return UAST.identifier(('id' in type && type.id.name) || ('name' in type && type.name));
+}
+
+function translateTextBlockUnicode(raw: string): string {
+    // JLS 3.3: a backslash produced by a Unicode escape counts towards
+    // parity, but still allows the next raw backslash to start an escape.
+    let backslashes = 0;
+    let afterUnicode = false;
+    return raw.replace(/\\(?:u+([0-9a-fA-F]{4}))?|[^\\]+/g, (part, hex) => {
+        const eligible = afterUnicode || backslashes % 2 === 0;
+        afterUnicode = eligible && hex !== undefined;
+        const value = afterUnicode ? String.fromCharCode(parseInt(hex, 16)) : part;
+        backslashes = value === '\\' ? backslashes + 1 : 0;
+        return value;
+    });
+}
+
+function textBlockValue(raw: string): string {
+    const content = translateTextBlockUnicode(raw.slice(3, -3)).replace(/\r\n?/g, '\n');
+    const lines = content.slice(content.indexOf('\n') + 1).split('\n');
+
+    // Java Character.isWhitespace excludes non-breaking spaces. The closing line
+    // limits the common indent even when it contains only whitespace.
+    const whitespace = /[\t-\r\x1c-\x20\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/;
+    let indent = lines[lines.length - 1].length;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        let end = line.length;
+        while (end && whitespace.test(line[end - 1])) end--;
+        lines[i] = line.slice(0, end);
+        if (end) {
+            let start = 0;
+            while (start < indent && whitespace.test(line[start])) start++;
+            indent = start;
+        }
+    }
+
+    // JLS 3.10.6: translate escapes only after stripping incidental whitespace.
+    const escapes: Record<string, string> = {
+        b: '\b', t: '\t', n: '\n', f: '\f', r: '\r', s: ' ', '\n': '', '"': '"', "'": "'", '\\': '\\',
+    };
+    return lines.map(line => line.slice(indent)).join('\n')
+        .replace(/\\([0-3][0-7]{2}|[0-7]{1,2}|[btnfrs\n"'\\])/g,
+            (_, code) => escapes[code] ?? String.fromCharCode(parseInt(code, 8)));
 }
 
 function toText(ctx: ParserRuleContext | ParseTree | Token): string {
