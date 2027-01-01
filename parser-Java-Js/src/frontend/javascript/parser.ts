@@ -689,11 +689,48 @@ const visitor = (opts: any) => ({
         return UAST.noop();
     },
 
-    //TSX
     JSXElement(node: AST.JSXElement): ParseResult<UAST.Expression> {
-        return UAST.noop();
+        return visitJSX(node, opts);
+    },
+    JSXFragment(node: AST.JSXFragment): ParseResult<UAST.Expression> {
+        return visitJSX(node, opts);
     }
 });
+
+function visitJSX(node: AST.JSXElement | AST.JSXFragment, opts): UAST.Expression {
+    const expressions: Expression[] = [];
+    function add(expr: AST.Expression) {
+        try {
+            expressions.push(visit(expr, opts) as Expression);
+        } catch {
+            // Unsupported syntax inside previously opaque JSX must not discard the rest of the file.
+            const noop = UAST.noop();
+            appendLocRec(noop, expr, opts?.sourcefile);
+            noop._meta.origin = expr;
+            expressions.push(noop);
+        }
+    }
+
+    function collect(part: AST.Node | null) {
+        if (AST.isJSXExpressionContainer(part)) {
+            if (!AST.isJSXEmptyExpression(part.expression)) {
+                add(part.expression);
+            }
+        } else if (AST.isJSXSpreadAttribute(part)) {
+            add(part.argument);
+        } else if (AST.isJSXSpreadChild(part)) {
+            add(part.expression);
+        } else if (AST.isJSXElement(part) || AST.isJSXFragment(part)) {
+            if (AST.isJSXElement(part)) {
+                part.openingElement.attributes.forEach(attr => collect(AST.isJSXAttribute(attr) ? attr.value : attr));
+            }
+            part.children.forEach(collect);
+        }
+    }
+    collect(node);
+    // Preserve evaluation order without treating the last expression as the JSX result.
+    return expressions.length ? UAST.sequence([...expressions, UAST.noop()]) : UAST.noop();
+}
 
 function _visitObjectPattern(node: AST.ObjectPattern, initExpr: UAST.Expression, opts): ParseResult<UAST.Sequence> {
     const sequence = UAST.sequence([]);
