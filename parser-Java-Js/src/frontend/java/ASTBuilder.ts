@@ -1414,17 +1414,30 @@ export class ASTBuilder
                 return UAST.assignmentExpression(left, right, bopText);
             } else if (bopText === 'instanceof') {
                 const left = this.visit(ctx.expression()[0]) as UAST.Expression;
-                if (!ctx.pattern()) {
-                    const right = this.visit(ctx.typeType()[0]) as UAST.Type;
-                    return UAST.binaryExpression('instanceof', left, (('id' in right && right.id) || ('name' in right && right)) as UAST.Expression);
-                } else {
-                    const patternCtx = ctx.pattern();
-                    const type = this.visit(patternCtx.typeType()) as UAST.Type;
-                    const id = this.visit(patternCtx.identifier()) as UAST.Identifier;
-                    const varDecl = UAST.variableDeclaration(id, left, false, type);
-                    const seqBody = [varDecl, UAST.binaryExpression('instanceof', left, id)];
-                    return UAST.sequence(seqBody);
+                const pattern = ctx.pattern();
+                const type = this.visit(pattern ? pattern.typeType() : ctx.typeType()[0]) as UAST.Type;
+                const right = (('id' in type && type.id) || ('name' in type && type)) as UAST.Expression;
+                if (!pattern) {
+                    return UAST.binaryExpression('instanceof', left, right);
                 }
+
+                // Cache the operand before testing it. '@' keeps this name distinct from Java identifiers.
+                const temp = UAST.identifier('pattern@' + pattern.start.startIndex);
+                const id = this.visit(pattern.identifier()) as UAST.Identifier;
+                // Location inference visits the test before the binding. Keep the type identifier independent.
+                const testedType = { ...right, loc: right.loc ?? type.loc };
+                const matched = UAST.sequence([
+                    UAST.variableDeclaration(id, temp, false, type),
+                    UAST.literal('true', 'boolean'),
+                ]);
+                return UAST.sequence([
+                    UAST.variableDeclaration(temp, left, false, UAST.dynamicType()),
+                    UAST.conditionalExpression(
+                        UAST.binaryExpression('instanceof', temp, testedType),
+                        matched,
+                        UAST.literal('false', 'boolean'),
+                    ),
+                ]);
             } else if (bopText === '?') {
                 //ternary e.g. a? b: c
                 //     | <assoc=right> expression bop='?' expression ':' expression
