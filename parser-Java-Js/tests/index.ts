@@ -127,4 +127,67 @@ describe('benchmark for javascript', () => {
       );
     });
   }
+
+  describe('JSX expressions', () => {
+    function init(jsx: string, sourcefile = 'view.tsx') {
+      const tree: any = parse('const x = ' + jsx, { sourcefile });
+      return tree.body[0].init;
+    }
+
+    it('retains attribute and child calls at their original locations', () => {
+      const jsx = '<span title={label()}>{getValue()}</span>';
+      const result = init(jsx, 'view.js');
+      assert.strictEqual(result.type, 'Sequence');
+      assert.deepStrictEqual(result.expressions.map((e: any) => e.type), ['CallExpression', 'CallExpression', 'Noop']);
+      const source = 'const x = ' + jsx;
+      const spans = result.expressions.slice(0, 2).map((e: any) =>
+        source.slice(e.loc.start.column - 1, e.loc.end.column - 1));
+      assert.deepStrictEqual(spans, ['label()', 'getValue()']);
+    });
+
+    it('visits spreads, nested elements and fragments once in order', () => {
+      const result = init('<><X {...props()} icon=<I a={icon()}/> disabled>{/* note */}{text()}</X>{...items()}</>');
+      assert.strictEqual(result.type, 'Sequence');
+      assert.deepStrictEqual(result.expressions.map((e: any) => e.callee?.name || e.type),
+        ['props', 'icon', 'text', 'items', 'Noop']);
+    });
+
+    it('keeps callbacks and conditional children inside their own scopes', () => {
+      const result = init('<X onClick={() => later()}>{ok && <Y a={obj.read()}/>}</X>');
+      assert.strictEqual(result.type, 'Sequence');
+      const [handler, guard] = result.expressions;
+      assert.strictEqual(result.expressions.length, 3);
+      assert.strictEqual(handler.type, 'FunctionDefinition');
+      assert.strictEqual(handler.body.body[0].body[0].argument.callee.name, 'later');
+      assert.strictEqual(guard.operator, '&&');
+      assert.strictEqual(guard.left.name, 'ok');
+      const member = guard.right.expressions[0].callee;
+      assert.strictEqual(member.object.name, 'obj');
+      assert.strictEqual(member.property.name, 'read');
+    });
+
+    it('isolates unsupported class fields without losing sibling calls', () => {
+      const jsx = '<X a={class { "key" = 1 }}>{end()}</X>';
+      const result = init(jsx);
+      assert.strictEqual(result.type, 'Sequence');
+      const [opaque, call] = result.expressions;
+      assert.strictEqual(opaque.type, 'Noop');
+      assert.strictEqual(opaque._meta.origin.type, 'ClassExpression');
+      const source = 'const x = ' + jsx;
+      assert.strictEqual(source.slice(opaque.loc.start.column - 1, opaque.loc.end.column - 1), 'class { "key" = 1 }');
+      assert.strictEqual(call.callee.name, 'end');
+    });
+
+    it('keeps calls around an unsupported bind expression', () => {
+      const result = init('<X a={start()}>{obj::f}{end()}</X>');
+      assert.strictEqual(result.type, 'Sequence');
+      assert.deepStrictEqual(result.expressions.map((e: any) => e.callee?.name || e.type),
+        ['start', 'Noop', 'end', 'Noop']);
+    });
+
+    it('leaves static markup and empty containers opaque', () => {
+      assert.strictEqual(init('<div hidden title="fixed">text{/* comment */}</div>').type, 'Noop');
+      assert.strictEqual(init('<></>').type, 'Noop');
+    });
+  });
 });
