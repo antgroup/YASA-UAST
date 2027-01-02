@@ -95,6 +95,9 @@ func (u *Builder) VisitValueSpec(node *ast.ValueSpec) UNode {
 			//todo 暂时直接匹配
 			//var a [2]string; var b = a
 			if id, isId := node.Values[i].(*ast.Ident); isId {
+				if _, ok := valexpr.(*Literal); ok { // predeclared iota
+					typ = &Identifier{Type: "Identifier", Name: "int"}
+				}
 				if id.Obj != nil {
 					if valueSpec, okk := id.Obj.Decl.(*ast.ValueSpec); okk {
 						typ = u.visit(valueSpec.Type)
@@ -177,13 +180,69 @@ func (u *Builder) VisitBasicLit(node *ast.BasicLit) UNode {
 }
 
 func (u *Builder) VisitIdent(node *ast.Ident) UNode {
+	if u.iotaValue != "" && u.iotaRefs[node] {
+		return &Literal{Type: "Literal", LiteralType: "INT", Value: u.iotaValue}
+	}
 	return &Identifier{
 		Type: "Identifier",
 		Name: node.Name,
 	}
 }
 
+// The parser leaves predeclared identifiers unresolved, but excludes selector
+// names and local bindings. Check the rest of the package for shadowing too.
+func packageIotaRefs(pkg *ast.Package) map[*ast.Ident]bool {
+	refs := make(map[*ast.Ident]bool)
+	for _, file := range pkg.Files {
+		if file.Scope != nil && file.Scope.Lookup("iota") != nil {
+			return nil
+		}
+		for _, id := range file.Unresolved {
+			if id.Name == "iota" {
+				refs[id] = true
+			}
+		}
+	}
+	return refs
+}
+
+func (u *Builder) visitConstDecl(node *ast.GenDecl) []Instruction {
+	saved := u.iotaValue
+	defer func() { u.iotaValue = saved }()
+
+	var prev *ast.ValueSpec
+	shadowed := false
+	decls := make([]Instruction, 0, len(node.Specs))
+	for i, spec := range node.Specs {
+		current := spec.(*ast.ValueSpec)
+		effective := *current
+		if len(current.Values) != 0 {
+			prev = current
+		} else if prev != nil {
+			// Repeat the syntax, not the previous value: iota changes per spec.
+			effective.Type, effective.Values = prev.Type, prev.Values
+		}
+		if !shadowed {
+			u.iotaValue = strconv.Itoa(i)
+		}
+		// An inherited RHS ends before the new names. Use the original spec
+		// for the declaration range and the written expressions for their own.
+		decls = append(decls, u.packPos(u.VisitValueSpec(&effective), current))
+		for _, name := range current.Names {
+			if name.Name == "iota" {
+				// A local declaration can shadow iota in a repeated RHS.
+				shadowed = true
+				u.iotaValue = ""
+			}
+		}
+	}
+	return decls
+}
+
 func (u *Builder) visitGenDecl(node *ast.GenDecl) []Instruction {
+	if node.Tok == token.CONST {
+		return u.visitConstDecl(node)
+	}
 	ret := make([]Instruction, 0)
 	for _, spec := range node.Specs {
 		unode := u.visit(spec)
@@ -266,7 +325,13 @@ func (u *Builder) VisitDeferStmt(node *ast.DeferStmt) UNode {
 }
 
 func (u *Builder) VisitSelectorExpr(node *ast.SelectorExpr) UNode {
-	object := u.visit(node.X)
+	// A package qualifier (including an import named iota) is never a constant.
+	var object UNode
+	if id, ok := node.X.(*ast.Ident); ok && id.Name == "iota" {
+		object = u.packPos(&Identifier{Type: "Identifier", Name: id.Name}, id)
+	} else {
+		object = u.visit(node.X)
+	}
 	property := u.visit(node.Sel)
 	return merge(object, property, false)
 }

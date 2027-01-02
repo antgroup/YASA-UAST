@@ -41,7 +41,9 @@ type Builder struct {
 	typeDecls   map[string]*ast.TypeSpec // 用于存储type 的定义，以便能够在visit method的时候，定位到 receiver 的 type decl
 	type2Class  map[*ast.TypeSpec]*ClassDefinition
 	import2Stmt map[*ast.ImportSpec]Instruction
-	tmpVarIndex int // 临时变量
+	iotaRefs    map[*ast.Ident]bool
+	iotaValue   string // decimal ConstSpec index, empty outside a const declaration
+	tmpVarIndex int    // 临时变量
 	currState   BuildState
 	pkg         *ast.Package // build 过程中，引用当前正在处理的package
 	filePath    string       // 当前文件路径
@@ -218,6 +220,7 @@ func (u *Builder) prepareBuildPackage(pkg *ast.Package) {
 	u.import2Stmt = make(map[*ast.ImportSpec]Instruction)
 	u.tmpVarIndex = 0
 	u.pkg = pkg
+	u.iotaRefs = packageIotaRefs(pkg)
 	u.varScope = make([]map[string]bool, 0)
 	u.preprocessTypeDecl()
 }
