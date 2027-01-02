@@ -1363,20 +1363,27 @@ export class ASTBuilder
                     return UAST.memberAccess(object, UAST.thisExpression());
                 } else if (ctx.NEW()) {
                     // expression .  NEW nonWildcardTypeArguments? innerCreator
-                    const prop = ctx.innerCreator().identifier();
-                    const argumentsCtx = ctx.innerCreator().classCreatorRest().arguments();
-                    const classBodyCtx = ctx.innerCreator().classCreatorRest().classBody();
-                    let args = [];
-                    const exprListCtx = argumentsCtx.expressionList();
-                    if (exprListCtx) {
-                        args = this.visit(exprListCtx) as UAST.Expression[]
+                    const inner = ctx.innerCreator();
+                    const rest = inner.classCreatorRest();
+                    const args = rest.arguments().expressionList();
+                    const callee = UAST.memberAccess(object, this.visit(inner.identifier()) as UAST.Identifier);
+                    const creation = UAST.newExpression(callee, args ? this.visit(args) as UAST.Expression[] : []);
+                    const body = rest.classBody();
+                    if (!body || this.hasRecoveryNode(body)) return creation;
+
+                    const members: UAST.Instruction[] = [];
+                    for (const member of body.classBodyDeclaration()) {
+                        const decl = member.memberDeclaration();
+                        if (!decl || member.modifier().some(m => m.classOrInterfaceModifier()?.STATIC())) continue;
+                        if (!decl.methodDeclaration() && !decl.genericMethodDeclaration() && !decl.fieldDeclaration()) continue;
+                        const result = this.visit(member) as UAST.Instruction | UAST.Instruction[];
+                        members.push(...(Array.isArray(result) ? result : [result]));
                     }
-                    if (!classBodyCtx) {
-                        return UAST.newExpression(UAST.memberAccess(object, this.visit(prop) as UAST.Identifier), args);
-                    } else {
-                        // TODO  new Foo.new Bar(){ //... }
-                        return UAST.newExpression(UAST.memberAccess(object, this.visit(prop) as UAST.Identifier), args);
-                    }
+                    if (!members.length) return creation;
+                    // A source offset keeps nested receivers distinct without consuming ordinary temporary names.
+                    const receiver = UAST.identifier(`__inner@${body.start.startIndex}__`);
+                    const tmp = UAST.variableDeclaration(receiver, creation, false, UAST.dynamicType());
+                    return this.attachAnonymousMembers(tmp, members);
                 } else {
                     throw new Error(`type ${toText(ctx)} is not supported`);
                 }
@@ -1635,6 +1642,23 @@ export class ASTBuilder
         return UAST.scopedType(this.visit(ctx.identifier()) as UAST.Identifier, scopeType);
     }
 
+    private hasRecoveryNode(node: ParseTree): boolean {
+        return node instanceof ErrorNode || (node instanceof ParserRuleContext &&
+            (!!node.exception || !!node.children?.some(child => this.hasRecoveryNode(child))));
+    }
+
+    private attachAnonymousMembers(tmp: UAST.VariableDeclaration, body: UAST.Instruction[]): UAST.Sequence {
+        const seq = UAST.sequence([tmp]);
+        for (const decl of body) {
+            if (decl.type === 'FunctionDefinition' || decl.type === 'VariableDeclaration') {
+                const target = UAST.memberAccess(tmp.id, decl.id);
+                seq.expressions.push(UAST.assignmentExpression(target, decl, '='));
+            }
+        }
+        seq.expressions.push(tmp.id);
+        return seq;
+    }
+
     //creator
     //     : nonWildcardTypeArguments createdName classCreatorRest
     //     | createdName (arrayCreatorRest | classCreatorRest)
@@ -1662,23 +1686,8 @@ export class ASTBuilder
             if (!classBodyCtx) {
                 return UAST.newExpression(callee, args);
             } else {
-                //new anonymous interface implementation
-                // e.g. new Runnable() {...}
-                const seq = UAST.sequence([]);
-                const seqList = seq.expressions;
-                const tmpVarDecl = createTmpVariableDeclaration(UAST.newExpression(callee, args));
-                seqList.push(tmpVarDecl);
-                const body = this.visit(classBodyCtx) as UAST.Instruction[];
-                for (const decl of body) {
-                    // TODO block?
-                    if (decl.type === 'FunctionDefinition' || decl.type === 'VariableDeclaration') {
-                        seqList.push(UAST.assignmentExpression(UAST.memberAccess(tmpVarDecl.id, decl.id), decl, '='));
-                    }
-                }
-                seqList.push(tmpVarDecl.id);
-                // const cdef = UAST.classDefinition(UAST.identifier(ids), body, []);
-                // return UAST.newExpression(cdef, args);
-                return seq;
+                const tmp = createTmpVariableDeclaration(UAST.newExpression(callee, args));
+                return this.attachAnonymousMembers(tmp, this.visit(classBodyCtx) as UAST.Instruction[]);
             }
         } else {
             // array init
