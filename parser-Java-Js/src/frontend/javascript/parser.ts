@@ -657,17 +657,18 @@ const visitor = (opts: any) => ({
         return UAST.noop();
     },
     // TSImportEqualsDeclaration 有两种形式:
-    //   import x = require("y")        moduleReference 为 TSExternalModuleReference, 运行时导入, from 为 Literal
+    //   import x = require("y")        外部模块引用，显式 import type 不产生运行时绑定
     //   import x = Y.Z / import x = Y   moduleReference 为 TSQualifiedName / Identifier, 命名空间别名, 无运行时 source
     // importExpression 的 from 字段 spec 要求 Literal, 命名空间别名形式无法填入 Literal,
     // 故仅 require 形式走 importExpression(Literal); 命名空间别名形式与 TSTypeAliasDeclaration 一致降级为 noop
     TSImportEqualsDeclaration(node: AST.TSImportEqualsDeclaration): ParseResult<UAST.Node> {
-        if (AST.isTSExternalModuleReference(node.moduleReference)) {
-            const importExpression = UAST.importExpression(visit(node.moduleReference, opts) as UAST.Literal);
-            const id = visit(node.id, opts) as UAST.Identifier;
-            return UAST.variableDeclaration(id, importExpression, false, UAST.dynamicType());
+        if (node.importKind === 'type' || !AST.isTSExternalModuleReference(node.moduleReference)) {
+            return UAST.noop();
         }
-        return UAST.noop();
+        const importExpression = UAST.importExpression(visit(node.moduleReference, opts) as UAST.Literal);
+        const id = visit(node.id, opts) as UAST.Identifier;
+        const binding = UAST.variableDeclaration(id, importExpression, false, UAST.dynamicType());
+        return node.isExport ? UAST.sequence([binding, UAST.exportStatement(id, id)]) : binding;
     },
     TSExternalModuleReference(node: AST.TSExternalModuleReference): ParseResult<UAST.Literal> {
         return visit(node.expression, opts) as UAST.Literal;
