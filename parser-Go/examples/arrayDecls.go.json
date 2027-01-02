@@ -4312,10 +4312,193 @@
                                 "expressions": [
                                   {
                                     "_meta": {},
-                                    "id": null,
+                                    "cloned": false,
+                                    "id": {
+                                      "_meta": {
+                                        "ReceiveCls": "",
+                                        "type": {
+                                          "_meta": {},
+                                          "element": {
+                                            "_meta": {},
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 26,
+                                                "line": 44
+                                              }
+                                            },
+                                            "name": "int",
+                                            "type": "Identifier"
+                                          },
+                                          "id": {
+                                            "_meta": {},
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "name": "ArrayType",
+                                            "type": "Identifier"
+                                          },
+                                          "loc": {
+                                            "end": {
+                                              "column": 29,
+                                              "line": 44
+                                            },
+                                            "sourcefile": "examples/arrayDecls.go",
+                                            "start": {
+                                              "column": 24,
+                                              "line": 44
+                                            }
+                                          },
+                                          "size": {
+                                            "_meta": {},
+                                            "loc": null,
+                                            "type": "Noop"
+                                          },
+                                          "type": "ArrayType",
+                                          "typeArguments": null
+                                        }
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 39,
+                                          "line": 45
+                                        },
+                                        "sourcefile": "examples/arrayDecls.go",
+                                        "start": {
+                                          "column": 19,
+                                          "line": 45
+                                        }
+                                      },
+                                      "name": "tmp3",
+                                      "type": "Identifier"
+                                    },
+                                    "init": {
+                                      "_meta": {},
+                                      "arguments": [],
+                                      "callee": {
+                                        "_meta": {},
+                                        "element": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 29,
+                                              "line": 44
+                                            },
+                                            "sourcefile": "examples/arrayDecls.go",
+                                            "start": {
+                                              "column": 26,
+                                              "line": 44
+                                            }
+                                          },
+                                          "name": "int",
+                                          "type": "Identifier"
+                                        },
+                                        "id": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 29,
+                                              "line": 44
+                                            },
+                                            "sourcefile": "examples/arrayDecls.go",
+                                            "start": {
+                                              "column": 24,
+                                              "line": 44
+                                            }
+                                          },
+                                          "name": "ArrayType",
+                                          "type": "Identifier"
+                                        },
+                                        "loc": {
+                                          "end": {
+                                            "column": 29,
+                                            "line": 44
+                                          },
+                                          "sourcefile": "examples/arrayDecls.go",
+                                          "start": {
+                                            "column": 24,
+                                            "line": 44
+                                          }
+                                        },
+                                        "size": {
+                                          "_meta": {},
+                                          "loc": null,
+                                          "type": "Noop"
+                                        },
+                                        "type": "ArrayType",
+                                        "typeArguments": null
+                                      },
+                                      "loc": null,
+                                      "type": "NewExpression"
+                                    },
                                     "loc": null,
-                                    "properties": null,
-                                    "type": "ObjectExpression"
+                                    "type": "VariableDeclaration",
+                                    "varType": {
+                                      "_meta": {},
+                                      "element": {
+                                        "_meta": {},
+                                        "loc": {
+                                          "end": {
+                                            "column": 29,
+                                            "line": 44
+                                          },
+                                          "sourcefile": "examples/arrayDecls.go",
+                                          "start": {
+                                            "column": 26,
+                                            "line": 44
+                                          }
+                                        },
+                                        "name": "int",
+                                        "type": "Identifier"
+                                      },
+                                      "id": {
+                                        "_meta": {},
+                                        "loc": {
+                                          "end": {
+                                            "column": 29,
+                                            "line": 44
+                                          },
+                                          "sourcefile": "examples/arrayDecls.go",
+                                          "start": {
+                                            "column": 24,
+                                            "line": 44
+                                          }
+                                        },
+                                        "name": "ArrayType",
+                                        "type": "Identifier"
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 29,
+                                          "line": 44
+                                        },
+                                        "sourcefile": "examples/arrayDecls.go",
+                                        "start": {
+                                          "column": 24,
+                                          "line": 44
+                                        }
+                                      },
+                                      "size": {
+                                        "_meta": {},
+                                        "loc": null,
+                                        "type": "Noop"
+                                      },
+                                      "type": "ArrayType",
+                                      "typeArguments": null
+                                    },
+                                    "variableParam": false
                                   },
                                   {
                                     "_meta": {},
@@ -4329,8 +4512,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4388,8 +4619,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4447,8 +4726,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4506,8 +4833,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4565,8 +4940,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4624,8 +5047,56 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "element": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 26,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "int",
+                                              "type": "Identifier"
+                                            },
+                                            "id": {
+                                              "_meta": {},
+                                              "loc": {
+                                                "end": {
+                                                  "column": 29,
+                                                  "line": 44
+                                                },
+                                                "sourcefile": "examples/arrayDecls.go",
+                                                "start": {
+                                                  "column": 24,
+                                                  "line": 44
+                                                }
+                                              },
+                                              "name": "ArrayType",
+                                              "type": "Identifier"
+                                            },
+                                            "loc": {
+                                              "end": {
+                                                "column": 29,
+                                                "line": 44
+                                              },
+                                              "sourcefile": "examples/arrayDecls.go",
+                                              "start": {
+                                                "column": 24,
+                                                "line": 44
+                                              }
+                                            },
+                                            "size": {
+                                              "_meta": {},
+                                              "loc": null,
+                                              "type": "Noop"
+                                            },
+                                            "type": "ArrayType",
+                                            "typeArguments": null
                                           }
                                         },
                                         "loc": {
@@ -4676,8 +5147,56 @@
                                       "ReceiveCls": "",
                                       "type": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "type": ""
+                                        "element": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 29,
+                                              "line": 44
+                                            },
+                                            "sourcefile": "examples/arrayDecls.go",
+                                            "start": {
+                                              "column": 26,
+                                              "line": 44
+                                            }
+                                          },
+                                          "name": "int",
+                                          "type": "Identifier"
+                                        },
+                                        "id": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 29,
+                                              "line": 44
+                                            },
+                                            "sourcefile": "examples/arrayDecls.go",
+                                            "start": {
+                                              "column": 24,
+                                              "line": 44
+                                            }
+                                          },
+                                          "name": "ArrayType",
+                                          "type": "Identifier"
+                                        },
+                                        "loc": {
+                                          "end": {
+                                            "column": 29,
+                                            "line": 44
+                                          },
+                                          "sourcefile": "examples/arrayDecls.go",
+                                          "start": {
+                                            "column": 24,
+                                            "line": 44
+                                          }
+                                        },
+                                        "size": {
+                                          "_meta": {},
+                                          "loc": null,
+                                          "type": "Noop"
+                                        },
+                                        "type": "ArrayType",
+                                        "typeArguments": null
                                       }
                                     },
                                     "loc": {

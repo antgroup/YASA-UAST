@@ -655,10 +655,82 @@
                                 "expressions": [
                                   {
                                     "_meta": {},
-                                    "id": null,
+                                    "cloned": false,
+                                    "id": {
+                                      "_meta": {
+                                        "ReceiveCls": "",
+                                        "type": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 24,
+                                              "line": 12
+                                            },
+                                            "sourcefile": "examples/arrayEllipsisDecls.go",
+                                            "start": {
+                                              "column": 18,
+                                              "line": 12
+                                            }
+                                          },
+                                          "name": "Custom",
+                                          "type": "Identifier"
+                                        }
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 32,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 25,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "tmp2",
+                                      "type": "Identifier"
+                                    },
+                                    "init": {
+                                      "_meta": {},
+                                      "arguments": [],
+                                      "callee": {
+                                        "_meta": {},
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
+                                      },
+                                      "loc": null,
+                                      "type": "NewExpression"
+                                    },
                                     "loc": null,
-                                    "properties": null,
-                                    "type": "ObjectExpression"
+                                    "type": "VariableDeclaration",
+                                    "varType": {
+                                      "_meta": {},
+                                      "loc": {
+                                        "end": {
+                                          "column": 24,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 18,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "Custom",
+                                      "type": "Identifier"
+                                    },
+                                    "variableParam": false
                                   },
                                   {
                                     "_meta": {},
@@ -672,8 +744,19 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "loc": {
+                                              "end": {
+                                                "column": 24,
+                                                "line": 12
+                                              },
+                                              "sourcefile": "examples/arrayEllipsisDecls.go",
+                                              "start": {
+                                                "column": 18,
+                                                "line": 12
+                                              }
+                                            },
+                                            "name": "Custom",
+                                            "type": "Identifier"
                                           }
                                         },
                                         "loc": {
@@ -692,8 +775,18 @@
                                       },
                                       "property": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "name": "0",
+                                        "loc": {
+                                          "end": {
+                                            "column": 8,
+                                            "line": 8
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 2,
+                                            "line": 8
+                                          }
+                                        },
+                                        "name": "string",
                                         "type": "Identifier"
                                       },
                                       "type": "MemberAccess"
@@ -724,8 +817,19 @@
                                       "ReceiveCls": "",
                                       "type": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "type": ""
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
                                       }
                                     },
                                     "loc": {
@@ -861,10 +965,82 @@
                                 "expressions": [
                                   {
                                     "_meta": {},
-                                    "id": null,
+                                    "cloned": false,
+                                    "id": {
+                                      "_meta": {
+                                        "ReceiveCls": "",
+                                        "type": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 24,
+                                              "line": 12
+                                            },
+                                            "sourcefile": "examples/arrayEllipsisDecls.go",
+                                            "start": {
+                                              "column": 18,
+                                              "line": 12
+                                            }
+                                          },
+                                          "name": "Custom",
+                                          "type": "Identifier"
+                                        }
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 43,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 34,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "tmp3",
+                                      "type": "Identifier"
+                                    },
+                                    "init": {
+                                      "_meta": {},
+                                      "arguments": [],
+                                      "callee": {
+                                        "_meta": {},
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
+                                      },
+                                      "loc": null,
+                                      "type": "NewExpression"
+                                    },
                                     "loc": null,
-                                    "properties": null,
-                                    "type": "ObjectExpression"
+                                    "type": "VariableDeclaration",
+                                    "varType": {
+                                      "_meta": {},
+                                      "loc": {
+                                        "end": {
+                                          "column": 24,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 18,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "Custom",
+                                      "type": "Identifier"
+                                    },
+                                    "variableParam": false
                                   },
                                   {
                                     "_meta": {},
@@ -878,8 +1054,19 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "loc": {
+                                              "end": {
+                                                "column": 24,
+                                                "line": 12
+                                              },
+                                              "sourcefile": "examples/arrayEllipsisDecls.go",
+                                              "start": {
+                                                "column": 18,
+                                                "line": 12
+                                              }
+                                            },
+                                            "name": "Custom",
+                                            "type": "Identifier"
                                           }
                                         },
                                         "loc": {
@@ -898,8 +1085,18 @@
                                       },
                                       "property": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "name": "0",
+                                        "loc": {
+                                          "end": {
+                                            "column": 8,
+                                            "line": 8
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 2,
+                                            "line": 8
+                                          }
+                                        },
+                                        "name": "string",
                                         "type": "Identifier"
                                       },
                                       "type": "MemberAccess"
@@ -930,8 +1127,19 @@
                                       "ReceiveCls": "",
                                       "type": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "type": ""
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
                                       }
                                     },
                                     "loc": {
@@ -1067,10 +1275,82 @@
                                 "expressions": [
                                   {
                                     "_meta": {},
-                                    "id": null,
+                                    "cloned": false,
+                                    "id": {
+                                      "_meta": {
+                                        "ReceiveCls": "",
+                                        "type": {
+                                          "_meta": {},
+                                          "loc": {
+                                            "end": {
+                                              "column": 24,
+                                              "line": 12
+                                            },
+                                            "sourcefile": "examples/arrayEllipsisDecls.go",
+                                            "start": {
+                                              "column": 18,
+                                              "line": 12
+                                            }
+                                          },
+                                          "name": "Custom",
+                                          "type": "Identifier"
+                                        }
+                                      },
+                                      "loc": {
+                                        "end": {
+                                          "column": 54,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 45,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "tmp4",
+                                      "type": "Identifier"
+                                    },
+                                    "init": {
+                                      "_meta": {},
+                                      "arguments": [],
+                                      "callee": {
+                                        "_meta": {},
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
+                                      },
+                                      "loc": null,
+                                      "type": "NewExpression"
+                                    },
                                     "loc": null,
-                                    "properties": null,
-                                    "type": "ObjectExpression"
+                                    "type": "VariableDeclaration",
+                                    "varType": {
+                                      "_meta": {},
+                                      "loc": {
+                                        "end": {
+                                          "column": 24,
+                                          "line": 12
+                                        },
+                                        "sourcefile": "examples/arrayEllipsisDecls.go",
+                                        "start": {
+                                          "column": 18,
+                                          "line": 12
+                                        }
+                                      },
+                                      "name": "Custom",
+                                      "type": "Identifier"
+                                    },
+                                    "variableParam": false
                                   },
                                   {
                                     "_meta": {},
@@ -1084,8 +1364,19 @@
                                           "ReceiveCls": "",
                                           "type": {
                                             "_meta": {},
-                                            "loc": null,
-                                            "type": ""
+                                            "loc": {
+                                              "end": {
+                                                "column": 24,
+                                                "line": 12
+                                              },
+                                              "sourcefile": "examples/arrayEllipsisDecls.go",
+                                              "start": {
+                                                "column": 18,
+                                                "line": 12
+                                              }
+                                            },
+                                            "name": "Custom",
+                                            "type": "Identifier"
                                           }
                                         },
                                         "loc": {
@@ -1104,8 +1395,18 @@
                                       },
                                       "property": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "name": "0",
+                                        "loc": {
+                                          "end": {
+                                            "column": 8,
+                                            "line": 8
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 2,
+                                            "line": 8
+                                          }
+                                        },
+                                        "name": "string",
                                         "type": "Identifier"
                                       },
                                       "type": "MemberAccess"
@@ -1136,8 +1437,19 @@
                                       "ReceiveCls": "",
                                       "type": {
                                         "_meta": {},
-                                        "loc": null,
-                                        "type": ""
+                                        "loc": {
+                                          "end": {
+                                            "column": 24,
+                                            "line": 12
+                                          },
+                                          "sourcefile": "examples/arrayEllipsisDecls.go",
+                                          "start": {
+                                            "column": 18,
+                                            "line": 12
+                                          }
+                                        },
+                                        "name": "Custom",
+                                        "type": "Identifier"
                                       }
                                     },
                                     "loc": {
