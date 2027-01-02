@@ -860,121 +860,109 @@ func (u *Builder) VisitReturnStmt(node *ast.ReturnStmt) UNode {
 	}
 }
 
+// Follow local named containers without replacing their declared type in UAST.
+// Stop at unknown types and cycles (the parser also accepts incomplete code).
+func (u *Builder) literalUnderlying(typ ast.Expr) ast.Expr {
+	seen := make(map[*ast.TypeSpec]bool)
+	for {
+		typ = ast.Unparen(typ)
+		id, ok := typ.(*ast.Ident)
+		if !ok {
+			return typ
+		}
+		decl := u.typeDecls[id.Name]
+		if id.Obj != nil {
+			decl, _ = id.Obj.Decl.(*ast.TypeSpec)
+		}
+		if decl == nil || seen[decl] {
+			return nil
+		}
+		seen[decl] = true
+		typ = decl.Type
+	}
+}
+
+// Inside an array, slice or map, { ... } can stand for T{ ... } or &T{ ... }.
+// Pass the type separately: setting lit.Type would change lit.Pos() and mutate
+// the caller's syntax tree.
+func (u *Builder) visitLiteralElement(expr, expected ast.Expr) Expression {
+	lit, ok := expr.(*ast.CompositeLit)
+	if !ok || lit.Type != nil || expected == nil {
+		return u.visit(expr)
+	}
+	ptr, address := u.literalUnderlying(expected).(*ast.StarExpr)
+	if address {
+		expected = ptr.X
+	}
+	value := u.packPos(u.visitCompositeLit(lit, expected), lit)
+	if address {
+		return u.packPos(&ReferenceExpression{Type: "ReferenceExpression", Argument: value}, lit)
+	}
+	return value
+}
+
 func (u *Builder) VisitCompositeLit(node *ast.CompositeLit) UNode {
-	exprs := make([]Instruction, 0)
+	return u.visitCompositeLit(node, node.Type)
+}
+
+func (u *Builder) visitCompositeLit(node *ast.CompositeLit, literalType ast.Expr) UNode {
+	exprs := make([]Instruction, 0, len(node.Elts)+2)
 	tmpVarName := u.getTmpVariableName()
 	lastReturnVarId := u.packPos(&Identifier{Type: "Identifier", Name: tmpVarName}, node).(*Identifier)
-	typ := u.visitAsType(&node.Type)
-	lastReturnVarId.Meta = Meta{Type: typ}
-	if node.Type != nil {
-		exprs = append(exprs, &VariableDeclaration{
-			Type: "VariableDeclaration",
-			Id:   lastReturnVarId,
-			Init: &NewExpression{
-				Type:      "NewExpression",
-				Callee:    u.visit(node.Type),
-				Arguments: make([]Expression, 0),
-			},
-			VarType: typ,
-			Cloned:  false,
-		})
+	var typ Type
+	var init Expression
+	if literalType == nil {
+		// An opaque container may be declared outside the parsed package.
+		// Its element still needs a binding for the assignments below.
+		typ = &DynamicType{Type: "DynamicType"}
+		init = &ObjectExpression{Type: "ObjectExpression"}
 	} else {
-		exprs = append(exprs, &ObjectExpression{
-			Type:       "ObjectExpression",
-			Properties: nil,
-			Id:         nil,
-		})
+		typ = u.visitAsType(&literalType)
+		init = &NewExpression{
+			Type:      "NewExpression",
+			Callee:    u.visit(literalType),
+			Arguments: make([]Expression, 0),
+		}
 	}
+	lastReturnVarId.Meta = Meta{Type: typ}
+	exprs = append(exprs, &VariableDeclaration{
+		Type:    "VariableDeclaration",
+		Id:      lastReturnVarId,
+		Init:    init,
+		VarType: typ,
+	})
+
+	var keyType, elemType ast.Expr
 	var names []Expression
-	if nodeType, ok := node.Type.(*ast.Ident); ok {
-		typeSpec := u.typeDecls[nodeType.Name]
-		if typeSpec != nil {
-			if structType, okkk := typeSpec.Type.(*ast.StructType); okkk {
-				if len(structType.Fields.List) >= 1 {
-					for _, eachField := range structType.Fields.List {
-						if eachField.Names == nil && eachField.Type != nil {
-							names = append(names, u.visit(eachField.Type))
-						} else {
-							for _, eachName := range eachField.Names {
-								names = append(names, u.visit(eachName))
-							}
-						}
-					}
-				}
+	switch t := u.literalUnderlying(literalType).(type) {
+	case *ast.ArrayType:
+		elemType = t.Elt
+	case *ast.MapType:
+		keyType, elemType = t.Key, t.Value
+	case *ast.StructType:
+		for _, field := range t.Fields.List {
+			if len(field.Names) == 0 {
+				names = append(names, u.visit(field.Type))
+			}
+			for _, name := range field.Names {
+				names = append(names, u.visit(name))
 			}
 		}
 	}
 
 	for i, elt := range node.Elts {
 		var key, value Expression
-		switch specElt := elt.(type) {
-		case *ast.KeyValueExpr:
-			if specEltLit, ok := specElt.Key.(*ast.CompositeLit); ok {
-				if specEltLit.Type == nil {
-					if eltLitType, ok := node.Type.(*ast.MapType); ok {
-						specEltLit.Type = eltLitType.Key
-					}
-				}
-			}
-			key = u.visit(specElt.Key)
-			value = u.visit(specElt.Value)
-			break
-		default:
-			if nodeType, ok := node.Type.(*ast.Ident); ok {
-				typeSpec := u.typeDecls[nodeType.Name]
-				if typeSpec != nil {
-					if structType, okkk := typeSpec.Type.(*ast.StructType); okkk {
-						/**
-						【if】为了适配写法：
-						type entry struct {
-							key string
-							val string  //key val分别存在List[0].Names和List[1].Names中
-						}
-						var entries []entry
-						entries = append(entries, entry{"abc", "def"})
-
-						【else if】为了适配写法：
-						type entry struct {
-							key, val string  //key val分别存在List[0].Names[0]和List[0].Names[1]中
-						}
-						var entries []entry
-						entries = append(entries, entry{"abc", "def"})
-						*/
-						if len(node.Elts) == len(names) {
-							//if structType.Fields.List[i].Names != nil && len(structType.Fields.List[i].Names) >= 1 {
-							key = names[i]
-							value = u.visit(specElt)
-							//} else if structType.Fields.List[i].Names == nil {
-							//	key = u.visit(structType.Fields.List[i].Type)
-							//	value = u.visit(specElt)
-							//}
-						} else if structType.Fields.List != nil && len(structType.Fields.List) >= 1 && len(node.Elts) == len(structType.Fields.List[0].Names) {
-							if structType.Fields.List[0].Names != nil && len(structType.Fields.List[0].Names) >= 1 {
-								key = u.visit(structType.Fields.List[0].Names[i])
-								value = u.visit(specElt)
-							} else if structType.Fields.List[i].Names == nil {
-								key = u.visit(structType.Fields.List[i].Type)
-								value = u.visit(specElt)
-							}
-						} else if i < len(structType.Fields.List) && structType.Fields.List[i].Names == nil {
-							key = u.visit(structType.Fields.List[i].Type)
-							value = u.visit(specElt)
-						}
-					} else if _, okkk := typeSpec.Type.(*ast.ArrayType); okkk {
-						key = &Identifier{
-							Type: "Identifier",
-							Name: strconv.Itoa(i),
-						}
-						value = u.visit(specElt)
-					}
-				}
+		if pair, ok := elt.(*ast.KeyValueExpr); ok {
+			key = u.visitLiteralElement(pair.Key, keyType)
+			value = u.visitLiteralElement(pair.Value, elemType)
+		} else {
+			if i < len(names) {
+				key = names[i]
 			} else {
-				key = &Identifier{
-					Type: "Identifier",
-					Name: strconv.Itoa(i),
-				}
-				value = u.visit(specElt)
+				// Preserve positional values even if the struct is in another file.
+				key = &Identifier{Type: "Identifier", Name: strconv.Itoa(i)}
 			}
+			value = u.visitLiteralElement(elt, elemType)
 		}
 		var left, right Expression
 		if keyMem, ok := key.(*MemberAccess); ok {
