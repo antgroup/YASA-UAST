@@ -23,7 +23,7 @@ func ConstDecls() {
 		Friday
 		Partyday
 		numberOfDays // this constant is not exported
-	) // TODO: Added support for iota token
+	)
 	const Pi float64 = 3.14159265358979323846
 	const zero = 0.0 // untyped floating-point constant
 	const (

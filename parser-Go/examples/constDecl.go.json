@@ -272,10 +272,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -294,6 +293,7 @@
                         },
                         "init": {
                           "_meta": {},
+                          "literalType": "INT",
                           "loc": {
                             "end": {
                               "column": 12,
@@ -305,8 +305,8 @@
                               "line": 13
                             }
                           },
-                          "name": "iota",
-                          "type": "Identifier"
+                          "type": "Literal",
+                          "value": "0"
                         },
                         "loc": {
                           "end": {
@@ -322,10 +322,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -337,10 +336,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -359,6 +357,7 @@
                         },
                         "init": {
                           "_meta": {},
+                          "literalType": "INT",
                           "loc": {
                             "end": {
                               "column": 12,
@@ -370,8 +369,8 @@
                               "line": 14
                             }
                           },
-                          "name": "iota",
-                          "type": "Identifier"
+                          "type": "Literal",
+                          "value": "1"
                         },
                         "loc": {
                           "end": {
@@ -387,10 +386,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -402,10 +400,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -424,6 +421,7 @@
                         },
                         "init": {
                           "_meta": {},
+                          "literalType": "INT",
                           "loc": {
                             "end": {
                               "column": 12,
@@ -435,8 +433,8 @@
                               "line": 15
                             }
                           },
-                          "name": "iota",
-                          "type": "Identifier"
+                          "type": "Literal",
+                          "value": "2"
                         },
                         "loc": {
                           "end": {
@@ -452,10 +450,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -467,10 +464,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -489,6 +485,7 @@
                         },
                         "init": {
                           "_meta": {},
+                          "literalType": "INT",
                           "loc": {
                             "end": {
                               "column": 16,
@@ -500,8 +497,8 @@
                               "line": 18
                             }
                           },
-                          "name": "iota",
-                          "type": "Identifier"
+                          "type": "Literal",
+                          "value": "0"
                         },
                         "loc": {
                           "end": {
@@ -517,10 +514,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -532,10 +528,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -552,7 +547,23 @@
                           "name": "Monday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "1"
+                        },
                         "loc": {
                           "end": {
                             "column": 9,
@@ -567,10 +578,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -582,10 +592,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -602,7 +611,23 @@
                           "name": "Tuesday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "2"
+                        },
                         "loc": {
                           "end": {
                             "column": 10,
@@ -617,10 +642,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -632,10 +656,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -652,7 +675,23 @@
                           "name": "Wednesday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "3"
+                        },
                         "loc": {
                           "end": {
                             "column": 12,
@@ -667,10 +706,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -682,10 +720,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -702,7 +739,23 @@
                           "name": "Thursday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "4"
+                        },
                         "loc": {
                           "end": {
                             "column": 11,
@@ -717,10 +770,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -732,10 +784,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -752,7 +803,23 @@
                           "name": "Friday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "5"
+                        },
                         "loc": {
                           "end": {
                             "column": 9,
@@ -767,10 +834,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -782,10 +848,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -802,7 +867,23 @@
                           "name": "Partyday",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "6"
+                        },
                         "loc": {
                           "end": {
                             "column": 11,
@@ -817,10 +898,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
@@ -832,10 +912,9 @@
                             "ReceiveCls": "",
                             "type": {
                               "_meta": {},
-                              "id": null,
                               "loc": null,
-                              "type": "DynamicType",
-                              "typeArguments": null
+                              "name": "int",
+                              "type": "Identifier"
                             }
                           },
                           "loc": {
@@ -852,7 +931,23 @@
                           "name": "numberOfDays",
                           "type": "Identifier"
                         },
-                        "init": null,
+                        "init": {
+                          "_meta": {},
+                          "literalType": "INT",
+                          "loc": {
+                            "end": {
+                              "column": 16,
+                              "line": 18
+                            },
+                            "sourcefile": "examples/constDecl.go",
+                            "start": {
+                              "column": 12,
+                              "line": 18
+                            }
+                          },
+                          "type": "Literal",
+                          "value": "7"
+                        },
                         "loc": {
                           "end": {
                             "column": 15,
@@ -867,10 +962,9 @@
                         "type": "VariableDeclaration",
                         "varType": {
                           "_meta": {},
-                          "id": null,
                           "loc": null,
-                          "type": "DynamicType",
-                          "typeArguments": null
+                          "name": "int",
+                          "type": "Identifier"
                         },
                         "variableParam": false
                       },
